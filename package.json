@@ -1,0 +1,37 @@
+{
+  "name": "oboo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oboo: a modular, multi-tenant business management platform (CRM, sales, inventory, purchase, accounting and more).",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @oboo/api",
+    "dev:web": "npm run dev -w @oboo/web",
+    "build": "npm run build -w @oboo/api && npm run build -w @oboo/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "db:generate": "npm run db:generate -w @oboo/api",
+    "db:migrate": "npm run db:migrate -w @oboo/api",
+    "db:seed": "npm run db:seed -w @oboo/api",
+    "format": "prettier --write ."
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.3"
+  }
+}

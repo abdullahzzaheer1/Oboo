@@ -1,0 +1,205 @@
+/**
+ * The module catalog. Every app a tenant can install is described here once; the API uses it
+ * for dependency resolution and permission names, the web app for the setup wizard and launcher.
+ *
+ * `status: 'available'` - implemented and usable.
+ * `status: 'planned'`   - can be selected in the wizard (so the workspace is shaped correctly from
+ *                         day one), opens a roadmap page until its phase ships.
+ */
+
+export const MODULE_KEYS = [
+  'contacts',
+  'products',
+  'crm',
+  'sales',
+  'inventory',
+  'purchase',
+  'accounting',
+  'manufacturing',
+  'hr',
+  'projects',
+  'helpdesk',
+  'pos',
+  'website',
+] as const;
+
+export type ModuleKey = (typeof MODULE_KEYS)[number];
+
+export type ModuleCategory = 'Foundation' | 'Sales' | 'Operations' | 'Finance' | 'People' | 'Services';
+
+export interface ModuleManifest {
+  key: ModuleKey;
+  name: string;
+  tagline: string;
+  category: ModuleCategory;
+  depends: ModuleKey[];
+  status: 'available' | 'planned';
+  /** Roadmap phase in which the module is (or will be) delivered. */
+  phase: number;
+  /** Core modules are always installed and cannot be removed. */
+  core?: boolean;
+  features: string[];
+}
+
+export const MODULES: readonly ModuleManifest[] = [
+  {
+    key: 'contacts',
+    name: 'Contacts',
+    tagline: 'Customers, vendors and people in one address book',
+    category: 'Foundation',
+    depends: [],
+    status: 'available',
+    phase: 1,
+    core: true,
+    features: ['Companies and individuals', 'Customer / vendor flags', 'Search and archive'],
+  },
+  {
+    key: 'products',
+    name: 'Products',
+    tagline: 'Catalog, prices, costs and taxes',
+    category: 'Foundation',
+    depends: [],
+    status: 'available',
+    phase: 1,
+    features: [
+      'Storable, consumable and service products',
+      'Sale price, cost and tax rate',
+      'SKU uniqueness',
+    ],
+  },
+  {
+    key: 'crm',
+    name: 'CRM',
+    tagline: 'Track leads and win more deals',
+    category: 'Sales',
+    depends: ['contacts'],
+    status: 'available',
+    phase: 2,
+    features: [
+      'Drag-and-drop pipeline',
+      'Expected revenue and probability',
+      'Won / lost tracking',
+      'Lead to quotation',
+    ],
+  },
+  {
+    key: 'sales',
+    name: 'Sales',
+    tagline: 'Quotations, orders and invoicing hand-off',
+    category: 'Sales',
+    depends: ['contacts', 'products'],
+    status: 'available',
+    phase: 2,
+    features: ['Quotations with tax', 'Order confirmation', 'Delivery and invoice status'],
+  },
+  {
+    key: 'inventory',
+    name: 'Inventory',
+    tagline: 'Warehouses, stock levels and transfers',
+    category: 'Operations',
+    depends: ['products'],
+    status: 'available',
+    phase: 3,
+    features: [
+      'Receipts and deliveries',
+      'Stock adjustments',
+      'Negative-stock protection',
+      'Full move history',
+    ],
+  },
+  {
+    key: 'purchase',
+    name: 'Purchase',
+    tagline: 'Purchase orders and vendor management',
+    category: 'Operations',
+    depends: ['contacts', 'products'],
+    status: 'available',
+    phase: 3,
+    features: ['Purchase orders', 'Automatic receipts', 'Vendor bills'],
+  },
+  {
+    key: 'accounting',
+    name: 'Accounting',
+    tagline: 'Invoices, payments and double-entry books',
+    category: 'Finance',
+    depends: ['contacts'],
+    status: 'available',
+    phase: 4,
+    features: [
+      'Customer invoices and vendor bills',
+      'Payments',
+      'Balanced journal entries (DB-enforced)',
+      'Trial balance',
+    ],
+  },
+  {
+    key: 'manufacturing',
+    name: 'Manufacturing',
+    tagline: 'Bills of materials and production orders',
+    category: 'Operations',
+    depends: ['inventory'],
+    status: 'planned',
+    phase: 6,
+    features: ['Bills of materials', 'Manufacturing orders', 'Work centers', 'Component consumption'],
+  },
+  {
+    key: 'hr',
+    name: 'Employees',
+    tagline: 'Team directory, departments and time off',
+    category: 'People',
+    depends: [],
+    status: 'planned',
+    phase: 5,
+    features: ['Employee records', 'Departments', 'Time off requests', 'Attendance'],
+  },
+  {
+    key: 'projects',
+    name: 'Projects',
+    tagline: 'Plan work, track tasks and timesheets',
+    category: 'Services',
+    depends: ['contacts'],
+    status: 'planned',
+    phase: 5,
+    features: ['Kanban task boards', 'Timesheets', 'Milestones', 'Billable hours'],
+  },
+  {
+    key: 'helpdesk',
+    name: 'Helpdesk',
+    tagline: 'Support tickets and SLAs',
+    category: 'Services',
+    depends: ['contacts'],
+    status: 'planned',
+    phase: 5,
+    features: ['Ticket pipeline', 'SLA policies', 'Customer portal'],
+  },
+  {
+    key: 'pos',
+    name: 'Point of Sale',
+    tagline: 'Fast checkout for shops and restaurants',
+    category: 'Sales',
+    depends: ['sales', 'inventory'],
+    status: 'planned',
+    phase: 7,
+    features: ['Touch-friendly checkout', 'Sessions and cash control', 'Offline mode'],
+  },
+  {
+    key: 'website',
+    name: 'Website',
+    tagline: 'Website builder and online store',
+    category: 'Sales',
+    depends: ['contacts'],
+    status: 'planned',
+    phase: 7,
+    features: ['Drag-and-drop page builder', 'eCommerce checkout', 'Lead capture forms'],
+  },
+];
+
+export const MODULE_MAP: Readonly<Record<ModuleKey, ModuleManifest>> = Object.fromEntries(
+  MODULES.map((m) => [m.key, m]),
+) as Record<ModuleKey, ModuleManifest>;
+
+export const CORE_MODULES: ModuleKey[] = MODULES.filter((m) => m.core).map((m) => m.key);
+
+export function isModuleKey(value: string): value is ModuleKey {
+  return (MODULE_KEYS as readonly string[]).includes(value);
+}

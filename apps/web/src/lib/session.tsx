@@ -1,0 +1,83 @@
+import { hasPermission, type ModuleKey } from '@oboo/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { api, ApiError } from './api';
+
+export interface Me {
+  user: { id: string; email: string; name: string };
+  tenant: {
+    id: string;
+    name: string;
+    slug: string;
+    industry: string | null;
+    plan: string;
+    setupCompleted: boolean;
+    settings: {
+      currency?: string;
+      country?: string;
+      timezone?: string;
+      fiscalYearStartMonth?: number;
+      allowNegativeStock?: boolean;
+    };
+  } | null;
+  role: { key: string; name: string } | null;
+  permissions: string[];
+  modules: ModuleKey[];
+  preferences: { appOrder?: ModuleKey[] };
+  companies: { id: string; name: string; slug: string }[];
+}
+
+interface Session {
+  me: Me | null;
+  loading: boolean;
+  setMe: (me: Me | null) => void;
+  logout: () => Promise<void>;
+  can: (permission: string) => boolean;
+  has: (module: ModuleKey) => boolean;
+  currency: string;
+}
+
+const SessionContext = createContext<Session | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ['me'],
+    queryFn: async () => {
+      try {
+        return await api.get<Me>('/auth/me');
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) return null;
+        throw error;
+      }
+    },
+    staleTime: 60_000,
+  });
+
+  const setMe = useCallback((me: Me | null) => queryClient.setQueryData(['me'], me), [queryClient]);
+
+  const value = useMemo<Session>(() => {
+    const me = data ?? null;
+    return {
+      me,
+      loading: isLoading,
+      setMe,
+      logout: async () => {
+        await api.post('/auth/logout');
+        queryClient.clear();
+        queryClient.setQueryData(['me'], null);
+      },
+      can: (permission) => !!me && hasPermission(me.permissions, permission),
+      has: (module) => !!me?.modules.includes(module),
+      currency: me?.tenant?.settings.currency ?? 'USD',
+    };
+  }, [data, isLoading, setMe, queryClient]);
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): Session {
+  const ctx = useContext(SessionContext);
+  if (!ctx) throw new Error('useSession must be used inside <SessionProvider>');
+  return ctx;
+}

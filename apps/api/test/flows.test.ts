@@ -1,0 +1,241 @@
+/**
+ * End-to-end business workflows across modules, through the public API:
+ * lead-to-cash (sale -> delivery -> invoice -> payment) and procure-to-pay (purchase -> receipt -> bill),
+ * with stock and accounting invariants checked at every step.
+ */
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { queryRows } from '../src/db/client';
+import { EventBus } from '../src/core/events';
+import { withTenant } from '../src/core/tenancy';
+import { createTestApp, signup } from './helpers';
+
+let ctx: Awaited<ReturnType<typeof createTestApp>>;
+let api: Awaited<ReturnType<typeof signup>>['api'];
+let tenantId: string;
+let userId: string;
+let customer: { id: string };
+let vendor: { id: string };
+let beans: { id: string };
+let training: { id: string };
+
+const onHand = async () => {
+  const stock = (await api.get('/api/v1/inventory/stock')).items as {
+    productId: string;
+    onHand: string;
+    incoming: string;
+    outgoing: string;
+  }[];
+  return stock.find((s) => s.productId === beans.id)!;
+};
+
+const trialBalance = () => api.get('/api/v1/accounting/trial-balance');
+const accountBalance = async (code: string) =>
+  ((await trialBalance()).accounts as { code: string; balance: string }[]).find((a) => a.code === code)!
+    .balance;
+
+beforeAll(async () => {
+  ctx = await createTestApp();
+  const owner = await signup(ctx.app, { modules: ['crm', 'sales', 'inventory', 'purchase', 'accounting'] });
+  api = owner.api;
+  tenantId = owner.me.tenant.id;
+  userId = owner.me.user.id;
+  customer = await api.post('/api/v1/contacts', { name: 'Corner Cafe' });
+  vendor = await api.post('/api/v1/contacts', { name: 'Bean Supplier', isCustomer: false, isVendor: true });
+  beans = await api.post('/api/v1/products', {
+    name: 'Espresso 1kg',
+    sku: 'ESP',
+    salePrice: 24,
+    cost: 11,
+    taxRate: 10,
+  });
+  training = await api.post('/api/v1/products', { name: 'Training hour', type: 'service', salePrice: 60 });
+  await api.post('/api/v1/inventory/adjustments', { productId: beans.id, countedQuantity: 10 });
+});
+afterAll(() => ctx.close());
+
+describe('lead to cash', () => {
+  let orderId: string;
+  let invoiceId: string;
+
+  it('prices a quotation exactly (per-line tax, no float drift)', async () => {
+    const order = await api.post('/api/v1/sales/orders', {
+      partnerId: customer.id,
+      lines: [
+        { productId: beans.id, quantity: 3 },
+        { productId: training.id, quantity: 1 },
+      ],
+    });
+    orderId = order.id;
+    expect(order.number).toBe('S00001');
+    expect(order).toMatchObject({
+      amountUntaxed: '132.00',
+      amountTax: '7.20',
+      amountTotal: '139.20',
+      status: 'draft',
+    });
+    expect(order.lines.map((l: { description: string }) => l.description)).toEqual([
+      'Espresso 1kg',
+      'Training hour',
+    ]);
+  });
+
+  it('confirming creates a delivery for goods only (services are not shipped)', async () => {
+    const order = await api.post(`/api/v1/sales/orders/${orderId}/confirm`);
+    expect(order).toMatchObject({
+      status: 'confirmed',
+      deliveryStatus: 'pending',
+      invoiceStatus: 'to_invoice',
+    });
+    expect(order.pickings).toHaveLength(1);
+    const picking = await api.get(`/api/v1/inventory/transfers/${order.pickings[0].id}`);
+    expect(picking).toMatchObject({ kind: 'delivery', status: 'ready', origin: 'S00001' });
+    expect(picking.moves).toHaveLength(1);
+    expect(await onHand()).toMatchObject({
+      onHand: expect.stringMatching(/^10(\.0+)?$/),
+      outgoing: expect.stringMatching(/^3(\.0+)?$/),
+    });
+    expect((await api.request('POST', `/api/v1/sales/orders/${orderId}/confirm`)).status).toBe(409);
+  });
+
+  it('validating the delivery moves stock and completes the order delivery', async () => {
+    const order = await api.get(`/api/v1/sales/orders/${orderId}`);
+    await api.post(`/api/v1/inventory/transfers/${order.pickings[0].id}/validate`);
+    expect(Number((await onHand()).onHand)).toBe(7);
+    expect((await api.get(`/api/v1/sales/orders/${orderId}`)).deliveryStatus).toBe('done');
+    expect(
+      (await api.request('POST', `/api/v1/inventory/transfers/${order.pickings[0].id}/validate`)).status,
+    ).toBe(409);
+    expect((await api.request('POST', `/api/v1/sales/orders/${orderId}/cancel`)).status).toBe(409);
+  });
+
+  it('invoices the order and posts a balanced journal entry', async () => {
+    const draft = await api.post(`/api/v1/sales/orders/${orderId}/invoice`);
+    invoiceId = draft.id;
+    expect(draft).toMatchObject({ status: 'draft', number: null, amountTotal: '139.20' });
+    expect((await api.request('POST', `/api/v1/sales/orders/${orderId}/invoice`)).status).toBe(409);
+    const posted = await api.post(`/api/v1/accounting/invoices/${invoiceId}/post`);
+    expect(posted.status).toBe('posted');
+    expect(posted.number).toMatch(/^INV\/\d{4}\/00001$/);
+    const tb = await trialBalance();
+    expect(tb).toMatchObject({ balanced: true, totalDebit: '139.20', totalCredit: '139.20' });
+    expect(await accountBalance('1100')).toBe('139.20'); // receivable
+    expect(await accountBalance('4000')).toBe('-132.00'); // revenue (credit)
+    expect(await accountBalance('2100')).toBe('-7.20'); // tax payable (credit)
+  });
+
+  it('registers partial and final payments, refusing overpayment', async () => {
+    expect(
+      (await api.post(`/api/v1/accounting/invoices/${invoiceId}/payments`, { amount: 100 })).paymentStatus,
+    ).toBe('partial');
+    expect(
+      (await api.request('POST', `/api/v1/accounting/invoices/${invoiceId}/payments`, { amount: 50 })).status,
+    ).toBe(400);
+    const paid = await api.post(`/api/v1/accounting/invoices/${invoiceId}/payments`, {
+      amount: 39.2,
+      method: 'cash',
+    });
+    expect(paid).toMatchObject({ paymentStatus: 'paid', amountPaid: '139.20' });
+    expect(paid.payments).toHaveLength(2);
+    expect(await accountBalance('1100')).toBe('0.00');
+    expect(await accountBalance('1000')).toBe('100.00');
+    expect(await accountBalance('1010')).toBe('39.20');
+    expect((await trialBalance()).balanced).toBe(true);
+  });
+
+  it('refuses to deliver more than is in stock, leaving balances untouched', async () => {
+    const order = await api.post('/api/v1/sales/orders', {
+      partnerId: customer.id,
+      lines: [{ productId: beans.id, quantity: 20 }],
+    });
+    expect(order.number).toBe('S00002');
+    const confirmed = await api.post(`/api/v1/sales/orders/${order.id}/confirm`);
+    const res = await api.request('POST', `/api/v1/inventory/transfers/${confirmed.pickings[0].id}/validate`);
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toContain('Not enough stock');
+    expect(Number((await onHand()).onHand)).toBe(7);
+    const cancelled = await api.post(`/api/v1/sales/orders/${order.id}/cancel`);
+    expect(cancelled.status).toBe('cancelled');
+    expect(cancelled.pickings[0].status).toBe('cancelled');
+  });
+});
+
+describe('procure to pay', () => {
+  it('purchase -> receipt -> stock up -> vendor bill -> payable', async () => {
+    const po = await api.post('/api/v1/purchase/orders', {
+      partnerId: vendor.id,
+      lines: [{ productId: beans.id, quantity: 5 }],
+    });
+    expect(po).toMatchObject({
+      number: 'P00001',
+      amountUntaxed: '55.00',
+      amountTax: '5.50',
+      amountTotal: '60.50',
+    });
+    const confirmed = await api.post(`/api/v1/purchase/orders/${po.id}/confirm`);
+    expect(confirmed.receiptStatus).toBe('pending');
+    expect(Number((await onHand()).incoming)).toBe(5);
+    await api.post(`/api/v1/inventory/transfers/${confirmed.pickings[0].id}/validate`);
+    expect(Number((await onHand()).onHand)).toBe(12);
+    expect((await api.get(`/api/v1/purchase/orders/${po.id}`)).receiptStatus).toBe('done');
+
+    const bill = await api.post(`/api/v1/purchase/orders/${po.id}/bill`);
+    const posted = await api.post(`/api/v1/accounting/invoices/${bill.id}/post`);
+    expect(posted.number).toMatch(/^BILL\/\d{4}\/00001$/);
+    expect(await accountBalance('2000')).toBe('-60.50'); // payable (credit)
+    expect(await accountBalance('5000')).toBe('55.00');
+    expect(await accountBalance('1200')).toBe('5.50');
+    await api.post(`/api/v1/accounting/invoices/${bill.id}/payments`, { amount: 60.5 });
+    expect(await accountBalance('2000')).toBe('0.00');
+    expect((await trialBalance()).balanced).toBe(true);
+  });
+
+  it('shows on-hand stock in the product list (goods only)', async () => {
+    const { items } = await api.get('/api/v1/products?limit=200');
+    const byId = new Map((items as { id: string; onHand: string }[]).map((p) => [p.id, Number(p.onHand)]));
+    expect(byId.get(beans.id)).toBe(12);
+    expect(byId.get(training.id)).toBe(0);
+  });
+
+  it('dashboard KPIs reflect the activity', async () => {
+    const dash = await api.get('/api/v1/dashboard');
+    const kpi = (key: string) => dash.kpis.find((k: { key: string }) => k.key === key)?.value;
+    expect(Number(kpi('accounting.receivable'))).toBe(0);
+    expect(kpi('sales.quotations')).toBe(0);
+    expect(dash.recent.length).toBeGreaterThan(0);
+  });
+});
+
+describe('database-enforced accounting integrity', () => {
+  const asApp = <T>(fn: (q: (s: ReturnType<typeof sql>) => Promise<unknown[]>) => Promise<T>) =>
+    withTenant(
+      ctx.database.db,
+      { appRole: 'oboo_app', tenantId, userId, modules: new Set(), bus: new EventBus() },
+      (tx) => fn((s) => queryRows(tx, s)),
+    );
+
+  it('rejects an unbalanced posted entry at commit, even if the application is bypassed', async () => {
+    await expect(
+      asApp(async (q) => {
+        const [journal] = (await q(sql`select id from journals where code = 'MISC'`)) as { id: string }[];
+        const [acc] = (await q(sql`select id from accounts where code = '1000'`)) as { id: string }[];
+        const [entry] = (await q(
+          sql`insert into journal_entries (tenant_id, journal_id, number) values (${tenantId}, ${journal.id}, 'BAD/1') returning id`,
+        )) as { id: string }[];
+        await q(
+          sql`insert into journal_lines (tenant_id, entry_id, account_id, debit) values (${tenantId}, ${entry.id}, ${acc.id}, 10)`,
+        );
+        await q(sql`update journal_entries set status = 'posted' where id = ${entry.id}`);
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('makes posted entries immutable', async () => {
+    await expect(
+      asApp((q) => q(sql`update journal_entries set reference = 'changed' where status = 'posted'`)),
+    ).rejects.toThrow();
+    await expect(
+      asApp((q) => q(sql`update journal_lines set debit = debit + 1 where debit > 0`)),
+    ).rejects.toThrow();
+  });
+});

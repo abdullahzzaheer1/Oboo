@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/*
+ * Oboo design tokens. White + cyan, no blue: neutral (pure) grays for text and borders,
+ * the cyan scale as the single brand color. Swap the brand scale here to re-theme everything.
+ * Contrast: white text on brand-700 is 5.4:1 and brand-700 text on white is 5.4:1 (WCAG AA).
+ */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+  --color-brand-950: #083344;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06);
+  --shadow-lift: 0 12px 28px -8px rgb(8 51 68 / 0.25), 0 4px 10px -4px rgb(8 51 68 / 0.12);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white text-neutral-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  ::selection {
+    @apply bg-brand-100 text-brand-950;
+  }
+}
+
+.app-backdrop {
+  background:
+    radial-gradient(1200px 400px at 10% -10%, var(--color-brand-50), transparent 60%),
+    radial-gradient(900px 300px at 100% 0%, #f0fdfa, transparent 60%), #ffffff;
+}

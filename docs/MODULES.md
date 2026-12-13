@@ -1,0 +1,101 @@
+# Module system
+
+Every Oboo app is a **module**. A company installs only the modules it needs, either in the setup wizard or later in Settings → Apps.
+
+## Catalog
+
+The single source of truth is [`packages/shared/src/modules/catalog.ts`](../packages/shared/src/modules/catalog.ts).
+
+| Module                            | Category   | Depends on         | Status    | Phase |
+| --------------------------------- | ---------- | ------------------ | --------- | ----- |
+| Contacts (core, always installed) | Foundation | none               | available | 1     |
+| Products                          | Foundation | none               | available | 1     |
+| CRM                               | Sales      | Contacts           | available | 2     |
+| Sales                             | Sales      | Contacts, Products | available | 2     |
+| Inventory                         | Operations | Products           | available | 3     |
+| Purchase                          | Operations | Contacts, Products | available | 3     |
+| Accounting                        | Finance    | Contacts           | available | 4     |
+| HR                                | People     | none               | planned   | 5     |
+| Projects                          | Services   | Contacts           | planned   | 5     |
+| Helpdesk                          | Services   | Contacts           | planned   | 5     |
+| Manufacturing                     | Operations | Inventory          | planned   | 6     |
+| Point of Sale                     | Sales      | Sales, Inventory   | planned   | 7     |
+| Website                           | Sales      | Contacts           | planned   | 7     |
+
+Industry presets live in [`industries.ts`](../packages/shared/src/modules/industries.ts):
+
+| Preset        | Apps                                                       |
+| ------------- | ---------------------------------------------------------- |
+| Retail        | POS, Sales, Inventory, Accounting, Website                 |
+| Manufacturing | CRM, Sales, Purchase, Inventory, Manufacturing, Accounting |
+| Distribution  | CRM, Sales, Purchase, Inventory, Accounting                |
+| Services      | CRM, Sales, Projects, Helpdesk, Accounting, HR             |
+| Hospitality   | POS, Inventory, Purchase, Accounting, HR                   |
+| Custom        | Contacts only                                              |
+
+A preset is only a starting point. The owner can drag apps in or out of the workspace in the next step of the wizard.
+
+## Lifecycle
+
+| Action           | What happens                                                                                                                                                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Install**      | `resolveSelection` adds missing dependencies. `installOrder` sorts dependencies before the apps that need them. A `tenant_modules` row is created or enabled, and each module's `install` hook runs (it is idempotent and seeds defaults). The action is audited |
+| **Setup wizard** | The same as install, for the whole selection. Launcher positions follow the order the user arranged; dependencies they didn't place are appended                                                                                                                 |
+| **Uninstall**    | Refused for core apps, and refused with `409` plus `details.dependents` while an installed app needs it. Otherwise the row is disabled and **data is kept**, so reinstalling brings it back                                                                      |
+| **Reorder**      | `PUT /modules/order` sets the company default order. `PUT /me/preferences { appOrder }` sets a personal order, which takes precedence on that user's home screen                                                                                                 |
+
+Uninstalling changes behavior, not data. Route gating (`requireModules`) answers `403 module_not_installed` for a disabled app, and its bridges stop reacting to events.
+
+## Bridges
+
+Integration code lives in [`apps/api/src/modules/bridges.ts`](../apps/api/src/modules/bridges.ts), not inside modules:
+
+| Bridge             | Needs                   | Behavior                                                                                                                                      |
+| ------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sale_stock`       | Sales and Inventory     | `sale.confirmed` creates a delivery for storable lines. Validating it marks the order delivered. Cancelling the order cancels open deliveries |
+| `purchase_stock`   | Purchase and Inventory  | `purchase.confirmed` creates a receipt. Validating it marks the order received                                                                |
+| `sale_account`     | Sales and Accounting    | `POST /sales/orders/:id/invoice` creates a draft customer invoice from the order                                                              |
+| `purchase_account` | Purchase and Accounting | `POST /purchase/orders/:id/bill` creates a draft vendor bill                                                                                  |
+| `sale_crm`         | CRM and Sales           | `POST /crm/leads/:id/quotation` creates a quotation, and the customer too if needed                                                           |
+
+Event handlers run inside the publisher's transaction (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+
+## Adding a module
+
+Using "helpdesk" as the example:
+
+1. **Catalog.** In `catalog.ts`, set `status: 'available'` and list the real dependencies and features.
+2. **Schema.** Create `apps/api/src/db/schema/helpdesk.ts`:
+   - give every table `tenantId()`, `unique(tenant_id, id)` and composite foreign keys;
+   - export it from `schema/index.ts`.
+3. **Migration.**
+   - Run `npm run db:generate` and review the SQL.
+   - Add a hand-written migration with `select oboo_apply_tenant_rls();`.
+4. **Server module.** Create `apps/api/src/modules/helpdesk/index.ts`:
+
+   ```ts
+   export const helpdeskModule: ServerModule = {
+     key: 'helpdesk',
+     requires: ['helpdesk'],
+     install: async (tx, ctx) => { /* seed default teams/stages, idempotently */ },
+     routes(app) {
+       app.get('/helpdesk/tickets', { preHandler: requirePermission('helpdesk.read') }, (req) =>
+         inTenant(req, (tx, ctx) => /* always filter by ctx.tenantId */),
+       );
+     },
+   };
+   ```
+
+   Then register it in `modules/index.ts`.
+
+5. **Validation.** Put request schemas in `packages/shared/src/schemas.ts`, so the web forms reuse them.
+6. **Permissions.** Use `helpdesk.read` and `helpdesk.write`. System roles pick them up automatically through wildcards. Check that the `user` role gets the access you intend in `permissions.ts`.
+7. **Integrations.** Add a bridge with `requires: ['helpdesk', 'sales']` (for example). Don't import another module's internals.
+8. **Web.**
+   - Add the pages under `apps/web/src/pages/helpdesk/`.
+   - Add a route in `App.tsx` wrapped in `<ModuleGate module="helpdesk">`.
+   - Add its path to `ROUTES` in `lib/apps.ts`.
+9. **Tests.**
+   - API tests for each workflow, for permissions (viewer can't write) and for tenant isolation.
+   - The global RLS test will fail if a table is missing its policy.
+10. **Docs.** Update this file, [API.md](API.md), [DATABASE.md](DATABASE.md) and the changelog.

@@ -1,0 +1,96 @@
+# Oboo
+
+**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing and accounting, with HR, projects, helpdesk, manufacturing, point of sale and website on the roadmap. A drag-and-drop setup wizard lets a non-technical owner pick and arrange the apps their business needs.
+
+> Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase and Accounting work end to end and are covered by automated tests. The other apps can already be chosen in the wizard and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
+
+Oboo is an original, clean-room implementation inspired by the workflows of ERP suites such as Odoo. It contains no Odoo code and is not affiliated with or endorsed by Odoo S.A.
+
+## Highlights
+
+- **Setup wizard with drag and drop.** Choose an industry preset (retail, manufacturing, distribution, services, hospitality, custom), then drag apps into your workspace and arrange them. Required apps are added automatically, and an app can't be removed while another app depends on it.
+- **Personal launcher.** Each user can rearrange their home screen. Admins set the company default order in Settings.
+- **Lead to cash:** CRM kanban (drag cards between stages) → quotation → sales order → delivery → invoice → payment.
+- **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
+- **Real double-entry accounting.** A starter chart of accounts and journals. The database itself rejects unbalanced or edited posted entries.
+- **Inventory ledger.** Stock moves and quants, protection against negative stock, physical-count adjustments, and incoming/outgoing forecasts.
+- **Multi-tenant by design.** Every business row carries `tenant_id`, and tenant data is isolated twice:
+  - same-tenant composite foreign keys;
+  - PostgreSQL row-level security on every tenant table.
+- **Roles and permissions:** owner, admin, manager, user and viewer, enforced on the server. The UI also hides actions a user can't take.
+- **White and cyan design system.** Accessible components, keyboard support for drag and drop, and no blue.
+
+## Quick start (development)
+
+Requirements: Node.js 20.19+ (22 or 24 LTS recommended). No database server is needed: development uses embedded PostgreSQL ([PGlite](https://pglite.dev)) stored in `apps/api/.data`.
+
+```bash
+npm install
+npm run dev          # API on :3000, web on :5173 (Vite proxies /api)
+```
+
+Open http://localhost:5173, create a company and go through the setup wizard.
+
+To create a demo company with sample data, run the command below. It prints a one-time login for the demo owner, and it refuses to run when `NODE_ENV=production`.
+
+```bash
+npm run db:seed
+```
+
+Configuration lives in environment variables. See [`.env.example`](.env.example), and copy it to `apps/api/.env` to override values.
+
+## Scripts
+
+| Command               | What it does                                                                  |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`         | API (tsx watch) and web (Vite) together                                       |
+| `npm run check`       | Typecheck, all tests and production builds, the same checks as CI             |
+| `npm test`            | Unit tests (shared) and API integration tests against an in-memory PostgreSQL |
+| `npm run build`       | Bundles the API (`apps/api/dist`) and builds the web app (`apps/web/dist`)    |
+| `npm run db:generate` | Generates a SQL migration from schema changes (drizzle-kit)                   |
+| `npm run db:migrate`  | Applies migrations to `DATABASE_URL`                                          |
+| `npm run format`      | Prettier                                                                      |
+
+## Repository layout
+
+```
+apps/
+  api/            Fastify + Drizzle ORM modular monolith
+    src/core/     auth, tenancy (RLS), module registry, events, settings, users
+    src/modules/  contacts, products, crm, sales, purchase, inventory, accounting, bridges
+    src/db/       schema (one file per domain) and SQL migrations
+    test/         API integration and workflow tests
+  web/            React 19 + Vite + Tailwind CSS 4 single-page app
+packages/
+  shared/         module catalog, dependency resolution, zod schemas, permissions, money helpers
+docs/             architecture, database, modules, API, deployment, security, testing, roadmap
+```
+
+## Documentation
+
+- [Roadmap](docs/ROADMAP.md): phases 0–10, exit criteria, what's next
+- [Architecture](docs/ARCHITECTURE.md) and [decision records](docs/adr)
+- [Database design](docs/DATABASE.md): ERD, data dictionary, tenancy and RLS
+- [Module system](docs/MODULES.md): how apps, dependencies and bridges work, and how to add one
+- [API reference](docs/API.md)
+- [Deployment](docs/DEPLOYMENT.md): Docker Compose, managed platforms, backups, upgrades
+- [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md)
+- [Commercialization notes](docs/COMMERCIALIZATION.md): licensing, trademark, SaaS plan
+- [Contributing and Git workflow](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## Known limitations
+
+These are tracked in the roadmap. In summary:
+
+- Not legally compliant accounting software yet:
+  - no localization (tax reports, fiscal positions, e-invoicing);
+  - no credit notes, multi-currency or bank reconciliation.
+- Purchase orders can't be edited after they are saved. Cancel the draft and create a new one.
+- Users are added with a temporary password. Email invitations, password reset and 2FA aren't built yet.
+- There's no file storage, email sending or background job queue yet.
+- A single warehouse is seeded. Multi-warehouse routes, lots and serials are planned.
+- The name "Oboo" hasn't been trademark-cleared. See [Commercialization](docs/COMMERCIALIZATION.md).
+
+## License
+
+Proprietary, all rights reserved, until a license is chosen. See [Commercialization](docs/COMMERCIALIZATION.md) for the options.

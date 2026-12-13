@@ -1,0 +1,106 @@
+import { contactSchema } from '@oboo/shared';
+import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
+import { partners } from '../../db/schema';
+import { requirePermission } from '../../core/auth/guards';
+import { notFound } from '../../core/errors';
+import { audit, likePattern, listQuery, parseId, parsePatch, queryBool } from '../../core/helpers';
+import { inTenant } from '../../core/tenancy';
+import type { ServerModule } from '../types';
+
+const contactQuery = listQuery.extend({
+  role: z.enum(['customer', 'vendor']).optional(),
+  archived: queryBool,
+});
+
+export const contactsModule: ServerModule = {
+  key: 'contacts',
+  requires: ['contacts'],
+  routes(app) {
+    app.get('/contacts', { preHandler: requirePermission('contacts.read') }, async (req) => {
+      const q = contactQuery.parse(req.query);
+      return inTenant(req, async (tx, ctx) => {
+        const where: SQL[] = [eq(partners.tenantId, ctx.tenantId), eq(partners.active, !q.archived)];
+        if (q.search)
+          where.push(
+            or(ilike(partners.name, likePattern(q.search)), ilike(partners.email, likePattern(q.search)))!,
+          );
+        if (q.role === 'customer') where.push(eq(partners.isCustomer, true));
+        if (q.role === 'vendor') where.push(eq(partners.isVendor, true));
+        const items = await tx
+          .select()
+          .from(partners)
+          .where(and(...where))
+          .orderBy(asc(partners.name))
+          .limit(q.limit)
+          .offset(q.offset);
+        return { items };
+      });
+    });
+
+    app.get('/contacts/:id', { preHandler: requirePermission('contacts.read') }, async (req) => {
+      const id = parseId(req);
+      return inTenant(req, async (tx, ctx) => {
+        const [contact] = await tx
+          .select()
+          .from(partners)
+          .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id)));
+        if (!contact) throw notFound('Contact');
+        return contact;
+      });
+    });
+
+    app.post('/contacts', { preHandler: requirePermission('contacts.write') }, async (req, reply) => {
+      const input = contactSchema.parse(req.body);
+      const contact = await inTenant(req, async (tx, ctx) => {
+        const [row] = await tx
+          .insert(partners)
+          .values({ ...input, tenantId: ctx.tenantId, createdBy: ctx.userId })
+          .returning();
+        await audit(tx, ctx, {
+          action: 'create',
+          entity: 'contact',
+          entityId: row.id,
+          summary: `Contact ${row.name} created`,
+        });
+        return row;
+      });
+      return reply.status(201).send(contact);
+    });
+
+    app.patch('/contacts/:id', { preHandler: requirePermission('contacts.write') }, async (req) => {
+      const id = parseId(req);
+      const input = parsePatch(contactSchema, req.body);
+      return inTenant(req, async (tx, ctx) => {
+        const [row] = await tx
+          .update(partners)
+          .set(input)
+          .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id)))
+          .returning();
+        if (!row) throw notFound('Contact');
+        await audit(tx, ctx, { action: 'update', entity: 'contact', entityId: id, changes: input });
+        return row;
+      });
+    });
+
+    /** Archive (soft delete) so documents that reference the contact keep working. */
+    app.delete('/contacts/:id', { preHandler: requirePermission('contacts.write') }, async (req) => {
+      const id = parseId(req);
+      return inTenant(req, async (tx, ctx) => {
+        const [row] = await tx
+          .update(partners)
+          .set({ active: false })
+          .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id)))
+          .returning({ id: partners.id, name: partners.name });
+        if (!row) throw notFound('Contact');
+        await audit(tx, ctx, {
+          action: 'archive',
+          entity: 'contact',
+          entityId: id,
+          summary: `Contact ${row.name} archived`,
+        });
+        return { ok: true };
+      });
+    });
+  },
+};
