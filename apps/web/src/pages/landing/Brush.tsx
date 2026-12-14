@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { useGlide } from './motion/hooks';
 
 /** Named colours from landing.css. */
-export type BrushColor = 'yellow' | 'pink' | 'teal' | 'blue' | 'orange' | 'peach' | 'red' | 'white';
+export type BrushColor =
+  'yellow' | 'pink' | 'teal' | 'blue' | 'orange' | 'peach' | 'rose' | 'mint' | 'sky' | 'red' | 'white';
 const paint = (color: BrushColor) => `var(--lp-${color})`;
 
 const SWIPE = 'M9 15L188 9 12 27 193 24 7 40 182 43';
@@ -58,6 +59,20 @@ export function Ticks() {
       <path pathLength="1" stroke={paint('yellow')} d="M42 8l8 21" />
       <path pathLength="1" stroke={paint('teal')} d="M16 24l20 14" />
       <path pathLength="1" stroke={paint('blue')} d="M8 54l22-3" />
+    </svg>
+  );
+}
+
+/** A burst of brush strokes around a headline. It keeps pulsing. */
+export function Rays({ className }: { className: string }) {
+  return (
+    <svg className={`lp-doodle lp-rays ${className}`} viewBox="0 0 160 100" aria-hidden>
+      <path pathLength="1" stroke={paint('yellow')} d="M80 70V18" />
+      <path pathLength="1" stroke={paint('white')} d="M104 74l22-40" />
+      <path pathLength="1" stroke={paint('yellow')} d="M118 88l32-16" />
+      <path pathLength="1" stroke={paint('white')} d="M56 74L34 34" />
+      <path pathLength="1" stroke={paint('yellow')} d="M42 88L10 72" />
+      <path pathLength="1" stroke={paint('peach')} d="M136 14v.1M22 14v.1" />
     </svg>
   );
 }

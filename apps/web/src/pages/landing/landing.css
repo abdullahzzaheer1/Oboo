@@ -19,6 +19,9 @@ html:has(.landing) {
   --lp-blue: #1d5fa6;
   --lp-yellow: #f5b301;
   --lp-red: #cf4b3c;
+  --lp-rose: #f0a5c0;
+  --lp-mint: #7fd1c3;
+  --lp-sky: #8cc7f2;
   --lp-white: #fff;
 
   --lp-curve: clamp(28px, 5vw, 64px);
@@ -928,6 +931,91 @@ html:has(.landing) {
   }
 }
 
+/* Shopkeepers. Each shop is four tiles that form the logo, with the top-right one lifted. */
+.lp-people {
+  --tile: clamp(66px, 6.8vw, 104px);
+  --shop: calc(var(--tile) * 2 + 6px);
+  --step: calc(var(--shop) + clamp(26px, 3.4vw, 52px));
+  position: relative;
+  padding-block: clamp(44px, 5vw, 76px);
+  background: #fff6ef;
+  text-align: center;
+
+  .lp-wrap {
+    padding-block: clamp(30px, 3.4vw, 50px);
+  }
+  .lp-small {
+    margin-top: 14px;
+    color: var(--lp-muted);
+  }
+  .lp-play {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+.lp-street {
+  padding-block: 12px;
+  overflow: hidden;
+
+  > div {
+    display: flex;
+    gap: calc(var(--step) - var(--shop));
+    width: max-content;
+    margin-left: calc(50% - var(--shop) / 2);
+    will-change: transform;
+  }
+}
+.lp-shop {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tile));
+  gap: 6px;
+}
+.lp-tile {
+  height: var(--tile);
+  overflow: hidden;
+  border-radius: 8px;
+  transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  > * {
+    width: 100%;
+    height: 100%;
+  }
+  &:nth-child(1) {
+    --x: -1;
+    --y: -1;
+    border-top-left-radius: 46%;
+  }
+  &:nth-child(2) {
+    --x: 1;
+    --y: -1;
+    border-top-right-radius: 46%;
+    transform: translate(7px, -7px);
+  }
+  &:nth-child(3) {
+    --x: -1;
+    --y: 1;
+    border-bottom-left-radius: 46%;
+  }
+  &:nth-child(4) {
+    --x: 1;
+    --y: 1;
+    border-bottom-right-radius: 46%;
+  }
+  /* The plain block is drawn for the top-left corner, so turn it to face its own corner. */
+  &:nth-child(2) > svg[viewBox='0 0 40 40'] {
+    rotate: 90deg;
+  }
+  &:nth-child(3) > svg[viewBox='0 0 40 40'] {
+    rotate: -90deg;
+  }
+  &:nth-child(4) > svg[viewBox='0 0 40 40'] {
+    rotate: 180deg;
+  }
+}
+.lp-shop[data-active] .lp-tile {
+  transform: translate(calc(var(--x) * 9px), calc(var(--y) * 9px));
+}
+
 /* Closing section and footer */
 .lp-end {
   --size: min(520px, 36vw);
@@ -941,7 +1029,6 @@ html:has(.landing) {
     position: relative;
   }
   h2 {
-    max-width: 9em;
     font-size: clamp(40px, 6vw, 82px);
   }
   .lp-lead {
@@ -951,6 +1038,51 @@ html:has(.landing) {
   .lp-play {
     right: 16px;
     bottom: 16px;
+  }
+}
+.lp-rayed {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.lp-rays {
+  position: absolute;
+  stroke-width: 8;
+}
+.lp-rays-top {
+  bottom: calc(100% - 0.14em);
+  left: 62%;
+  width: 1.7em;
+}
+.lp-rays-side {
+  top: -0.5em;
+  left: calc(100% + 0.02em);
+  width: 1.25em;
+  rotate: 48deg;
+}
+.lp-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 18px;
+
+  .lp-btn {
+    min-height: 66px;
+    padding: 0 34px;
+    font-size: 21px;
+  }
+  .lp-note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 24px;
+    rotate: -2deg;
+  }
+  .lp-doodle {
+    width: 58px;
+    height: 44px;
+    stroke: var(--lp-yellow);
+    stroke-width: 5;
   }
 }
 .lp-end-logo {
@@ -964,23 +1096,76 @@ html:has(.landing) {
 .lp-footer {
   background: #2b211b;
   color: #fff;
-  font-size: 15px;
+  font-size: 16px;
 
   .lp-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr));
+    gap: 44px 32px;
+    padding-block: clamp(48px, 6vw, 84px) 26px;
+  }
+  h3 {
+    margin-bottom: 8px;
+    font-size: 21px;
+  }
+  li,
+  li a {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px 26px;
-    padding-block: 26px;
+    min-height: 44px;
   }
-  svg {
-    height: 38px;
-    margin-right: auto;
+  li {
+    color: #cfc3ba;
+    line-height: 1.3;
   }
-  a {
-    padding-block: 10px;
-    text-decoration: underline;
+  li a {
+    color: #fff;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.2s;
+
+    &:hover {
+      text-decoration-color: var(--lp-yellow);
+    }
   }
+  /* The colours of the five rooms on the belt */
+  &::before {
+    content: '';
+    display: block;
+    height: 10px;
+    background: linear-gradient(
+      90deg,
+      var(--lp-pink) 20%,
+      var(--lp-orange) 20% 40%,
+      var(--lp-teal) 40% 60%,
+      var(--lp-blue) 60% 80%,
+      var(--lp-yellow) 80%
+    );
+  }
+}
+.lp-footer-about {
+  padding-right: 20px;
+
+  > svg {
+    height: 58px;
+    margin-bottom: 20px;
+  }
+  p {
+    max-width: 24em;
+    margin-bottom: 24px;
+    color: #e9ddd3;
+    font-size: 18px;
+  }
+}
+.lp-footer-end {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  color: #cfc3ba;
+  font-size: 15px;
 }
 
 @media (max-width: 1180px) {
@@ -1013,6 +1198,12 @@ html:has(.landing) {
   }
   .lp-all ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-footer .lp-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-footer-about {
+    grid-column: 1 / -1;
   }
   .lp-end {
     --size: min(300px, 62vw);
@@ -1086,6 +1277,11 @@ html:has(.landing) {
   .lp-apps .lp-lead {
     min-height: 4.8em;
   }
+  /* Here the words are under the button, so the arrow points up. */
+  .lp-start .lp-doodle {
+    margin-left: 10px;
+    rotate: 62deg;
+  }
   .lp-try .lp-ticks {
     right: calc(100% - 30px);
     bottom: calc(100% - 8px);
@@ -1141,8 +1337,19 @@ html:has(.landing) {
   .lp-set li {
     animation: lp-pop 0.45s calc(var(--i) * 55ms) cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   }
-  .lp-try .lp-ticks {
+  .lp-try .lp-ticks,
+  .lp-rays {
     animation: lp-nudge 1.6s ease-in-out infinite;
+  }
+  .lp-start .lp-doodle {
+    animation: lp-point 1.2s ease-in-out infinite alternate;
+  }
+  .lp-redraw path {
+    stroke-dashoffset: 0;
+    animation: lp-redraw 0.7s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+  .lp-shop[data-active] img {
+    animation: lp-hello 0.9s 0.1s ease-in-out;
   }
   .lp-logo [data-corner] {
     animation: lp-join 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
@@ -1186,6 +1393,27 @@ html:has(.landing) {
   }
   85% {
     transform: scale(0.97);
+  }
+}
+@keyframes lp-redraw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+@keyframes lp-point {
+  from {
+    transform: translateX(8px);
+  }
+  to {
+    transform: translateX(-4px);
+  }
+}
+@keyframes lp-hello {
+  25% {
+    transform: rotate(-6deg) scale(1.1);
+  }
+  65% {
+    transform: rotate(5deg) scale(1.1);
   }
 }
 @keyframes lp-join {

@@ -2,7 +2,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
 import '@fontsource/kalam/latin-700.css';
 import { BRAND, type ModuleKey } from '@oboo/shared';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppIcon } from '../../components/AppIcon';
 import { Logo } from '../../components/Logo';
@@ -13,12 +13,14 @@ import sanaArt from './art/sana.svg';
 import wallsArt from './art/walls.svg';
 import { AppsSection, COMING, READY } from './AppsSection';
 import { Belt } from './Belt';
-import { BrushLink, Circled, DriftLines, Swipe, Ticks, Underline, type DriftLine } from './Brush';
+import { BrushLink, Circled, DriftLines, Rays, Swipe, Ticks, Underline, type DriftLine } from './Brush';
 import { BusinessPicker } from './BusinessPicker';
 import { ClosingSection } from './ClosingSection';
 import { FilmPlayer } from './FilmPlayer';
+import { Footer } from './Footer';
 import type { FilmName } from './motion/films';
 import { useBrushStrokes } from './motion/hooks';
+import { PeopleSection } from './PeopleSection';
 import { PictureIcons } from './PictureIcons';
 import { SaleScene } from './SaleScene';
 import './landing.css';
@@ -53,7 +55,6 @@ function FilmSection({
   tone,
   flat,
   flip,
-  app,
   title,
   children,
   film,
@@ -64,17 +65,16 @@ function FilmSection({
   flat?: boolean;
   /** Puts the film on the left. */
   flip?: boolean;
-  app: ModuleKey;
   title: ReactNode;
   children: ReactNode;
-  film: FilmName;
+  film: FilmName & ModuleKey;
   label: string;
 }) {
   return (
-    <section className={cx('lp-section lp-under', `lp-${tone}`, !flat && 'lp-card')} data-draw>
+    <section id={film} className={cx('lp-section lp-under', `lp-${tone}`, !flat && 'lp-card')} data-draw>
       <div className={flip ? 'lp-wrap lp-two lp-two-flip' : 'lp-wrap lp-two'}>
         <div className="lp-rise">
-          <AppIcon moduleKey={app} className="lp-app" />
+          <AppIcon moduleKey={film} className="lp-app" />
           <h2>{title}</h2>
           <p className="lp-lead">{children}</p>
         </div>
@@ -87,6 +87,8 @@ function FilmSection({
 /** The public homepage, for visitors who are not signed in. */
 export function Landing() {
   const root = useRef<HTMLDivElement>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const [business, setBusiness] = useState('distribution');
   useBrushStrokes(root);
 
   useEffect(() => {
@@ -157,13 +159,12 @@ export function Landing() {
         </section>
         <Belt />
 
-        <AppsSection />
+        <AppsSection listOpen={listOpen} onListOpen={setListOpen} />
         <SaleScene />
 
         <FilmSection
           tone="pink"
           flat
-          app="crm"
           title={
             <>
               Catch <Swipe color="yellow">every enquiry</Swipe>
@@ -178,7 +179,6 @@ export function Landing() {
         <FilmSection
           tone="teal"
           flip
-          app="inventory"
           title={
             <>
               You can’t ship <Underline color="yellow">what isn’t there</Underline>
@@ -192,7 +192,6 @@ export function Landing() {
         </FilmSection>
         <FilmSection
           tone="yellow"
-          app="accounting"
           title={
             <>
               Every invoice lands in <Swipe color="white">the books</Swipe>
@@ -215,7 +214,7 @@ export function Landing() {
                 Choose your kind of business and {BRAND.name} suggests a set to begin with. Add or remove apps
                 at any time.
               </p>
-              <BusinessPicker />
+              <BusinessPicker chosen={business} onChoose={setBusiness} />
             </div>
             <FilmPlayer
               film="setup"
@@ -272,32 +271,42 @@ export function Landing() {
           </div>
         </section>
 
+        <PeopleSection />
+
         <ClosingSection>
-          <h2 className="lp-rise">
-            Run it all from <Swipe color="yellow">one place</Swipe>
+          <h2>
+            <span className="lp-rayed">
+              Run it all
+              <Rays className="lp-rays-top" />
+            </span>
+            <br />
+            from{' '}
+            <span className="lp-rayed">
+              <Swipe color="yellow">one place</Swipe>
+              <Rays className="lp-rays-side" />
+            </span>
           </h2>
           <p className="lp-lead">
             This is version 0.1. Try it with sample records first, before you rely on it for your real
             accounts.
           </p>
-          <Link className="lp-btn lp-btn-light" to="/signup">
-            Create a workspace
-          </Link>
+          <div className="lp-start">
+            <Link className="lp-btn lp-btn-light" to="/signup">
+              Start now, it’s free
+            </Link>
+            <p className="lp-note">
+              <svg className="lp-doodle" viewBox="0 0 58 44" aria-hidden>
+                <path pathLength="1" d="M54 34C38 42 18 38 8 20M4 34L6 16l18 5" />
+              </svg>
+              No card needed.
+              <br />
+              Ready straight away.
+            </p>
+          </div>
         </ClosingSection>
       </main>
 
-      <footer className="lp-footer">
-        <div className="lp-wrap">
-          <Logo tone="onBrand" />
-          <a href="#apps">Apps</a>
-          <a href="#sale">Watch a sale</a>
-          <a href="#setup">Setup</a>
-          <Link to="/login">Sign in</Link>
-          <span>
-            © {new Date().getFullYear()} {BRAND.name}
-          </span>
-        </div>
-      </footer>
+      <Footer onAllApps={() => setListOpen(true)} onBusiness={setBusiness} />
     </div>
   );
 }

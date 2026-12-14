@@ -1,16 +1,21 @@
 import { INDUSTRIES, MODULE_MAP } from '@oboo/shared';
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { AppIcon } from '../../components/AppIcon';
 
 /** The same starting sets that the setup wizard offers. */
-export function BusinessPicker() {
-  const [chosen, setChosen] = useState('distribution');
+export function BusinessPicker({
+  chosen,
+  onChoose,
+}: {
+  chosen: string;
+  onChoose: (industry: string) => void;
+}) {
   const apps = INDUSTRIES.find(({ key }) => key === chosen)?.modules ?? [];
   return (
     <>
       <div className="lp-chips" role="group" aria-label="Type of business">
         {INDUSTRIES.map(({ key, name }) => (
-          <button key={key} type="button" aria-pressed={key === chosen} onClick={() => setChosen(key)}>
+          <button key={key} type="button" aria-pressed={key === chosen} onClick={() => onChoose(key)}>
             {name}
           </button>
         ))}

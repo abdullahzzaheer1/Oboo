@@ -117,9 +117,14 @@ function AppList({ title, apps }: { title: string; apps: ModuleKey[] }) {
 }
 
 /** All the apps on one thread. The switch swaps them for the separate paper tools they replace. */
-export function AppsSection() {
+export function AppsSection({
+  listOpen,
+  onListOpen,
+}: {
+  listOpen: boolean;
+  onListOpen: (open: boolean) => void;
+}) {
   const [without, setWithout] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
   const [segments, setSegments] = useState<Segment[]>([]);
   const grid = useRef<HTMLUListElement>(null);
   const { ref: net, onScreen } = useOnScreen<HTMLDivElement>();
@@ -212,7 +217,7 @@ export function AppsSection() {
           className="lp-btn lp-more"
           aria-expanded={listOpen}
           aria-controls="all-apps"
-          onClick={() => setListOpen(!listOpen)}
+          onClick={() => onListOpen(!listOpen)}
         >
           {listOpen ? 'Hide the list' : 'View all apps'}
         </button>

@@ -10,6 +10,8 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - Animated drawings show one sale going from enquiry to payment, and what CRM, Inventory, Accounting and the setup do.
   - "Imagine without Oboo" swaps the app icons for the paper tools they replace. "View all apps" lists all 13 and says which are still coming.
   - The logo forms as you scroll, and the one at the end of the page keeps moving.
+  - Two rows of drawn shopkeepers pass by at the end of the page, and the headline names the one in the middle. They are made up, and the page says so.
+  - The footer lists every app, the kinds of business and the ways to start. It has no link that leads nowhere.
   - Each film has a pause button. For people who ask their device for less motion, nothing moves until they press play.
 
 ### Changed

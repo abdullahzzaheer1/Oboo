@@ -107,6 +107,8 @@ Each rule lives where it can't be bypassed:
   - The app list and the starting sets come from `packages/shared`, so the homepage can't promise an app that the catalog marks as planned.
   - The drawings are plain SVG files in `landing/art/`. The scripts in `landing/motion/films.ts` and `belt.ts` move their parts by class name. There is no animation library and no video file.
   - Every film has a pause button and stops when it is off screen. With "reduce motion" on, films rest on one picture until the visitor presses play.
+  - The people on the page are drawings, and the page says they are made up. Show real customers, numbers of users or quotes only when they are true and agreed to.
+  - The footer (`Footer.tsx`) has only links that work. Contact, legal and social links are still to come.
   - The two fonts (Barlow and Kalam) are served with the app, because the Content-Security-Policy allows no other site.
 
 ## Scaling path
