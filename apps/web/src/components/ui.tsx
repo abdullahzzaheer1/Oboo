@@ -1,4 +1,4 @@
-/** Oboo UI kit: small, accessible primitives in the white + cyan design language. */
+/** Oboo UI kit: small, accessible primitives in the white + orange design language. */
 import { LoaderCircle, X } from 'lucide-react';
 import {
   useEffect,
@@ -128,7 +128,7 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+type Tone = 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'danger';
 export function Badge({
   tone = 'neutral',
   children,
@@ -144,8 +144,9 @@ export function Badge({
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
         tone === 'neutral' && 'bg-neutral-50 text-neutral-600 ring-neutral-200',
         tone === 'brand' && 'bg-brand-50 text-brand-800 ring-brand-200',
+        tone === 'info' && 'bg-info-50 text-info-700 ring-info-200',
         tone === 'success' && 'bg-teal-50 text-teal-800 ring-teal-200',
-        tone === 'warning' && 'bg-amber-50 text-amber-800 ring-amber-200',
+        tone === 'warning' && 'bg-warning-50 text-warning-800 ring-warning-200',
         tone === 'danger' && 'bg-rose-50 text-rose-700 ring-rose-200',
         className,
       )}
@@ -157,13 +158,13 @@ export function Badge({
 
 const STATUS: Record<string, [string, Tone]> = {
   draft: ['Draft', 'neutral'],
-  sent: ['Sent', 'brand'],
+  sent: ['Sent', 'info'],
   confirmed: ['Confirmed', 'success'],
   cancelled: ['Cancelled', 'danger'],
-  ready: ['Ready', 'brand'],
+  ready: ['Ready', 'info'],
   done: ['Done', 'success'],
   posted: ['Posted', 'success'],
-  open: ['Open', 'brand'],
+  open: ['Open', 'info'],
   won: ['Won', 'success'],
   lost: ['Lost', 'danger'],
   not_paid: ['Not paid', 'warning'],

@@ -4,8 +4,9 @@ import { Building, ChevronDown, LayoutGrid, LogOut, Settings } from 'lucide-reac
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../lib/api';
-import { APP_ICONS, appForPath, appPath } from '../lib/apps';
+import { appForPath, appPath } from '../lib/apps';
 import { useSession, type Me } from '../lib/session';
+import { AppIcon } from './AppIcon';
 import { LogoMark } from './Logo';
 import { cx } from './ui';
 
@@ -35,22 +36,17 @@ function AppSwitcher() {
       </button>
       {open && (
         <div className="absolute left-0 top-11 z-40 grid w-80 grid-cols-3 gap-1 rounded-2xl border border-neutral-200 bg-white p-3 shadow-lift">
-          {me?.modules.map((key) => {
-            const Icon = APP_ICONS[key];
-            return (
-              <Link
-                key={key}
-                to={appPath(key)}
-                onClick={() => setOpen(false)}
-                className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center text-xs text-neutral-700 hover:bg-brand-50"
-              >
-                <span className="rounded-lg bg-brand-50 p-2 text-brand-700">
-                  <Icon className="size-5" />
-                </span>
-                {MODULE_MAP[key].name}
-              </Link>
-            );
-          })}
+          {me?.modules.map((key) => (
+            <Link
+              key={key}
+              to={appPath(key)}
+              onClick={() => setOpen(false)}
+              className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center text-xs text-neutral-700 hover:bg-brand-50"
+            >
+              <AppIcon moduleKey={key} />
+              {MODULE_MAP[key].name}
+            </Link>
+          ))}
         </div>
       )}
     </div>
@@ -136,7 +132,7 @@ export function AppShell() {
   const current = appForPath(pathname);
   const { me } = useSession();
   return (
-    <div className="app-backdrop min-h-screen">
+    <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
           <AppSwitcher />

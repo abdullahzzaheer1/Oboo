@@ -99,10 +99,10 @@ Each rule lives where it can't be bypassed:
   - Settings: company default order;
   - the CRM kanban.
 - Design tokens live in [`apps/web/src/index.css`](../apps/web/src/index.css):
-  - the cyan brand scale;
+  - the orange brand scale (white text only on `brand-600` or darker);
   - neutral grays;
-  - teal, amber and rose for status;
-  - no blue hues.
+  - blue (`info`), teal, yellow (`warning`) and rose for status, so that no status looks like the brand colour.
+- Each app has its own icon, drawn for Oboo in [`AppIcon.tsx`](../apps/web/src/components/AppIcon.tsx). The map is typed by module key, so a new module without an icon fails the typecheck.
 
 ## Scaling path
 

@@ -1,9 +1,9 @@
 import { isModuleKey, MODULE_MAP } from '@oboo/shared';
 import { ArrowLeft, Check, Rocket } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
+import { AppIcon } from '../components/AppIcon';
 import { Badge, Button, Card } from '../components/ui';
 import { appPath } from '../lib/apps';
-import { AppTile } from './setup/WorkspaceBuilder';
 
 /** Landing page for apps that are on the roadmap but not built yet. */
 export function PlannedApp() {
@@ -21,7 +21,7 @@ export function PlannedApp() {
       </Link>
       <Card className="p-8">
         <div className="flex items-start gap-4">
-          <AppTile moduleKey={key} size="lg" />
+          <AppIcon moduleKey={key} size="lg" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{m.name}</h1>
             <p className="mt-1 text-neutral-500">{m.tagline}</p>

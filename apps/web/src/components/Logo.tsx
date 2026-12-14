@@ -1,7 +1,7 @@
 import { BRAND } from '@oboo/shared';
 import { cx } from './ui';
 
-/** Two interlocking rings: "oo" - one white, one cyan. */
+/** Two interlocking rings: "oo" - one white, one light orange. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={cx('size-8', className)} aria-hidden>

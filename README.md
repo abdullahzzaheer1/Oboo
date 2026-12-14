@@ -18,7 +18,7 @@ Oboo is an original, clean-room implementation inspired by the workflows of ERP 
   - same-tenant composite foreign keys;
   - PostgreSQL row-level security on every tenant table.
 - **Roles and permissions:** owner, admin, manager, user and viewer, enforced on the server. The UI also hides actions a user can't take.
-- **White and cyan design system.** Accessible components, keyboard support for drag and drop, and no blue.
+- **White and orange design system.** Accessible components, keyboard support for drag and drop, and an original icon for each of the 13 apps.
 
 ## Quick start (development)
 

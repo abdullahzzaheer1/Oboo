@@ -4,6 +4,16 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Changed
+
+- **New look:** orange and white replace the cyan theme, in the logo, favicon, buttons, links, tabs and the sign-in page.
+- **App icons:** each of the 13 apps has its own colourful icon, used on the home screen, the app switcher, the setup wizard and Settings.
+- **Status colours:** "Sent", "Ready" and "Open" are blue and warnings are yellow, so they don't look like the orange brand colour. Success messages are teal.
+
+### Fixed
+
+- Settings → Apps no longer runs off the right edge at phone size.
+
 ## [0.1.0] - 2026-12-13
 
 First MVP, covering roadmap phases 0–4.

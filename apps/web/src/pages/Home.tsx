@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Check, Move, Plus, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { AppIcon } from '../components/AppIcon';
 import { useToast } from '../components/toast';
 import { Button, Card, cx, Spinner, Stat } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
@@ -27,7 +28,6 @@ import { appPath } from '../lib/apps';
 import { formatMoney, timeAgo } from '../lib/format';
 import { useSession, type Me } from '../lib/session';
 import type { Activity, Kpi } from '../lib/types';
-import { AppTile } from './setup/WorkspaceBuilder';
 
 /** The user's personal launcher order: their saved order first, then any newly installed apps. */
 function launcherOrder(installed: ModuleKey[], saved: ModuleKey[] | undefined): ModuleKey[] {
@@ -43,10 +43,10 @@ function LauncherTile({ moduleKey, editing }: { moduleKey: ModuleKey; editing: b
   const m = MODULE_MAP[moduleKey];
   const body = (
     <>
-      <AppTile moduleKey={moduleKey} size="lg" />
+      <AppIcon moduleKey={moduleKey} size="lg" />
       <span className="text-sm font-medium text-neutral-800">{m.name}</span>
       {m.status === 'planned' && (
-        <span className="-mt-1.5 text-[11px] text-amber-700">Coming in phase {m.phase}</span>
+        <span className="-mt-1.5 text-[11px] text-neutral-500">Coming in phase {m.phase}</span>
       )}
     </>
   );

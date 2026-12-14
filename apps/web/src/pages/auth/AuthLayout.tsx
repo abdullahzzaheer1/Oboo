@@ -22,10 +22,17 @@ export function AuthLayout({
           <div className="mt-8">{children}</div>
         </div>
       </div>
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 lg:block">
-        <div className="absolute -right-24 -top-24 size-96 rounded-full border-[40px] border-white/10" />
-        <div className="absolute -bottom-32 left-10 size-[28rem] rounded-full border-[48px] border-brand-300/20" />
-        <div className="relative flex h-full flex-col justify-center px-16 text-white">
+      <div className="relative hidden overflow-hidden bg-brand-700 lg:block">
+        <svg
+          viewBox="0 0 460 300"
+          className="absolute -right-24 -top-18 w-[460px] fill-none stroke-[42]"
+          aria-hidden
+        >
+          <circle cx="150" cy="130" r="98" className="stroke-brand-500" />
+          <circle cx="320" cy="130" r="98" className="stroke-brand-300" />
+        </svg>
+        {/* The top padding keeps the white text clear of the light rings. */}
+        <div className="relative flex h-full flex-col justify-center px-16 pb-12 pt-52 text-white">
           <p className="text-3xl font-semibold leading-tight">{BRAND.tagline}</p>
           <ul className="mt-8 space-y-3 text-brand-50">
             {[

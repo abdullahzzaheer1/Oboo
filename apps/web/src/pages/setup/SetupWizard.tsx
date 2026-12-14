@@ -14,12 +14,13 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { AppIcon } from '../../components/AppIcon';
 import { Logo } from '../../components/Logo';
 import { useToast } from '../../components/toast';
 import { Badge, Button, Card, cx, Field, Input, Select } from '../../components/ui';
 import { api, errorMessage } from '../../lib/api';
 import { useSession, type Me } from '../../lib/session';
-import { AppTile, WorkspaceBuilder } from './WorkspaceBuilder';
+import { WorkspaceBuilder } from './WorkspaceBuilder';
 
 const INDUSTRY_ICONS: Record<string, LucideIcon> = {
   retail: Store,
@@ -115,7 +116,7 @@ export function SetupWizard() {
   const canContinue = step === 0 ? !!industry : step === 2 ? companyName.trim().length >= 2 : true;
 
   return (
-    <div className="app-backdrop min-h-screen">
+    <div className="min-h-screen bg-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <ol className="hidden items-center gap-2 md:flex" aria-label="Setup progress">
@@ -284,10 +285,10 @@ export function SetupWizard() {
               <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
                 {selected.map((key) => (
                   <div key={key} className="flex flex-col items-center gap-2 text-center">
-                    <AppTile moduleKey={key} size="lg" />
+                    <AppIcon moduleKey={key} size="lg" />
                     <span className="text-xs font-medium text-neutral-700">{MODULE_MAP[key].name}</span>
                     {MODULE_MAP[key].status === 'planned' && (
-                      <span className="-mt-1 text-[10px] text-amber-700">Preview</span>
+                      <span className="-mt-1 text-[10px] text-neutral-500">Preview</span>
                     )}
                   </div>
                 ))}

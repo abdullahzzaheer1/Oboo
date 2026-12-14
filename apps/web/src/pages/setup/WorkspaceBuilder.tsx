@@ -36,27 +36,10 @@ import {
 } from '@oboo/shared';
 import { Check, GripVertical, Info, Plus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { AppIcon } from '../../components/AppIcon';
 import { Badge, cx } from '../../components/ui';
-import { APP_ICONS, APP_TINTS } from '../../lib/apps';
 
 const CATEGORIES: ModuleCategory[] = ['Foundation', 'Sales', 'Operations', 'Finance', 'People', 'Services'];
-
-export function AppTile({ moduleKey, size = 'md' }: { moduleKey: ModuleKey; size?: 'sm' | 'md' | 'lg' }) {
-  const Icon = APP_ICONS[moduleKey];
-  return (
-    <span
-      className={cx(
-        'inline-flex shrink-0 items-center justify-center bg-gradient-to-br text-white shadow-card',
-        APP_TINTS[moduleKey],
-        size === 'sm' && 'size-8 rounded-lg',
-        size === 'md' && 'size-10 rounded-xl',
-        size === 'lg' && 'size-14 rounded-2xl',
-      )}
-    >
-      <Icon className={size === 'lg' ? 'size-7' : size === 'md' ? 'size-5' : 'size-4'} />
-    </span>
-  );
-}
 
 function PlannedBadge({ moduleKey }: { moduleKey: ModuleKey }) {
   const m = MODULE_MAP[moduleKey];
@@ -91,7 +74,7 @@ function LibraryCard({
         isDragging && 'opacity-40',
       )}
     >
-      <AppTile moduleKey={moduleKey} />
+      <AppIcon moduleKey={moduleKey} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="font-medium text-neutral-900">{m.name}</span>
@@ -151,7 +134,7 @@ function WorkspaceItem({
         <GripVertical className="size-4" />
       </button>
       <span className="w-4 text-xs tabular-nums text-neutral-400">{index + 1}</span>
-      <AppTile moduleKey={moduleKey} size="sm" />
+      <AppIcon moduleKey={moduleKey} size="sm" />
       <span className="flex-1 text-sm font-medium text-neutral-800">{m.name}</span>
       {core ? (
         <Badge>Core</Badge>
@@ -298,9 +281,9 @@ export function WorkspaceBuilder({
           {notice && (
             <p
               role="status"
-              className="mt-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm text-brand-900"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-info-200 bg-info-50 px-3 py-2 text-sm text-info-900"
             >
-              <Info className="mt-0.5 size-4 shrink-0 text-brand-600" /> {notice}
+              <Info className="mt-0.5 size-4 shrink-0 text-info-700" /> {notice}
             </p>
           )}
         </div>
@@ -308,7 +291,7 @@ export function WorkspaceBuilder({
       <DragOverlay dropAnimation={null}>
         {active ? (
           <div className="flex w-72 items-center gap-3 rounded-xl border border-brand-300 bg-white p-3 shadow-lift">
-            <AppTile moduleKey={active} />
+            <AppIcon moduleKey={active} />
             <span className="font-medium">{MODULE_MAP[active].name}</span>
           </div>
         ) : null}

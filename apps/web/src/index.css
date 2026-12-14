@@ -1,28 +1,40 @@
 @import 'tailwindcss';
 
 /*
- * Oboo design tokens. White + cyan, no blue: neutral (pure) grays for text and borders,
- * the cyan scale as the single brand color. Swap the brand scale here to re-theme everything.
- * Contrast: white text on brand-700 is 5.4:1 and brand-700 text on white is 5.4:1 (WCAG AA).
+ * Oboo design tokens. White + orange, neutral grays for text and borders, and small accents.
+ * - White text goes on brand-600 or darker (brand-700 is 5.4:1), never on brand-500 (3.1:1, WCAG fail).
+ * - `info` (blue) and `warning` (yellow) keep statuses apart from the orange brand colour.
+ * Teal (success) and rose (danger) come from Tailwind. Swap the brand scale here to re-theme everything;
+ * the logo follows it, but favicon.svg and theme-color in index.html are set separately.
  */
 @theme {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --color-brand-50: #ecfeff;
-  --color-brand-100: #cffafe;
-  --color-brand-200: #a5f3fc;
-  --color-brand-300: #67e8f9;
-  --color-brand-400: #22d3ee;
-  --color-brand-500: #06b6d4;
-  --color-brand-600: #0891b2;
-  --color-brand-700: #0e7490;
-  --color-brand-800: #155e75;
-  --color-brand-900: #164e63;
-  --color-brand-950: #083344;
+  --color-brand-50: #fff4ec;
+  --color-brand-100: #ffe6d5;
+  --color-brand-200: #ffcba8;
+  --color-brand-300: #ffa873;
+  --color-brand-400: #fa8640;
+  --color-brand-500: #f26a1b;
+  --color-brand-600: #c94d07;
+  --color-brand-700: #b94305;
+  --color-brand-800: #923504;
+  --color-brand-900: #742c08;
+  --color-brand-950: #3f1502;
+
+  --color-info-50: #eaf2fb;
+  --color-info-200: #bbd5ef;
+  --color-info-700: #1d5fa6;
+  --color-info-900: #123e6e;
+
+  --color-warning-50: #fff7db;
+  --color-warning-200: #f3db8c;
+  --color-warning-400: #f5b301;
+  --color-warning-800: #7a5200;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06);
-  --shadow-lift: 0 12px 28px -8px rgb(8 51 68 / 0.25), 0 4px 10px -4px rgb(8 51 68 / 0.12);
+  --shadow-lift: 0 12px 28px -8px rgb(63 21 2 / 0.2), 0 4px 10px -4px rgb(63 21 2 / 0.1);
 }
 
 @layer base {
@@ -38,10 +50,4 @@
   ::selection {
     @apply bg-brand-100 text-brand-950;
   }
-}
-
-.app-backdrop {
-  background:
-    radial-gradient(1200px 400px at 10% -10%, var(--color-brand-50), transparent 60%),
-    radial-gradient(900px 300px at 100% 0%, #f0fdfa, transparent 60%), #ffffff;
 }

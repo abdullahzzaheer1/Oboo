@@ -29,13 +29,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             className={cx(
               'pointer-events-auto flex items-start gap-2 rounded-xl border bg-white px-4 py-3 text-sm shadow-lift',
-              t.tone === 'error' ? 'border-rose-200 text-rose-800' : 'border-brand-200 text-neutral-800',
+              t.tone === 'error' ? 'border-rose-200 text-rose-800' : 'border-teal-200 text-neutral-800',
             )}
           >
             {t.tone === 'error' ? (
               <Info className="mt-0.5 size-4 shrink-0 text-rose-600" />
             ) : (
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />
+              <CircleCheck className="mt-0.5 size-4 shrink-0 text-teal-600" />
             )}
             <span>{t.message}</span>
           </div>

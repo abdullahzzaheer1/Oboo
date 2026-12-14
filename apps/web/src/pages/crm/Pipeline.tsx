@@ -69,7 +69,7 @@ function Priority({ value, onChange }: { value: number; onChange?: (v: number) =
           aria-label={onChange ? `Set priority ${n}` : undefined}
         >
           <Star
-            className={cx('size-3.5', n <= value ? 'fill-amber-400 text-amber-400' : 'text-neutral-300')}
+            className={cx('size-3.5', n <= value ? 'fill-warning-400 text-warning-400' : 'text-neutral-300')}
           />
         </button>
       ))}
@@ -125,7 +125,7 @@ function SortableLead({
       {...listeners}
       onClick={onOpen}
       className={cx(
-        'cursor-pointer touch-none list-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400',
+        'cursor-pointer touch-none list-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
         isDragging && 'opacity-40',
       )}
     >

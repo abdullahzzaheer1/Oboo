@@ -49,7 +49,7 @@ npm run check      # run before every push
 - All tenant data goes through `inTenant()`. New tenant tables follow the checklist in [docs/DATABASE.md](docs/DATABASE.md).
 - Money: use the integer helpers in `packages/shared/src/money.ts`, never float arithmetic.
 - Modules don't import each other. Integrations go in bridges ([docs/MODULES.md](docs/MODULES.md)).
-- UI: use the components in `apps/web/src/components/ui.tsx` and the design tokens (cyan brand, neutral grays; no blue). Every interactive element must be reachable by keyboard.
+- UI: use the components in `apps/web/src/components/ui.tsx` and the design tokens (orange brand, neutral grays, blue for information, yellow for warnings). White text goes on `brand-600` or darker, never on the lighter orange. Every interactive element must be reachable by keyboard.
 - Tests: every behavior change comes with tests ([docs/TESTING.md](docs/TESTING.md)).
 
 ## Never commit

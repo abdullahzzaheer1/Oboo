@@ -196,7 +196,7 @@ function InvoiceView({ id }: { id: string }) {
             currency={inv.currency}
           />
           {inv.status === 'draft' && (
-            <p className="rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-900">
+            <p className="rounded-lg bg-info-50 px-3 py-2 text-xs text-info-900">
               Drafts have no number and no accounting impact. Posting assigns the next number and writes a
               balanced journal entry; posted documents cannot be edited.
             </p>

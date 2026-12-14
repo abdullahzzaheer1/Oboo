@@ -19,6 +19,7 @@ import { ASSIGNABLE_ROLES, MODULE_MAP, type ModuleKey } from '@oboo/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { GripVertical, Plus, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AppIcon } from '../../components/AppIcon';
 import { useToast } from '../../components/toast';
 import {
   Badge,
@@ -41,7 +42,6 @@ import { formatDate, timeAgo } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
 import { useSession, type Me } from '../../lib/session';
 import type { Activity, CatalogModule, List, Member } from '../../lib/types';
-import { AppTile } from '../setup/WorkspaceBuilder';
 
 type Tab = 'apps' | 'users' | 'company' | 'activity';
 
@@ -92,7 +92,7 @@ function SortableRow({ module, onRemove }: { module: CatalogModule; onRemove: ()
       >
         <GripVertical className="size-4" />
       </button>
-      <AppTile moduleKey={module.key} size="sm" />
+      <AppIcon moduleKey={module.key} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-neutral-900">
           {module.name} {module.status === 'planned' && <Badge tone="warning">Phase {module.phase}</Badge>}
@@ -190,7 +190,7 @@ function AppsTab() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <section>
+      <section className="min-w-0">
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-neutral-900">Installed apps</h2>
@@ -214,14 +214,14 @@ function AppsTab() {
         </DndContext>
       </section>
 
-      <section>
+      <section className="min-w-0">
         <h2 className="font-semibold text-neutral-900">Add more apps</h2>
         <p className="mb-3 text-sm text-neutral-500">Required apps are installed automatically.</p>
         {available.length ? (
           <div className="grid gap-2 sm:grid-cols-2">
             {available.map((m) => (
               <Card key={m.key} className="flex items-start gap-3 p-3">
-                <AppTile moduleKey={m.key} size="sm" />
+                <AppIcon moduleKey={m.key} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-neutral-900">{m.name}</p>
                   <p className="text-xs text-neutral-500">{m.tagline}</p>
