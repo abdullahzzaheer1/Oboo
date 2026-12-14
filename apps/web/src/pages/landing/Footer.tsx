@@ -13,9 +13,12 @@ const SECTION: Partial<Record<ModuleKey, string>> = {
 
 /** Only links that lead somewhere. Add contact, legal and social links when those pages and accounts exist. */
 export function Footer({
+  signup,
   onAllApps,
   onBusiness,
 }: {
+  /** The sign-up page, with the kind of business that was picked here. */
+  signup: string;
   onAllApps: () => void;
   onBusiness: (industry: string) => void;
 }) {
@@ -28,7 +31,7 @@ export function Footer({
             {BRAND.name} keeps your customers, sales, stock, purchases and accounts together, so a small team
             can run the whole business.
           </p>
-          <Link className="lp-btn lp-btn-light" to="/signup">
+          <Link className="lp-btn lp-btn-light" to={signup}>
             Create a workspace
           </Link>
         </div>
@@ -68,7 +71,7 @@ export function Footer({
           <h3>Get started</h3>
           <ul>
             <li>
-              <Link to="/signup">Sign up</Link>
+              <Link to={signup}>Sign up</Link>
             </li>
             <li>
               <Link to="/login">Sign in</Link>

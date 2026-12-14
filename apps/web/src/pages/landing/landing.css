@@ -8,26 +8,8 @@ html:has(.landing) {
 }
 
 .landing {
-  --lp-orange: var(--color-brand-500);
-  --lp-deep: var(--color-brand-700);
-  --lp-peach: var(--color-brand-300);
-  --lp-ink: #2a1608;
-  --lp-muted: #675a51;
-  --lp-line: #eaddd3;
-  --lp-pink: #c93a73;
-  --lp-teal: #0e8577;
-  --lp-blue: #1d5fa6;
-  --lp-yellow: #f5b301;
-  --lp-red: #cf4b3c;
-  --lp-rose: #f0a5c0;
-  --lp-mint: #7fd1c3;
-  --lp-sky: #8cc7f2;
-  --lp-white: #fff;
-
   --lp-curve: clamp(28px, 5vw, 64px);
   --lp-space: clamp(64px, 8vw, 116px);
-  --lp-label: Barlow, Bahnschrift, 'Segoe UI', sans-serif;
-  --lp-hand: Kalam, 'Segoe Print', 'Comic Sans MS', cursive;
 
   overflow-x: clip;
   background: #fff;
@@ -138,63 +120,6 @@ html:has(.landing) {
     &:hover {
       background: var(--color-brand-100);
     }
-  }
-}
-
-/* Brush strokes. Each is one path that draws itself when its [data-draw] block comes into view. */
-.lp-mark {
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-  white-space: nowrap;
-
-  > svg {
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-  }
-}
-.lp-mark > svg,
-.lp-tab > svg,
-.lp-doodle {
-  overflow: visible;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lp-swipe {
-  color: var(--lp-ink);
-
-  > svg {
-    inset: 6% -3% 12%;
-    width: 106%;
-    height: 82%;
-  }
-}
-.lp-underline > svg {
-  bottom: -0.1em;
-  left: -2%;
-  width: 104%;
-  height: 0.34em;
-}
-.lp-circled > svg {
-  top: -8%;
-  left: -9%;
-  width: 118%;
-  height: 112%;
-}
-.lp-ticks {
-  stroke-width: 9;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lp-mark path,
-  .lp-doodle path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1.02;
-    transition: stroke-dashoffset 0.8s 0.15s cubic-bezier(0.6, 0, 0.3, 1);
-  }
-  [data-drawn] :is(.lp-mark, .lp-doodle) path {
-    stroke-dashoffset: 0;
   }
 }
 

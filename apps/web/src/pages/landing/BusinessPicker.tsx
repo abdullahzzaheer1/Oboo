@@ -2,7 +2,7 @@ import { INDUSTRIES, MODULE_MAP } from '@oboo/shared';
 import type { CSSProperties } from 'react';
 import { AppIcon } from '../../components/AppIcon';
 
-/** The same starting sets that the setup wizard offers. */
+/** The same starting sets that the sign-up page offers. */
 export function BusinessPicker({
   chosen,
   onChoose,

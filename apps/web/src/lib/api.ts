@@ -11,8 +11,17 @@ export class ApiError extends Error {
   }
 }
 
+/** The browser's own message for a lost connection is "Failed to fetch", which helps nobody. */
+async function connect(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (cause) {
+    throw new Error(`Can't reach ${BRAND.name}. Check your internet connection.`, { cause });
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api/v1${path}`, {
+  const res = await connect(`/api/v1${path}`, {
     method,
     credentials: 'same-origin',
     headers: {

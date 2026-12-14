@@ -7,7 +7,7 @@ export interface IndustryTemplate {
   modules: ModuleKey[];
 }
 
-/** Starting points offered by the setup wizard. Users can freely add or remove apps afterwards. */
+/** Starting points offered at sign-up. Users can freely add or remove apps afterwards. */
 export const INDUSTRIES: readonly IndustryTemplate[] = [
   {
     key: 'retail',
@@ -46,3 +46,6 @@ export const INDUSTRIES: readonly IndustryTemplate[] = [
     modules: ['contacts'],
   },
 ];
+
+/** Suggested before someone picks their own. Every app in its set works today. */
+export const DEFAULT_INDUSTRY = 'distribution';

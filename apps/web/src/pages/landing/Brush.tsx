@@ -2,8 +2,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { useGlide } from './motion/hooks';
+import './brush.css';
 
-/** Named colours from landing.css. */
+/** Named colours from brush.css. */
 export type BrushColor =
   'yellow' | 'pink' | 'teal' | 'blue' | 'orange' | 'peach' | 'rose' | 'mint' | 'sky' | 'red' | 'white';
 const paint = (color: BrushColor) => `var(--lp-${color})`;

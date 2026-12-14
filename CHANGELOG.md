@@ -14,11 +14,20 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - The footer lists every app, the kinds of business and the ways to start. It has no link that leads nowhere.
   - Each film has a pause button. For people who ask their device for less motion, nothing moves until they press play.
 
+- **Sign-up as a story:** choosing apps, a short form, and then your shop opens.
+  - Every app you choose moves into a drawn building with its own window and person. Apps that aren't built yet get a window with the blind half down.
+  - The company name appears on the shop sign while you type. After the form, the sign is painted and the apps move in one by one. The scene can be skipped.
+  - The kind of business picked on the homepage is already chosen. A refresh or the Back button doesn't lose anything.
+  - The currency follows the country. All 243 countries and territories are listed, not only 16 currencies.
+  - The sign-in page shows the same street in the evening.
+
 ### Changed
 
-- **New logo:** four rounded orange pieces with the Oboo lettering, in the app header, the sign-in and setup pages, and the favicon.
-- **New look:** orange and white replace the cyan theme, in the buttons, links, tabs and the sign-in page.
-- **App icons:** each of the 13 apps has its own colourful icon, used on the home screen, the app switcher, the setup wizard and Settings.
+- **One page instead of a four-step wizard:** it replaces the old sign-up form and setup wizard. The time zone comes from the device, and the fiscal year starts in January. Both can be changed in Settings → Company.
+- A lost connection now says so, instead of "Failed to fetch".
+- **New logo:** four rounded orange pieces with the Oboo lettering, in the app header, the sign-up and sign-in pages, and the favicon.
+- **New look:** orange and white replace the cyan theme, in the buttons, links and tabs.
+- **App icons:** each of the 13 apps has its own colourful icon, used on the home screen, the app switcher, the sign-up page and Settings.
 - **Status colours:** "Sent", "Ready" and "Open" are blue and warnings are yellow, so they don't look like the orange brand colour. Success messages are teal.
 
 ### Fixed

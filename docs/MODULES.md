@@ -1,6 +1,6 @@
 # Module system
 
-Every Oboo app is a **module**. A company installs only the modules it needs, either in the setup wizard or later in Settings → Apps.
+Every Oboo app is a **module**. A company installs only the modules it needs, either while signing up or later in Settings → Apps.
 
 ## Catalog
 
@@ -33,16 +33,16 @@ Industry presets live in [`industries.ts`](../packages/shared/src/modules/indust
 | Hospitality   | POS, Inventory, Purchase, Accounting, HR                   |
 | Custom        | Contacts only                                              |
 
-A preset is only a starting point. The owner can drag apps in or out of the workspace in the next step of the wizard.
+A preset is only a starting point. The owner can add or remove apps on the same page before the workspace opens. `DEFAULT_INDUSTRY` is suggested first. Every app in its set works today, so a new company doesn't start with unfinished apps.
 
 ## Lifecycle
 
-| Action           | What happens                                                                                                                                                                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Install**      | `resolveSelection` adds missing dependencies. `installOrder` sorts dependencies before the apps that need them. A `tenant_modules` row is created or enabled, and each module's `install` hook runs (it is idempotent and seeds defaults). The action is audited |
-| **Setup wizard** | The same as install, for the whole selection. Launcher positions follow the order the user arranged; dependencies they didn't place are appended                                                                                                                 |
-| **Uninstall**    | Refused for core apps, and refused with `409` plus `details.dependents` while an installed app needs it. Otherwise the row is disabled and **data is kept**, so reinstalling brings it back                                                                      |
-| **Reorder**      | `PUT /modules/order` sets the company default order. `PUT /me/preferences { appOrder }` sets a personal order, which takes precedence on that user's home screen                                                                                                 |
+| Action        | What happens                                                                                                                                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Install**   | `resolveSelection` adds missing dependencies. `installOrder` sorts dependencies before the apps that need them. A `tenant_modules` row is created or enabled, and each module's `install` hook runs (it is idempotent and seeds defaults). The action is audited |
+| **Setup**     | The same as install, for the whole selection. Launcher positions follow the order in which the apps were chosen, with each dependency before the app that needs it                                                                                               |
+| **Uninstall** | Refused for core apps, and refused with `409` plus `details.dependents` while an installed app needs it. Otherwise the row is disabled and **data is kept**, so reinstalling brings it back                                                                      |
+| **Reorder**   | `PUT /modules/order` sets the company default order. `PUT /me/preferences { appOrder }` sets a personal order, which takes precedence on that user's home screen                                                                                                 |
 
 Uninstalling changes behavior, not data. Route gating (`requireModules`) answers `403 module_not_installed` for a disabled app, and its bridges stop reacting to events.
 
@@ -96,6 +96,7 @@ Using "helpdesk" as the example:
    - Add a route in `App.tsx` wrapped in `<ModuleGate module="helpdesk">`.
    - Add its path to `ROUTES` in `lib/apps.ts`.
    - Every module key needs an icon in `components/AppIcon.tsx`. The 13 current modules have one; draw your own for a new module.
+   - The sign-up page shows every module too. In `pages/start/look.ts`, choose its group, its person and its pale colour.
    - The homepage shows every module. In `pages/landing/AppsSection.tsx`, add what people use today instead (`BEFORE`) and a thread colour, and put a drawing of it in `landing/art/before/<key>.svg`.
 9. **Tests.**
    - API tests for each workflow, for permissions (viewer can't write) and for tenant isolation.

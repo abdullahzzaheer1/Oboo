@@ -5,8 +5,6 @@ import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router
 import { AppShell } from './components/AppShell';
 import { Button, EmptyState, PageLoader } from './components/ui';
 import { useSession } from './lib/session';
-import { Login } from './pages/auth/Login';
-import { Signup } from './pages/auth/Signup';
 import { Home } from './pages/Home';
 
 /** Each app is its own chunk, so users only download the apps they open. */
@@ -16,6 +14,8 @@ function page<T, K extends keyof T>(load: () => Promise<T>, name: K) {
 const Accounting = page(() => import('./pages/accounting/Accounting'), 'Accounting');
 const InvoiceDetail = page(() => import('./pages/accounting/InvoiceDetail'), 'InvoiceDetail');
 const Landing = page(() => import('./pages/landing/Landing'), 'Landing');
+const Login = page(() => import('./pages/start/Login'), 'Login');
+const Start = page(() => import('./pages/start/Start'), 'Start');
 const Contacts = page(() => import('./pages/contacts/Contacts'), 'Contacts');
 const Pipeline = page(() => import('./pages/crm/Pipeline'), 'Pipeline');
 const Inventory = page(() => import('./pages/inventory/Inventory'), 'Inventory');
@@ -24,7 +24,6 @@ const OrdersList = page(() => import('./pages/orders/OrdersList'), 'OrdersList')
 const PlannedApp = page(() => import('./pages/PlannedApp'), 'PlannedApp');
 const Products = page(() => import('./pages/products/Products'), 'Products');
 const Settings = page(() => import('./pages/settings/Settings'), 'Settings');
-const SetupWizard = page(() => import('./pages/setup/SetupWizard'), 'SetupWizard');
 
 function RequireSession() {
   const { me, loading } = useSession();
@@ -75,16 +74,10 @@ export function App() {
             </GuestOnly>
           }
         />
-        <Route
-          path="/signup"
-          element={
-            <GuestOnly>
-              <Signup />
-            </GuestOnly>
-          }
-        />
+        {/* Not GuestOnly: it stays on screen while the new account signs in and its workspace opens. */}
+        <Route path="/signup" element={<Start />} />
         <Route element={<RequireSession />}>
-          <Route path="/setup" element={<SetupWizard />} />
+          <Route path="/setup" element={<Start />} />
           <Route element={<AppShell />}>
             <Route index element={<Home />} />
             <Route

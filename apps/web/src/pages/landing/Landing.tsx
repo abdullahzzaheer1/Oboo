@@ -1,7 +1,7 @@
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
 import '@fontsource/kalam/latin-700.css';
-import { BRAND, type ModuleKey } from '@oboo/shared';
+import { BRAND, DEFAULT_INDUSTRY, type ModuleKey } from '@oboo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppIcon } from '../../components/AppIcon';
@@ -88,7 +88,8 @@ function FilmSection({
 export function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const [listOpen, setListOpen] = useState(false);
-  const [business, setBusiness] = useState('distribution');
+  const [business, setBusiness] = useState<string | null>(null);
+  const signup = business ? `/signup?business=${business}` : '/signup';
   useBrushStrokes(root);
 
   useEffect(() => {
@@ -125,7 +126,7 @@ export function Landing() {
           <BrushLink to="/login" color="peach">
             Sign in
           </BrushLink>
-          <Link className="lp-btn" to="/signup">
+          <Link className="lp-btn" to={signup}>
             Sign up
           </Link>
         </div>
@@ -141,7 +142,7 @@ export function Landing() {
           </p>
           <p className="lp-lead">Customers, sales, stock, purchases and accounts in one system.</p>
           <div className="lp-actions">
-            <Link className="lp-btn" to="/signup">
+            <Link className="lp-btn" to={signup}>
               Create a workspace
             </Link>
             <a className="lp-btn lp-btn-outline" href="#sale">
@@ -214,7 +215,7 @@ export function Landing() {
                 Choose your kind of business and {BRAND.name} suggests a set to begin with. Add or remove apps
                 at any time.
               </p>
-              <BusinessPicker chosen={business} onChoose={setBusiness} />
+              <BusinessPicker chosen={business ?? DEFAULT_INDUSTRY} onChoose={setBusiness} />
             </div>
             <FilmPlayer
               film="setup"
@@ -291,7 +292,7 @@ export function Landing() {
             accounts.
           </p>
           <div className="lp-start">
-            <Link className="lp-btn lp-btn-light" to="/signup">
+            <Link className="lp-btn lp-btn-light" to={signup}>
               Start now, it’s free
             </Link>
             <p className="lp-note">
@@ -306,7 +307,7 @@ export function Landing() {
         </ClosingSection>
       </main>
 
-      <Footer onAllApps={() => setListOpen(true)} onBusiness={setBusiness} />
+      <Footer signup={signup} onAllApps={() => setListOpen(true)} onBusiness={setBusiness} />
     </div>
   );
 }

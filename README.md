@@ -1,14 +1,14 @@
 # Oboo
 
-**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing and accounting, with HR, projects, helpdesk, manufacturing, point of sale and website on the roadmap. A drag-and-drop setup wizard lets a non-technical owner pick and arrange the apps their business needs.
+**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing and accounting, with HR, projects, helpdesk, manufacturing, point of sale and website on the roadmap. A non-technical owner picks the apps their business needs while signing up, and the workspace opens with them.
 
-> Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase and Accounting work end to end and are covered by automated tests. The other apps can already be chosen in the wizard and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
+> Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase and Accounting work end to end and are covered by automated tests. The other apps can already be chosen at sign-up and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
 
 Oboo is an original, clean-room implementation inspired by the workflows of ERP suites such as Odoo. It contains no Odoo code and is not affiliated with or endorsed by Odoo S.A.
 
 ## Highlights
 
-- **Setup wizard with drag and drop.** Choose an industry preset (retail, manufacturing, distribution, services, hospitality, custom), then drag apps into your workspace and arrange them. Required apps are added automatically, and an app can't be removed while another app depends on it.
+- **Sign up by building your shop.** Choose an industry preset (retail, manufacturing, distribution, services, hospitality, custom), then tap or drag apps into a drawn building. Required apps are added automatically, and an app can't be removed while another app depends on it. One short form later the workspace is open.
 - **Personal launcher.** Each user can rearrange their home screen. Admins set the company default order in Settings.
 - **Lead to cash:** CRM kanban (drag cards between stages) → quotation → sales order → delivery → invoice → payment.
 - **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
@@ -29,7 +29,7 @@ npm install
 npm run dev          # API on :3000, web on :5173 (Vite proxies /api)
 ```
 
-Open http://localhost:5173, create a company and go through the setup wizard.
+Open http://localhost:5173, press **Sign up**, choose your apps and create a company.
 
 To create a demo company with sample data, run the command below. It prints a one-time login for the demo owner, and it refuses to run when `NODE_ENV=production`.
 
@@ -85,6 +85,7 @@ These are tracked in the roadmap. In summary:
 - Not legally compliant accounting software yet:
   - no localization (tax reports, fiscal positions, e-invoicing);
   - no credit notes, multi-currency or bank reconciliation.
+- Amounts have two decimals, so currencies that use three (such as the Kuwaiti dinar) are rounded to two.
 - Purchase orders can't be edited after they are saved. Cancel the draft and create a new one.
 - Users are added with a temporary password. Email invitations, password reset and 2FA aren't built yet.
 - There's no file storage, email sending or background job queue yet.

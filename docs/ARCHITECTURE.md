@@ -94,7 +94,6 @@ Each rule lives where it can't be bypassed:
 - `SessionProvider` loads `/auth/me`: the user, the active company, permissions, installed modules and preferences. `can()` and `has()` drive what the UI shows. The server enforces the same rules.
 - Each app's screens are a lazily loaded chunk, so a user downloads only the apps they open.
 - Drag and drop uses dnd-kit with pointer and keyboard sensors:
-  - the setup wizard: library → workspace, then reorder;
   - the home launcher: personal order;
   - Settings: company default order;
   - the CRM kanban.
@@ -103,6 +102,11 @@ Each rule lives where it can't be bypassed:
   - neutral grays;
   - blue (`info`), teal, yellow (`warning`) and rose for status, so that no status looks like the brand colour.
 - Each app has its own icon, drawn for Oboo in [`AppIcon.tsx`](../apps/web/src/components/AppIcon.tsx). The map is typed by module key, so a new module without an icon fails the typecheck.
+- Sign-up, setup and sign-in are drawn pages in [`pages/start/`](../apps/web/src/pages/start/Start.tsx). They share the colours and brush strokes of the homepage (`landing/brush.css`).
+  - `Start` serves two addresses. `/signup` is for guests: it creates the account (`POST /auth/signup`) and the workspace (`POST /setup`) in one go. `/setup` is for an account whose workspace isn't finished, and leaves out the account fields. If the second call fails, the first kind turns into the second, and nothing typed is lost.
+  - Apps are buttons that add or remove. With a mouse they can also be dragged into the building. Space and Enter do the same from the keyboard.
+  - The kind of business and the chosen apps stay in `sessionStorage` until the workspace opens. Form details never do.
+  - The country is guessed from the time zone of the device, without asking any server. It sets the currency through `COUNTRY_CURRENCY` in `packages/shared`.
 - Guests who open `/` see the public homepage in [`pages/landing/`](../apps/web/src/pages/landing/Landing.tsx). Signed-in users get their home screen at the same address, and don't download the homepage.
   - The app list and the starting sets come from `packages/shared`, so the homepage can't promise an app that the catalog marks as planned.
   - The drawings are plain SVG files in `landing/art/`. The scripts in `landing/motion/films.ts` and `belt.ts` move their parts by class name. There is no animation library and no video file.

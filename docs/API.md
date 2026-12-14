@@ -46,7 +46,7 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | Method    | Path                      | Permission                            | Notes                                                                                     |
 | --------- | ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | GET       | `/modules`                | none                                  | Catalog with `installed` and `position`                                                   |
-| POST      | `/setup`                  | `modules.manage`                      | `{ industry, modules[], company: { name, settings } }` finishes the wizard                |
+| POST      | `/setup`                  | `modules.manage`                      | `{ industry, modules[], company: { name, settings } }` finishes the setup                 |
 | POST      | `/modules/:key/install`   | `modules.manage`                      | Returns `{ added[], me }`                                                                 |
 | POST      | `/modules/:key/uninstall` | `modules.manage`                      | 409 with `details.dependents` if other apps need it                                       |
 | PUT       | `/modules/order`          | `modules.manage`                      | `{ modules[] }`: company default launcher order                                           |

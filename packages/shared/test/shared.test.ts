@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countryOfTimeZone,
+  COUNTRY_CURRENCY,
   dependentsOf,
   fromCents,
   hasPermission,
@@ -69,5 +71,25 @@ describe('module resolution', () => {
 
   it('finds dependents', () => {
     expect(dependentsOf('products', ['contacts', 'products', 'sales', 'crm']).sort()).toEqual(['sales']);
+  });
+});
+
+describe('countries', () => {
+  const codes = Object.entries(COUNTRY_CURRENCY);
+
+  it('gives every country one real currency', () => {
+    const known = new Set(Intl.supportedValuesOf('currency'));
+    const names = new Intl.DisplayNames('en', { type: 'region', fallback: 'none' });
+    expect(codes.length).toBeGreaterThan(230);
+    expect(codes.filter(([country]) => !names.of(country))).toEqual([]);
+    expect(codes.filter(([, currency]) => !known.has(currency))).toEqual([]);
+    expect(COUNTRY_CURRENCY).toMatchObject({ PK: 'PKR', US: 'USD', DE: 'EUR', AE: 'AED', SN: 'XOF' });
+  });
+
+  it('finds the country from the time zone of the device', () => {
+    expect(countryOfTimeZone('Asia/Karachi')).toBe('PK');
+    expect(countryOfTimeZone('America/Los_Angeles')).toBe('US');
+    expect(countryOfTimeZone('Europe/London')).toBe('GB');
+    expect(countryOfTimeZone('UTC')).toBeUndefined();
   });
 });
