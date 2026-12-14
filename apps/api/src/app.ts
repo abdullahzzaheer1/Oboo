@@ -17,6 +17,7 @@ import {
 import { authRoutes } from './core/auth/routes';
 import { errorHandler } from './core/errors';
 import { EventBus } from './core/events';
+import { recordRoutes } from './core/record-routes';
 import { coreRoutes } from './core/routes';
 import { serverModules } from './modules';
 
@@ -75,6 +76,7 @@ export async function buildApp({
 
   await app.register(authRoutes, { prefix: '/api/v1/auth' });
   await app.register(coreRoutes, { prefix: '/api/v1' });
+  await app.register(recordRoutes, { prefix: '/api/v1' });
 
   for (const mod of serverModules) {
     mod.events?.(app.bus);

@@ -1,5 +1,5 @@
 /** The home screen: each app's own figure, sales, unpaid invoices, low stock and recent activity. */
-import { fromCents, toCents, type ModuleKey } from '@oboo/shared';
+import { fromCents, RECORD_APP, RECORD_TYPES, toCents, type ModuleKey, type RecordType } from '@oboo/shared';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Tx } from '../db/client';
 import {
@@ -22,16 +22,6 @@ const MONTHS = 12;
 const ROWS = 5;
 const LOW_ROWS = 6;
 
-/** The app that a logged record belongs to. People only see activity from apps they can read. */
-const ENTITY_APP: Record<string, ModuleKey> = {
-  contact: 'contacts',
-  product: 'products',
-  lead: 'crm',
-  sale_order: 'sales',
-  transfer: 'inventory',
-  purchase_order: 'purchase',
-  invoice: 'accounting',
-};
 /** Activity about the company itself, which everyone in it can see. */
 const COMPANY_ENTITIES = ['tenant', 'module', 'user'];
 
@@ -196,7 +186,8 @@ async function unpaidInvoices(
 }
 
 async function recentActivity(tx: Tx, ctx: TenantCtx, can: (app: ModuleKey) => boolean) {
-  const visible = Object.keys(ENTITY_APP).filter((entity) => can(ENTITY_APP[entity]));
+  // People only see activity from apps they can read.
+  const visible = RECORD_TYPES.filter((type) => can(RECORD_APP[type]));
   const rows = await tx
     .select({
       id: auditLogs.id,
@@ -222,5 +213,5 @@ async function recentActivity(tx: Tx, ctx: TenantCtx, can: (app: ModuleKey) => b
     )
     .orderBy(desc(auditLogs.createdAt))
     .limit(ROWS);
-  return rows.map((row) => ({ ...row, app: ENTITY_APP[row.entity] ?? null }));
+  return rows.map((row) => ({ ...row, app: RECORD_APP[row.entity as RecordType] ?? null }));
 }

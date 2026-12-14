@@ -2,6 +2,7 @@ import { fromMilli, toMilli } from '@oboo/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Tx } from '../../db/client';
 import {
+  partners,
   products,
   stockLocations,
   stockMoves,
@@ -245,11 +246,12 @@ export async function cancelPicking(tx: Tx, ctx: TenantCtx, id: string) {
 }
 
 export async function getPicking(tx: Tx, ctx: TenantCtx, id: string) {
-  const [picking] = await tx
-    .select()
+  const [row] = await tx
+    .select({ picking: stockPickings, partnerName: partners.name })
     .from(stockPickings)
+    .leftJoin(partners, eq(partners.id, stockPickings.partnerId))
     .where(and(eq(stockPickings.tenantId, ctx.tenantId), eq(stockPickings.id, id)));
-  if (!picking) throw notFound('Transfer');
+  if (!row) throw notFound('Transfer');
   const moves = await tx
     .select({
       id: stockMoves.id,
@@ -264,7 +266,7 @@ export async function getPicking(tx: Tx, ctx: TenantCtx, id: string) {
     .innerJoin(products, eq(products.id, stockMoves.productId))
     .where(and(eq(stockMoves.tenantId, ctx.tenantId), eq(stockMoves.pickingId, id)))
     .orderBy(asc(products.name));
-  return { ...picking, moves };
+  return { ...row.picking, partnerName: row.partnerName, moves };
 }
 
 /** Physical count: set the on-hand quantity, recording the difference as an adjustment move. */
@@ -348,24 +350,47 @@ function stockRows(tx: Tx, ctx: TenantCtx) {
     );
 }
 
-/** Stock overview per storable product, by name. */
-export async function stockOverview(tx: Tx, ctx: TenantCtx) {
-  return stockRows(tx, ctx).orderBy(asc(products.name));
-}
-
 /**
- * Products that are running low, the emptiest first, and how many there are in total.
+ * The stock figures, with what is still for sale and whether that is low.
  *
  * What counts is the stock that is not yet promised to a customer (on hand minus outgoing). A product is
  * low when that is at or under its own low stock level. Without a level it is only low once it has run
  * out, and a new product that was never in stock has not run out.
  */
-export async function lowStock(tx: Tx, ctx: TenantCtx, limit: number) {
+function stockWithLow(tx: Tx, ctx: TenantCtx) {
   const s = stockRows(tx, ctx).as('s');
   const available = sql<string>`(${s.onHand} - ${s.outgoing})`;
   const everStocked = sql`exists (
     select 1 from stock_quants q where q.tenant_id = ${ctx.tenantId} and q.product_id = ${s.productId}
   )`;
+  const low = sql<boolean>`(case when ${s.lowStockLevel} is not null then ${available} <= ${s.lowStockLevel}
+    else ${available} < 0 or (${available} = 0 and ${everStocked}) end)`;
+  return { s, available, low };
+}
+
+/** Stock overview per storable product, by name. */
+export async function stockOverview(tx: Tx, ctx: TenantCtx) {
+  const { s, available, low } = stockWithLow(tx, ctx);
+  return tx
+    .select({
+      productId: s.productId,
+      name: s.name,
+      sku: s.sku,
+      uom: s.uom,
+      lowStockLevel: s.lowStockLevel,
+      onHand: s.onHand,
+      incoming: s.incoming,
+      outgoing: s.outgoing,
+      available,
+      low,
+    })
+    .from(s)
+    .orderBy(asc(s.name));
+}
+
+/** Products that are running low, the emptiest first, and how many there are in total. */
+export async function lowStock(tx: Tx, ctx: TenantCtx, limit: number) {
+  const { s, available, low } = stockWithLow(tx, ctx);
   const rows = await tx
     .select({
       productId: s.productId,
@@ -378,10 +403,7 @@ export async function lowStock(tx: Tx, ctx: TenantCtx, limit: number) {
       total: sql<number>`(count(*) over ())::int`,
     })
     .from(s)
-    .where(
-      sql`case when ${s.lowStockLevel} is not null then ${available} <= ${s.lowStockLevel}
-          else ${available} < 0 or (${available} = 0 and ${everStocked}) end`,
-    )
+    .where(low)
     .orderBy(
       // A row above zero is only here because of its level, so the level is not zero.
       sql`case when ${available} > 0 then ${available} / ${s.lowStockLevel} else 0 end`,

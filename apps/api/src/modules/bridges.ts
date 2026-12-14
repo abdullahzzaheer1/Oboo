@@ -300,10 +300,10 @@ export const saleCrmBridge: ServerModule = {
             .select()
             .from(crmLeads)
             .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
-          if (!lead) throw notFound('Lead');
+          if (!lead) throw notFound('Deal');
           let partnerId = lead.partnerId;
           if (!partnerId) {
-            if (!lead.contactName) throw badRequest('Add a customer or contact name to the lead first');
+            if (!lead.contactName) throw badRequest('Add a customer or contact name to the deal first');
             const [partner] = await tx
               .insert(partners)
               .values({
@@ -323,13 +323,25 @@ export const saleCrmBridge: ServerModule = {
               action: 'convert',
               entity: 'lead',
               entityId: id,
-              summary: `Customer ${lead.contactName} created from lead`,
+              summary: `Customer ${lead.contactName} created from the deal`,
             });
           }
           const quoteLines = lines.length
             ? lines
             : [{ description: lead.title, quantity: 1, unitPrice: Number(lead.expectedRevenue) }];
-          return createSaleOrder(tx, ctx, { partnerId, leadId: lead.id, notes: null, lines: quoteLines });
+          const quotation = await createSaleOrder(tx, ctx, {
+            partnerId,
+            leadId: lead.id,
+            notes: null,
+            lines: quoteLines,
+          });
+          await audit(tx, ctx, {
+            action: 'quote',
+            entity: 'lead',
+            entityId: id,
+            summary: `Quotation ${quotation.number} made from "${lead.title}"`,
+          });
+          return quotation;
         });
         return reply.status(201).send(order);
       },

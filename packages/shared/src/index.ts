@@ -2,6 +2,8 @@ export * from './brand';
 export * from './countries';
 export * from './money';
 export * from './permissions';
+export * from './records';
+export * from './steps';
 export * from './modules/catalog';
 export * from './modules/industries';
 export * from './modules/resolve';

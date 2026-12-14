@@ -1,14 +1,24 @@
 import type { OrderInput } from '@oboo/shared';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import type { Tx } from '../../db/client';
-import { invoices, partners, saleOrderLines, saleOrders, stockPickings } from '../../db/schema';
+import {
+  crmLeads,
+  invoices,
+  partners,
+  saleOrderLines,
+  saleOrders,
+  stockPickings,
+  users,
+} from '../../db/schema';
 import { conflict, notFound } from '../../core/errors';
 import {
   assertPartner,
   audit,
+  lastPayment,
   lineRow,
   nextNumber,
   priceLines,
+  sumPaid,
   tenantSettings,
   totalsOf,
 } from '../../core/helpers';
@@ -26,9 +36,10 @@ export async function lockSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
 
 export async function getSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
   const [order] = await tx
-    .select({ order: saleOrders, partnerName: partners.name })
+    .select({ order: saleOrders, partnerName: partners.name, createdByName: users.name })
     .from(saleOrders)
     .innerJoin(partners, eq(partners.id, saleOrders.partnerId))
+    .leftJoin(users, eq(users.id, saleOrders.createdBy))
     .where(and(eq(saleOrders.tenantId, ctx.tenantId), eq(saleOrders.id, id)));
   if (!order) throw notFound('Sale order');
   const lines = await tx
@@ -42,6 +53,7 @@ export async function getSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
       number: stockPickings.number,
       status: stockPickings.status,
       kind: stockPickings.kind,
+      doneAt: stockPickings.doneAt,
     })
     .from(stockPickings)
     .where(and(eq(stockPickings.tenantId, ctx.tenantId), eq(stockPickings.saleOrderId, id)));
@@ -52,10 +64,28 @@ export async function getSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
       status: invoices.status,
       paymentStatus: invoices.paymentStatus,
       amountTotal: invoices.amountTotal,
+      amountPaid: invoices.amountPaid,
+      invoiceDate: invoices.invoiceDate,
+      paidOn: lastPayment,
     })
     .from(invoices)
     .where(and(eq(invoices.tenantId, ctx.tenantId), eq(invoices.saleOrderId, id)));
-  return { ...order.order, partnerName: order.partnerName, lines, pickings, invoices: linkedInvoices };
+  const [lead] = order.order.leadId
+    ? await tx
+        .select({ title: crmLeads.title })
+        .from(crmLeads)
+        .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, order.order.leadId)))
+    : [];
+  return {
+    ...order.order,
+    partnerName: order.partnerName,
+    createdByName: order.createdByName,
+    leadTitle: lead?.title ?? null,
+    amountPaid: sumPaid(linkedInvoices),
+    lines,
+    pickings,
+    invoices: linkedInvoices,
+  };
 }
 
 export async function createSaleOrder(
@@ -184,10 +214,18 @@ export async function cancelSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
 
 export async function markSaleOrdersSent(tx: Tx, ctx: TenantCtx, ids: string[]) {
   if (!ids.length) return;
-  await tx
+  const sent = await tx
     .update(saleOrders)
     .set({ status: 'sent' })
     .where(
       and(eq(saleOrders.tenantId, ctx.tenantId), inArray(saleOrders.id, ids), eq(saleOrders.status, 'draft')),
-    );
+    )
+    .returning({ id: saleOrders.id, number: saleOrders.number });
+  for (const order of sent)
+    await audit(tx, ctx, {
+      action: 'send',
+      entity: 'sale_order',
+      entityId: order.id,
+      summary: `Quotation ${order.number} marked as sent`,
+    });
 }

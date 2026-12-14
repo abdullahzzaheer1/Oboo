@@ -1,14 +1,23 @@
 import type { OrderInput } from '@oboo/shared';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import type { Tx } from '../../db/client';
-import { invoices, partners, purchaseOrderLines, purchaseOrders, stockPickings } from '../../db/schema';
+import {
+  invoices,
+  partners,
+  purchaseOrderLines,
+  purchaseOrders,
+  stockPickings,
+  users,
+} from '../../db/schema';
 import { conflict, notFound } from '../../core/errors';
 import {
   assertPartner,
   audit,
+  lastPayment,
   lineRow,
   nextNumber,
   priceLines,
+  sumPaid,
   tenantSettings,
   totalsOf,
 } from '../../core/helpers';
@@ -26,9 +35,10 @@ export async function lockPurchaseOrder(tx: Tx, ctx: TenantCtx, id: string) {
 
 export async function getPurchaseOrder(tx: Tx, ctx: TenantCtx, id: string) {
   const [row] = await tx
-    .select({ order: purchaseOrders, partnerName: partners.name })
+    .select({ order: purchaseOrders, partnerName: partners.name, createdByName: users.name })
     .from(purchaseOrders)
     .innerJoin(partners, eq(partners.id, purchaseOrders.partnerId))
+    .leftJoin(users, eq(users.id, purchaseOrders.createdBy))
     .where(and(eq(purchaseOrders.tenantId, ctx.tenantId), eq(purchaseOrders.id, id)));
   if (!row) throw notFound('Purchase order');
   const lines = await tx
@@ -42,6 +52,7 @@ export async function getPurchaseOrder(tx: Tx, ctx: TenantCtx, id: string) {
       number: stockPickings.number,
       status: stockPickings.status,
       kind: stockPickings.kind,
+      doneAt: stockPickings.doneAt,
     })
     .from(stockPickings)
     .where(and(eq(stockPickings.tenantId, ctx.tenantId), eq(stockPickings.purchaseOrderId, id)));
@@ -52,10 +63,21 @@ export async function getPurchaseOrder(tx: Tx, ctx: TenantCtx, id: string) {
       status: invoices.status,
       paymentStatus: invoices.paymentStatus,
       amountTotal: invoices.amountTotal,
+      amountPaid: invoices.amountPaid,
+      invoiceDate: invoices.invoiceDate,
+      paidOn: lastPayment,
     })
     .from(invoices)
     .where(and(eq(invoices.tenantId, ctx.tenantId), eq(invoices.purchaseOrderId, id)));
-  return { ...row.order, partnerName: row.partnerName, lines, pickings, invoices: bills };
+  return {
+    ...row.order,
+    partnerName: row.partnerName,
+    createdByName: row.createdByName,
+    amountPaid: sumPaid(bills),
+    lines,
+    pickings,
+    invoices: bills,
+  };
 }
 
 export async function createPurchaseOrder(tx: Tx, ctx: TenantCtx, input: OrderInput) {
@@ -83,7 +105,7 @@ export async function createPurchaseOrder(tx: Tx, ctx: TenantCtx, input: OrderIn
     action: 'create',
     entity: 'purchase_order',
     entityId: order.id,
-    summary: `RFQ ${number} created`,
+    summary: `Purchase request ${number} created`,
   });
   return getPurchaseOrder(tx, ctx, order.id);
 }

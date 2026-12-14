@@ -1,10 +1,19 @@
 import { contactSchema } from '@oboo/shared';
-import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm';
+import { and, asc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { partners } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
 import { notFound } from '../../core/errors';
-import { audit, likePattern, listQuery, parseId, parsePatch, queryBool } from '../../core/helpers';
+import {
+  audit,
+  changedFields,
+  likePattern,
+  listQuery,
+  parseId,
+  parsePatch,
+  queryBool,
+} from '../../core/helpers';
+import { withNextFollowUp } from '../../core/records';
 import { inTenant } from '../../core/tenancy';
 import type { ServerModule } from '../types';
 
@@ -23,7 +32,12 @@ export const contactsModule: ServerModule = {
         const where: SQL[] = [eq(partners.tenantId, ctx.tenantId), eq(partners.active, !q.archived)];
         if (q.search)
           where.push(
-            or(ilike(partners.name, likePattern(q.search)), ilike(partners.email, likePattern(q.search)))!,
+            or(
+              ilike(partners.name, likePattern(q.search)),
+              ilike(partners.email, likePattern(q.search)),
+              ilike(partners.phone, likePattern(q.search)),
+              ilike(partners.city, likePattern(q.search)),
+            )!,
           );
         if (q.role === 'customer') where.push(eq(partners.isCustomer, true));
         if (q.role === 'vendor') where.push(eq(partners.isVendor, true));
@@ -34,7 +48,15 @@ export const contactsModule: ServerModule = {
           .orderBy(asc(partners.name))
           .limit(q.limit)
           .offset(q.offset);
-        return { items };
+        const [counts] = await tx
+          .select({
+            customers: sql<number>`(count(*) filter (where ${partners.isCustomer}))::int`,
+            vendors: sql<number>`(count(*) filter (where ${partners.isVendor}))::int`,
+            total: sql<number>`count(*)::int`,
+          })
+          .from(partners)
+          .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.active, true)));
+        return { items: await withNextFollowUp(tx, ctx, 'contact', items), counts };
       });
     });
 
@@ -72,13 +94,13 @@ export const contactsModule: ServerModule = {
       const id = parseId(req);
       const input = parsePatch(contactSchema, req.body);
       return inTenant(req, async (tx, ctx) => {
-        const [row] = await tx
-          .update(partners)
-          .set(input)
-          .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id)))
-          .returning();
-        if (!row) throw notFound('Contact');
-        await audit(tx, ctx, { action: 'update', entity: 'contact', entityId: id, changes: input });
+        const mine = and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id));
+        const [before] = await tx.select().from(partners).where(mine);
+        if (!before) throw notFound('Contact');
+        const [row] = await tx.update(partners).set(input).where(mine).returning();
+        const changes = changedFields(before, row, input);
+        if (Object.keys(changes).length)
+          await audit(tx, ctx, { action: 'update', entity: 'contact', entityId: id, changes });
         return row;
       });
     });

@@ -1,9 +1,10 @@
 import { adjustmentSchema } from '@oboo/shared';
-import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { partners, products, stockLocations, stockMoves, stockPickings, warehouses } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
-import { listQuery, parseId } from '../../core/helpers';
+import { likePattern, listQuery, parseId } from '../../core/helpers';
+import { withNextFollowUp } from '../../core/records';
 import { inTenant } from '../../core/tenancy';
 import type { ServerModule } from '../types';
 import {
@@ -51,6 +52,14 @@ export const inventoryModule: ServerModule = {
         const where: SQL[] = [eq(stockPickings.tenantId, ctx.tenantId)];
         if (q.kind) where.push(eq(stockPickings.kind, q.kind));
         if (q.status) where.push(eq(stockPickings.status, q.status));
+        if (q.search)
+          where.push(
+            or(
+              ilike(stockPickings.number, likePattern(q.search)),
+              ilike(stockPickings.origin, likePattern(q.search)),
+              ilike(partners.name, likePattern(q.search)),
+            )!,
+          );
         const items = await tx
           .select({
             id: stockPickings.id,
@@ -68,7 +77,7 @@ export const inventoryModule: ServerModule = {
           .orderBy(desc(stockPickings.createdAt))
           .limit(q.limit)
           .offset(q.offset);
-        return { items };
+        return { items: await withNextFollowUp(tx, ctx, 'transfer', items) };
       });
     });
 

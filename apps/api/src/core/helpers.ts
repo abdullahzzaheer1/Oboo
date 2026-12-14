@@ -1,4 +1,4 @@
-import { fromCents, lineSubtotalCents, taxCents, type OrderLineInput } from '@oboo/shared';
+import { fromCents, lineSubtotalCents, taxCents, toCents, type OrderLineInput } from '@oboo/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -105,6 +105,31 @@ export async function audit(
     changes: entry.changes ?? null,
   });
 }
+
+/** The fields that really changed, for the activity log. A form sends all of them, also the untouched ones. */
+export function changedFields<T extends object>(before: T, after: T, input: object): Partial<T> {
+  const keys = (Object.keys(input) as (keyof T)[]).filter((key) => before[key] !== after[key]);
+  return Object.fromEntries(keys.map((key) => [key, after[key]])) as Partial<T>;
+}
+
+/** What was paid on the invoices of an order. Table names are written out: it stands inside a subquery. */
+export const paidOnInvoices = (order: 'sale_order' | 'purchase_order') =>
+  sql<string>`coalesce((
+    select sum(i.amount_paid) from invoices i
+    where i.tenant_id = ${sql.raw(`${order}s`)}.tenant_id and i.${sql.raw(`${order}_id`)} = ${sql.raw(`${order}s`)}.id
+      and i.status <> 'cancelled'
+  ), 0)`;
+
+/** The same for an order whose invoices are already read. */
+export const sumPaid = (invoices: { status: string; amountPaid: string }[]) =>
+  fromCents(
+    invoices.filter((i) => i.status !== 'cancelled').reduce((sum, i) => sum + toCents(i.amountPaid), 0),
+  );
+
+/** The day of the last payment on an invoice, or null. */
+export const lastPayment = sql<string | null>`(
+  select max(p.date)::text from payments p where p.tenant_id = invoices.tenant_id and p.invoice_id = invoices.id
+)`;
 
 export async function assertPartner(tx: Tx, ctx: TenantCtx, partnerId: string) {
   const [partner] = await tx

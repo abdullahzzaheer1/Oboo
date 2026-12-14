@@ -3,6 +3,7 @@
  * lead-to-cash (sale -> delivery -> invoice -> payment) and procure-to-pay (purchase -> receipt -> bill),
  * with stock and accounting invariants checked at every step.
  */
+import { purchaseProgress, saleProgress } from '@oboo/shared';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { queryRows } from '../src/db/client';
@@ -203,6 +204,111 @@ describe('procure to pay', () => {
     expect(unpaid).toMatchObject({ count: 0, total: '0.00' });
     expect(sales.months.reduce((sum: number, m: { orders: number }) => sum + m.orders, 0)).toBe(1);
     expect(recent.length).toBeGreaterThan(0);
+  });
+});
+
+describe('what is waiting', () => {
+  const both = { inventory: true, accounting: true };
+  const list = (path: string) => api.get(`/api/v1/${path}`);
+
+  it('counts the orders that wait for a delivery, an invoice or a payment', async () => {
+    const before = (await list('sales/orders')).counts;
+    expect(before).toEqual({ all: 2, quotations: 0, to_deliver: 0, to_invoice: 0, to_pay: 0 });
+
+    const { id } = await api.post('/api/v1/sales/orders', {
+      partnerId: customer.id,
+      lines: [{ productId: beans.id, quantity: 1 }],
+    });
+    const at = async () => {
+      const { items, counts } = await list('sales/orders');
+      const order = items.find((o: { id: string }) => o.id === id);
+      const { steps, at: place } = saleProgress(order, both);
+      const waiting = Object.keys(counts).filter((key) => key !== 'all' && counts[key] > 0);
+      for (const show of waiting)
+        expect((await list(`sales/orders?show=${show}`)).items.map((o: { id: string }) => o.id)).toEqual([
+          id,
+        ]);
+      return { step: steps[place].key, waiting, paid: order.amountPaid };
+    };
+    expect(await at()).toEqual({ step: 'draft', waiting: ['quotations'], paid: '0' });
+
+    const confirmed = await api.post(`/api/v1/sales/orders/${id}/confirm`);
+    expect(await at()).toMatchObject({ step: 'confirmed', waiting: ['to_deliver', 'to_invoice'] });
+
+    await api.post(`/api/v1/inventory/transfers/${confirmed.pickings[0].id}/validate`);
+    expect(await at()).toMatchObject({ step: 'delivered', waiting: ['to_invoice'] });
+
+    const invoice = await api.post(`/api/v1/sales/orders/${id}/invoice`);
+    await api.post(`/api/v1/accounting/invoices/${invoice.id}/post`);
+    expect(await at()).toMatchObject({ step: 'invoiced', waiting: ['to_pay'] });
+
+    await api.post(`/api/v1/accounting/invoices/${invoice.id}/payments`, { amount: 20, date: '2026-03-04' });
+    expect(await at()).toEqual({ step: 'invoiced', waiting: ['to_pay'], paid: '20.00' });
+    await api.post(`/api/v1/accounting/invoices/${invoice.id}/payments`, { amount: 6.4, date: '2026-03-09' });
+    expect(await at()).toEqual({ step: 'paid', waiting: [], paid: '26.40' });
+
+    const order = await api.get(`/api/v1/sales/orders/${id}`);
+    expect(order).toMatchObject({ amountPaid: '26.40', createdByName: expect.stringMatching(/^Owner/) });
+    expect(order.invoices[0]).toMatchObject({ amountPaid: '26.40', paidOn: '2026-03-09' });
+    expect(order.pickings[0].doneAt).toBeTruthy();
+  });
+
+  it('counts purchases the same way', async () => {
+    const { id } = await api.post('/api/v1/purchase/orders', {
+      partnerId: vendor.id,
+      lines: [{ productId: beans.id, quantity: 2 }],
+    });
+    const counts = async () => (await list('purchase/orders')).counts;
+    expect(await counts()).toEqual({ all: 2, requests: 1, to_receive: 0, to_bill: 0, to_pay: 0 });
+    await api.post(`/api/v1/purchase/orders/${id}/confirm`);
+    expect(await counts()).toMatchObject({ requests: 0, to_receive: 1, to_bill: 1 });
+    await api.post(`/api/v1/purchase/orders/${id}/bill`);
+    expect(await counts()).toMatchObject({ to_receive: 1, to_bill: 0, to_pay: 1 });
+    const { items } = await list(`purchase/orders?show=to_pay&partnerId=${vendor.id}`);
+    const progress = purchaseProgress(items[0], both);
+    expect(progress.steps[progress.at].key).toBe('confirmed'); // billed, but the goods are still to come
+  });
+
+  it('finds late invoices and invoices by number or customer', async () => {
+    const make = async (dueDate: string) => {
+      const { id } = await api.post('/api/v1/accounting/invoices', {
+        kind: 'out_invoice',
+        partnerId: customer.id,
+        invoiceDate: '2026-01-01',
+        dueDate,
+        lines: [{ description: 'Visit', quantity: 1, unitPrice: 50 }],
+      });
+      return api.post(`/api/v1/accounting/invoices/${id}/post`);
+    };
+    const late = await make('2026-01-02');
+    await make('2099-01-01');
+    await api.post(`/api/v1/accounting/invoices/${late.id}/payments`, { amount: 20 });
+
+    const { counts } = await list('accounting/invoices?kind=out_invoice');
+    expect(counts).toMatchObject({ drafts: 0, to_pay: 2, late: 1, paid: 2 });
+    expect(Number(counts.lateAmount)).toBe(30);
+    expect(Number(counts.toPayAmount)).toBe(80);
+    const rows = (await list('accounting/invoices?kind=out_invoice&show=late')).items;
+    expect(rows.map((i: { id: string }) => i.id)).toEqual([late.id]);
+    expect(rows[0].dueIn).toBeLessThan(0);
+    expect((await api.get(`/api/v1/accounting/invoices/${late.id}`)).dueIn).toBe(rows[0].dueIn);
+
+    const found = async (search: string) =>
+      (await list(`accounting/invoices?kind=out_invoice&search=${encodeURIComponent(search)}`)).items.length;
+    expect(await found(late.number)).toBe(1);
+    expect(await found('corner')).toBe(4);
+    expect(await found('%')).toBe(0);
+  });
+
+  it('the stock list marks the same products as low as the home screen', async () => {
+    await api.patch(`/api/v1/products/${beans.id}`, { lowStockLevel: 500 });
+    const row = (await list('inventory/stock')).items.find(
+      (s: { productId: string }) => s.productId === beans.id,
+    );
+    expect(row).toMatchObject({ low: true });
+    expect(Number(row.available)).toBe(Number(row.onHand) - Number(row.outgoing));
+    expect((await list('dashboard')).lowStock.items[0].name).toBe('Espresso 1kg');
+    expect(Number((await list(`products/${beans.id}`)).onHand)).toBe(Number(row.onHand));
   });
 });
 

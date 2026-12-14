@@ -17,6 +17,7 @@ import {
   journals,
   partners,
   payments,
+  users,
 } from '../../db/schema';
 import { badRequest, conflict, notFound } from '../../core/errors';
 import {
@@ -28,6 +29,7 @@ import {
   totalsOf,
   type PricedLine,
 } from '../../core/helpers';
+import { companyToday } from '../../core/records';
 import type { TenantCtx } from '../../core/tenancy';
 
 type AccountRole =
@@ -411,9 +413,15 @@ export async function registerPayment(
 
 export async function getInvoice(tx: Tx, ctx: TenantCtx, id: string) {
   const [row] = await tx
-    .select({ invoice: invoices, partnerName: partners.name })
+    .select({
+      invoice: invoices,
+      partnerName: partners.name,
+      createdByName: users.name,
+      dueIn: sql<number | null>`${invoices.dueDate} - ${await companyToday(tx, ctx)}::date`,
+    })
     .from(invoices)
     .innerJoin(partners, eq(partners.id, invoices.partnerId))
+    .leftJoin(users, eq(users.id, invoices.createdBy))
     .where(and(eq(invoices.tenantId, ctx.tenantId), eq(invoices.id, id)));
   if (!row) throw notFound('Invoice');
   const lines = await tx
@@ -426,7 +434,8 @@ export async function getInvoice(tx: Tx, ctx: TenantCtx, id: string) {
     .from(payments)
     .where(and(eq(payments.tenantId, ctx.tenantId), eq(payments.invoiceId, id)))
     .orderBy(asc(payments.createdAt));
-  return { ...row.invoice, partnerName: row.partnerName, lines, payments: invoicePayments };
+  const { invoice, ...more } = row;
+  return { ...invoice, ...more, lines, payments: invoicePayments };
 }
 
 export async function listEntries(tx: Tx, ctx: TenantCtx, limit: number) {

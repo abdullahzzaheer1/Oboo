@@ -1,9 +1,18 @@
 import { productSchema } from '@oboo/shared';
-import { and, asc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { products } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
 import { notFound } from '../../core/errors';
-import { audit, likePattern, listQuery, parseId, parsePatch, queryBool } from '../../core/helpers';
+import {
+  audit,
+  changedFields,
+  likePattern,
+  listQuery,
+  parseId,
+  parsePatch,
+  queryBool,
+} from '../../core/helpers';
+import { withNextFollowUp } from '../../core/records';
 import { inTenant } from '../../core/tenancy';
 import type { ServerModule } from '../types';
 
@@ -55,7 +64,11 @@ export const productsModule: ServerModule = {
           .orderBy(asc(products.name))
           .limit(q.limit)
           .offset(q.offset);
-        return { items };
+        const total = await tx.$count(
+          products,
+          and(eq(products.tenantId, ctx.tenantId), eq(products.active, true)),
+        );
+        return { items: await withNextFollowUp(tx, ctx, 'product', items), counts: { total } };
       });
     });
 
@@ -63,7 +76,7 @@ export const productsModule: ServerModule = {
       const id = parseId(req);
       return inTenant(req, async (tx, ctx) => {
         const [row] = await tx
-          .select()
+          .select({ ...getTableColumns(products), onHand })
           .from(products)
           .where(and(eq(products.tenantId, ctx.tenantId), eq(products.id, id)));
         if (!row) throw notFound('Product');
@@ -93,13 +106,13 @@ export const productsModule: ServerModule = {
       const id = parseId(req);
       const input = parsePatch(productSchema, req.body);
       return inTenant(req, async (tx, ctx) => {
-        const [row] = await tx
-          .update(products)
-          .set(toRow(input))
-          .where(and(eq(products.tenantId, ctx.tenantId), eq(products.id, id)))
-          .returning();
-        if (!row) throw notFound('Product');
-        await audit(tx, ctx, { action: 'update', entity: 'product', entityId: id, changes: input });
+        const mine = and(eq(products.tenantId, ctx.tenantId), eq(products.id, id));
+        const [before] = await tx.select().from(products).where(mine);
+        if (!before) throw notFound('Product');
+        const [row] = await tx.update(products).set(toRow(input)).where(mine).returning();
+        const changes = changedFields(before, row, input);
+        if (Object.keys(changes).length)
+          await audit(tx, ctx, { action: 'update', entity: 'product', entityId: id, changes });
         return row;
       });
     });
@@ -111,9 +124,14 @@ export const productsModule: ServerModule = {
           .update(products)
           .set({ active: false })
           .where(and(eq(products.tenantId, ctx.tenantId), eq(products.id, id)))
-          .returning({ id: products.id });
+          .returning({ id: products.id, name: products.name });
         if (!row) throw notFound('Product');
-        await audit(tx, ctx, { action: 'archive', entity: 'product', entityId: id });
+        await audit(tx, ctx, {
+          action: 'archive',
+          entity: 'product',
+          entityId: id,
+          summary: `Product ${row.name} archived`,
+        });
         return { ok: true };
       });
     });

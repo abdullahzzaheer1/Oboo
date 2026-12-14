@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { MODULE_KEYS } from './modules/catalog';
 import { ASSIGNABLE_ROLES } from './permissions';
+import { FOLLOW_UP_KINDS } from './records';
 
 const text = (max: number) => z.string().trim().max(max);
 /** Optional free text: '' and missing both become null. */
@@ -120,6 +121,17 @@ export const leadSchema = z.object({
 export const moveLeadSchema = z.object({ stageId: id, position: z.number().int().min(0) });
 export const lostLeadSchema = z.object({ reason: optionalText(300) });
 
+/** A note on any record. Only the team sees it. */
+export const noteSchema = z.object({ text: text(5000).min(1, 'Write something first') });
+
+/** Something that has to be done for a record, on a day, by one person. */
+export const followUpSchema = z.object({
+  kind: z.enum(FOLLOW_UP_KINDS).default('call'),
+  text: text(500).min(1, 'Say what has to be done'),
+  dueDate: z.iso.date('Choose a day'),
+  assigneeId: id.optional(),
+});
+
 export const orderLineSchema = z
   .object({
     productId: id.nullish(),
@@ -166,6 +178,8 @@ export type SetupInput = z.infer<typeof setupSchema>;
 export type ContactInput = z.infer<typeof contactSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
 export type LeadInput = z.infer<typeof leadSchema>;
+export type NoteInput = z.infer<typeof noteSchema>;
+export type FollowUpInput = z.infer<typeof followUpSchema>;
 export type OrderLineInput = z.infer<typeof orderLineSchema>;
 export type OrderInput = z.infer<typeof orderSchema>;
 export type TenantSettingsInput = z.infer<typeof tenantSettingsSchema>;

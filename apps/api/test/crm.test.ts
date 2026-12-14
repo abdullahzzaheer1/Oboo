@@ -71,6 +71,49 @@ describe('CRM pipeline', () => {
     expect(updatedLead.partnerId).toBe(order.partnerId);
   });
 
+  it('finds lost deals and opens them again', async () => {
+    const lost = async () => (await api.get('/api/v1/crm/leads?status=lost')).items;
+    const [c] = await lost();
+    expect(c).toMatchObject({ title: 'C', status: 'lost', lostReason: 'Too expensive', probability: 0 });
+    expect((await api.get('/api/v1/crm/leads?status=all')).items).toContainEqual(
+      expect.objectContaining({ title: 'C' }),
+    );
+    const open = await api.post(`/api/v1/crm/leads/${c.id}/move`, { stageId: c.stageId, position: 0 });
+    expect(open).toMatchObject({ status: 'open', lostReason: null, probability: 10 });
+    expect(await lost()).toEqual([]);
+    expect((await titlesIn(c.stageId))[0]).toBe('C');
+    const { past } = await api.get(`/api/v1/records/lead/${c.id}/notes`);
+    expect(past[0].text).toBe(`Deal "C" opened again in ${stages[0].name}`);
+    expect(past[1].text).toBe('Deal "C" lost: Too expensive');
+  });
+
+  it('a lost deal takes no place in its column', async () => {
+    const stage = stages[2].id;
+    const add = (title: string) => api.post('/api/v1/crm/leads', { title, stageId: stage });
+    const [first] = [await add('L1'), await add('L2'), await add('L3')];
+    await api.post(`/api/v1/crm/leads/${first.id}/lost`);
+    const moved = await add('L4');
+    await api.post(`/api/v1/crm/leads/${moved.id}/move`, { stageId: stage, position: 1 });
+    expect(await titlesIn(stage)).toEqual(['L2', 'L4', 'L3']);
+  });
+
+  it('keeps Won at the end when a stage is added', async () => {
+    await api.post('/api/v1/crm/stages', { name: 'Negotiation' });
+    const names = (await api.get('/api/v1/crm/stages')).items.map((s: { name: string }) => s.name);
+    expect(names.slice(-2)).toEqual(['Negotiation', 'Won']);
+  });
+
+  it('shows the deals and quotations of one customer', async () => {
+    const [deal] = (await api.get('/api/v1/crm/leads?status=all')).items.filter(
+      (l: { title: string }) => l.title === 'Big deal',
+    );
+    const ofCustomer = (await api.get(`/api/v1/crm/leads?status=all&partnerId=${deal.partnerId}`)).items;
+    expect(ofCustomer.map((l: { title: string }) => l.title)).toEqual(['Big deal']);
+    const orders = (await api.get(`/api/v1/sales/orders?leadId=${deal.id}`)).items;
+    expect(orders).toHaveLength(1);
+    expect((await api.get(`/api/v1/sales/orders/${orders[0].id}`)).leadTitle).toBe('Big deal');
+  });
+
   it('validates input', async () => {
     const res = await api.request('POST', '/api/v1/crm/leads', { title: '', probability: 140 });
     expect(res.status).toBe(400);

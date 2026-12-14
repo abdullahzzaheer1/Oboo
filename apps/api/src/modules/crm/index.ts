@@ -1,10 +1,12 @@
 import { leadSchema, lostLeadSchema, moveLeadSchema, stageSchema } from '@oboo/shared';
-import { and, asc, eq, max, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, max, ne, sql, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
 import type { Tx } from '../../db/client';
 import { crmLeads, crmStages, partners, users } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
 import { badRequest, notFound } from '../../core/errors';
-import { assertPartner, audit, parseId, parsePatch } from '../../core/helpers';
+import { assertPartner, audit, changedFields, parseId, parsePatch } from '../../core/helpers';
+import { withNextFollowUp } from '../../core/records';
 import { inTenant, type TenantCtx } from '../../core/tenancy';
 import type { ServerModule } from '../types';
 
@@ -14,6 +16,16 @@ const DEFAULT_STAGES = [
   { name: 'Proposal', sequence: 30, isWon: false },
   { name: 'Won', sequence: 40, isWon: true },
 ];
+const DEFAULT_PROBABILITY = 10;
+
+/** Won always comes last, also when the company added stages after it was set up. */
+const stageOrder = () => [asc(crmStages.isWon), asc(crmStages.sequence), asc(crmStages.createdAt)];
+
+const leadQuery = z.object({
+  /** Lost deals are only in the list when they are asked for. */
+  status: z.enum(['open', 'won', 'lost', 'all']).optional(),
+  partnerId: z.uuid().optional(),
+});
 
 const leadColumns = {
   id: crmLeads.id,
@@ -44,7 +56,7 @@ async function getLead(tx: Tx, ctx: TenantCtx, id: string) {
     .leftJoin(partners, eq(partners.id, crmLeads.partnerId))
     .leftJoin(users, eq(users.id, crmLeads.ownerId))
     .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
-  if (!lead) throw notFound('Lead');
+  if (!lead) throw notFound('Deal');
   return lead;
 }
 
@@ -57,12 +69,19 @@ async function getStage(tx: Tx, ctx: TenantCtx, id: string) {
   return stage;
 }
 
-/** Put a lead at `position` inside `stageId` and renumber that column 0..n. */
+/** Put a lead at `position` inside `stageId` and renumber that column 0..n. Lost leads are not in the column. */
 async function placeLead(tx: Tx, ctx: TenantCtx, leadId: string, stageId: string, position: number) {
   const column = await tx
     .select({ id: crmLeads.id })
     .from(crmLeads)
-    .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.stageId, stageId), ne(crmLeads.id, leadId)))
+    .where(
+      and(
+        eq(crmLeads.tenantId, ctx.tenantId),
+        eq(crmLeads.stageId, stageId),
+        ne(crmLeads.id, leadId),
+        ne(crmLeads.status, 'lost'),
+      ),
+    )
     .orderBy(asc(crmLeads.position), asc(crmLeads.createdAt));
   const ids = column.map((c) => c.id);
   ids.splice(Math.min(position, ids.length), 0, leadId);
@@ -95,7 +114,7 @@ export const crmModule: ServerModule = {
           .select()
           .from(crmStages)
           .where(eq(crmStages.tenantId, ctx.tenantId))
-          .orderBy(asc(crmStages.sequence), asc(crmStages.createdAt)),
+          .orderBy(...stageOrder()),
       })),
     );
 
@@ -115,18 +134,24 @@ export const crmModule: ServerModule = {
       return reply.status(201).send(stage);
     });
 
-    /** Kanban data: all open and won leads (lost leads are hidden from the board). */
-    app.get('/crm/leads', { preHandler: requirePermission('crm.read') }, async (req) =>
-      inTenant(req, async (tx, ctx) => ({
-        items: await tx
+    /** Kanban data: all open and won leads, in the order of the board. */
+    app.get('/crm/leads', { preHandler: requirePermission('crm.read') }, async (req) => {
+      const q = leadQuery.parse(req.query);
+      return inTenant(req, async (tx, ctx) => {
+        const where: SQL[] = [eq(crmLeads.tenantId, ctx.tenantId)];
+        if (!q.status) where.push(ne(crmLeads.status, 'lost'));
+        else if (q.status !== 'all') where.push(eq(crmLeads.status, q.status));
+        if (q.partnerId) where.push(eq(crmLeads.partnerId, q.partnerId));
+        const items = await tx
           .select(leadColumns)
           .from(crmLeads)
           .leftJoin(partners, eq(partners.id, crmLeads.partnerId))
           .leftJoin(users, eq(users.id, crmLeads.ownerId))
-          .where(and(eq(crmLeads.tenantId, ctx.tenantId), ne(crmLeads.status, 'lost')))
-          .orderBy(asc(crmLeads.stageId), asc(crmLeads.position), asc(crmLeads.createdAt)),
-      })),
-    );
+          .where(and(...where))
+          .orderBy(asc(crmLeads.stageId), asc(crmLeads.position), asc(crmLeads.createdAt));
+        return { items: await withNextFollowUp(tx, ctx, 'lead', items) };
+      });
+    });
 
     app.get('/crm/leads/:id', { preHandler: requirePermission('crm.read') }, async (req) =>
       inTenant(req, (tx, ctx) => getLead(tx, ctx, parseId(req))),
@@ -143,7 +168,7 @@ export const crmModule: ServerModule = {
                 .select()
                 .from(crmStages)
                 .where(eq(crmStages.tenantId, ctx.tenantId))
-                .orderBy(asc(crmStages.sequence))
+                .orderBy(...stageOrder())
                 .limit(1)
             )[0];
         if (!stage) throw badRequest('Create a pipeline stage first');
@@ -167,7 +192,7 @@ export const crmModule: ServerModule = {
           action: 'create',
           entity: 'lead',
           entityId: row.id,
-          summary: `Lead "${input.title}" created`,
+          summary: `Deal "${input.title}" created`,
         });
         return getLead(tx, ctx, row.id);
       });
@@ -179,22 +204,27 @@ export const crmModule: ServerModule = {
       const input = parsePatch(leadSchema.omit({ stageId: true }), req.body);
       return inTenant(req, async (tx, ctx) => {
         if (input.partnerId) await assertPartner(tx, ctx, input.partnerId);
+        const before = await getLead(tx, ctx, id);
         const { expectedRevenue, ...rest } = input;
-        const [row] = await tx
+        await tx
           .update(crmLeads)
           .set({
             ...rest,
             ...(expectedRevenue === undefined ? {} : { expectedRevenue: String(expectedRevenue) }),
           })
-          .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)))
-          .returning({ id: crmLeads.id });
-        if (!row) throw notFound('Lead');
-        await audit(tx, ctx, { action: 'update', entity: 'lead', entityId: id, changes: input });
-        return getLead(tx, ctx, id);
+          .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
+        const lead = await getLead(tx, ctx, id);
+        const changes = changedFields(before, lead, input);
+        if (Object.keys(changes).length)
+          await audit(tx, ctx, { action: 'update', entity: 'lead', entityId: id, changes });
+        return lead;
       });
     });
 
-    /** Drag-and-drop: move a card to a stage/position. Dropping in a "won" stage wins the lead. */
+    /**
+     * Drag-and-drop: move a card to a stage/position. Dropping in a "won" stage wins the lead, and moving a
+     * lost lead opens it again.
+     */
     app.post('/crm/leads/:id/move', { preHandler: requirePermission('crm.write') }, async (req) => {
       const id = parseId(req);
       const input = moveLeadSchema.parse(req.body);
@@ -206,15 +236,21 @@ export const crmModule: ServerModule = {
         if (status !== lead.status) {
           await tx
             .update(crmLeads)
-            .set({ status, probability: stage.isWon ? 100 : lead.probability, lostReason: null })
+            .set({
+              status,
+              // Winning set its chance to 100 and losing to 0. Back in an open stage it starts again.
+              probability: stage.isWon ? 100 : DEFAULT_PROBABILITY,
+              lostReason: null,
+            })
             .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
         }
-        if (stage.id !== lead.stageId) {
+        if (stage.id !== lead.stageId || lead.status === 'lost') {
+          const reopened = lead.status === 'lost' && !stage.isWon;
           await audit(tx, ctx, {
-            action: 'move',
+            action: reopened ? 'reopen' : 'move',
             entity: 'lead',
             entityId: id,
-            summary: `Lead "${lead.title}" moved to ${stage.name}`,
+            summary: `Deal "${lead.title}" ${reopened ? 'opened again in' : 'moved to'} ${stage.name}`,
           });
         }
         return getLead(tx, ctx, id);
@@ -240,7 +276,7 @@ export const crmModule: ServerModule = {
           action: 'won',
           entity: 'lead',
           entityId: id,
-          summary: `Lead "${lead.title}" won`,
+          summary: `Deal "${lead.title}" won`,
         });
         return getLead(tx, ctx, id);
       });
@@ -259,7 +295,7 @@ export const crmModule: ServerModule = {
           action: 'lost',
           entity: 'lead',
           entityId: id,
-          summary: `Lead "${lead.title}" lost`,
+          summary: `Deal "${lead.title}" lost${reason ? `: ${reason}` : ''}`,
         });
         return getLead(tx, ctx, id);
       });
