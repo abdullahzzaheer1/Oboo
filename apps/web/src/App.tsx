@@ -15,6 +15,7 @@ function page<T, K extends keyof T>(load: () => Promise<T>, name: K) {
 }
 const Accounting = page(() => import('./pages/accounting/Accounting'), 'Accounting');
 const InvoiceDetail = page(() => import('./pages/accounting/InvoiceDetail'), 'InvoiceDetail');
+const Landing = page(() => import('./pages/landing/Landing'), 'Landing');
 const Contacts = page(() => import('./pages/contacts/Contacts'), 'Contacts');
 const Pipeline = page(() => import('./pages/crm/Pipeline'), 'Pipeline');
 const Inventory = page(() => import('./pages/inventory/Inventory'), 'Inventory');
@@ -29,7 +30,8 @@ function RequireSession() {
   const { me, loading } = useSession();
   const { pathname } = useLocation();
   if (loading) return <PageLoader />;
-  if (!me) return <Navigate to="/login" replace />;
+  // "/" is the public homepage for guests and the home screen for everyone else.
+  if (!me) return pathname === '/' ? <Landing /> : <Navigate to="/login" replace />;
   if (me.tenant && !me.tenant.setupCompleted && pathname !== '/setup')
     return <Navigate to="/setup" replace />;
   return <Outlet />;

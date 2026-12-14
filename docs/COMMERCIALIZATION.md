@@ -25,7 +25,7 @@ Oboo is written from scratch. It doesn't contain, translate or derive from Odoo 
 
 - Contributors must not copy code, schemas, XML views or icons from Odoo or other ERP products.
 - Business concepts (quotations, stock moves, double entry) aren't copyrightable. Specific implementations are.
-- Keep a third-party license inventory (`npx license-checker --production --summary`) and review it each release. The main dependencies (React, Fastify, Drizzle, Vite, Tailwind, dnd-kit, zod) are MIT or Apache-2.0 licensed, but run the inventory to confirm the full tree before release, and re-check before adding anything GPL or AGPL.
+- Keep a third-party license inventory (`npx license-checker --production --summary`) and review it each release. The main dependencies (React, Fastify, Drizzle, Vite, Tailwind, dnd-kit, zod) are MIT or Apache-2.0 licensed, and the homepage fonts (Barlow, Kalam) are under the SIL Open Font License 1.1, but run the inventory to confirm the full tree before release, and re-check before adding anything GPL or AGPL.
 
 ## 3. Licensing options for Oboo itself
 

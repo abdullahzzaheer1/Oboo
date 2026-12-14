@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <path d="M0 0h1200v700H0z" fill="#CDEBE6"/>
+  <circle cx="1010" cy="130" r="74" fill="#F5B301"/>
+  <path d="M0 610h1200v90H0z" fill="#0E8577"/>
+  <path d="M0 654h1200" stroke="#3CA698" stroke-width="8" stroke-dasharray="60 40"/>
+  <path d="M40 210h390v400H40z" fill="#0A6A5F"/>
+  <path d="M20 180h430v44H20z" fill="#0E8577"/>
+  <path d="M62 344h346v12H62zM62 464h346v12H62zM62 584h346v12H62z" fill="#3CA698"/>
+  <g transform="translate(110 330)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 330)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 330)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 330)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 450)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 450)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 450)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 450)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 570)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 570)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 570)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 570)">
+    <g class="plate">
+      <ellipse rx="34" ry="13" fill="#8CC7F2"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#8CC7F2" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 308)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 308)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 308)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 308)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 428)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 428)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 428)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 428)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 548)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 548)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 548)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 548)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#F5B301"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#F5B301" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 286)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 286)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(266 286)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(344 286)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(110 406)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(188 406)">
+    <g class="more">
+      <ellipse rx="34" ry="13" fill="#E0689A"/>
+      <ellipse cy="-5" rx="34" ry="13" fill="#fff"/>
+      <ellipse cy="-5" rx="19" ry="6" fill="#E0689A" opacity=".5"/>
+    </g>
+  </g>
+  <g transform="translate(235 112)">
+    <g class="panel">
+      <rect x="-165" y="-62" width="330" height="116" rx="20" fill="#2A1608"/>
+      <text x="-138" y="12" font-size="38" fill="#BFE8E1" text-anchor="start">On the shelf</text>
+      <text x="140" y="22" font-size="66" fill="#FFD053" text-anchor="end" class="on-shelf">12</text>
+    </g>
+  </g>
+  <g transform="translate(650 642)">
+    <g class="lorry">
+      <path d="M-190-190H60V-34H-190z" fill="#F26A1B"/>
+      <path d="M-190-58H60v24H-190z" fill="#B94305"/>
+      <path d="M60-146h66l44 56v56H60z" fill="#fff"/>
+      <path d="M78-130h40l30 40H78z" fill="#8CC7F2"/>
+      <path d="M60-58h110v24H60z" fill="#D9CDC2"/>
+      <path d="M162-74h10v18h-10z" fill="#F5B301"/>
+      <g transform="translate(-65 -126)">
+        <g class="need">
+          <text x="0" y="22" font-size="54" fill="#fff" text-anchor="middle" class="brush">Needs 30</text>
+        </g>
+      </g>
+      <g transform="translate(-118 -32)">
+        <circle r="36" fill="#2A1608"/>
+        <g class="wheel">
+          <circle r="17" fill="#E9DDD3"/>
+          <path d="M-14 0h28M0-14v28" stroke="#2A1608" stroke-width="5"/>
+        </g>
+      </g>
+      <g transform="translate(98 -32)">
+        <circle r="36" fill="#2A1608"/>
+        <g class="wheel">
+          <circle r="17" fill="#E9DDD3"/>
+          <path d="M-14 0h28M0-14v28" stroke="#2A1608" stroke-width="5"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <path d="M880 420h26v200h-26z" fill="#2A1608"/>
+  <rect x="858" y="300" width="70" height="128" rx="18" fill="#2A1608"/>
+  <circle class="red" cx="893" cy="336" r="22" fill="#FF5A48"/>
+  <circle class="green" cx="893" cy="392" r="22" fill="#4FE0B0"/>
+  <g transform="translate(893 480)">
+    <g class="barrier">
+      <path d="M0-11h270v22H0z" fill="#fff"/>
+      <path d="M40-11h44l-12 22H28zM128-11h44l-12 22h-44zM216-11h44l-12 22h-44z" fill="#E0433A"/>
+    </g>
+    <circle r="24" fill="#2A1608"/>
+  </g>
+  <g transform="translate(890 190)">
+    <g class="stop">
+      <rect x="-232" y="-62" width="464" height="106" rx="24" fill="#E0433A"/>
+      <path d="M-20 42h44l-22 34z" fill="#E0433A"/>
+      <text x="0" y="12" font-size="50" fill="#fff" text-anchor="middle" class="brush">Only 12 here. Stop!</text>
+    </g>
+  </g>
+  <g transform="translate(890 190)">
+    <g class="go">
+      <rect x="-232" y="-62" width="464" height="106" rx="24" fill="#0E8577"/>
+      <path d="M-20 42h44l-22 34z" fill="#0E8577"/>
+      <text x="0" y="12" font-size="50" fill="#fff" text-anchor="middle" class="brush">Now there are 30</text>
+    </g>
+  </g>
+  <g transform="translate(235 596)">
+    <g class="drop">
+      <path d="M0-900V-190" stroke="#2A1608" stroke-width="9"/>
+      <path d="M-120-190H120V0H-120z" fill="#E7B77D"/>
+      <path d="M70-190h50V0H70z" fill="#CF9658"/>
+      <path d="M-120-190H120v28H-120z" fill="#F3D0A0"/>
+      <text x="-26" y="-66" font-size="62" fill="#5A3512" text-anchor="middle">+18</text>
+    </g>
+  </g>
+</svg>

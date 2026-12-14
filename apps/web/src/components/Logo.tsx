@@ -1,22 +1,53 @@
 import { BRAND } from '@oboo/shared';
+import { LOGO_CORNERS, LOGO_LETTERS } from './logoShapes';
 import { cx } from './ui';
 
-/** Two interlocking rings: "oo" - one white, one light orange. */
+/** `onBrand` is the white version (brand/oboo-logo-white.svg), for deep orange and dark backgrounds. */
+type LogoTone = 'color' | 'onBrand';
+
+const PIECE = { color: 'fill-brand-500', onBrand: 'fill-white' };
+const LIFTED_PIECE = { color: 'fill-brand-700', onBrand: 'fill-brand-200' };
+
+export function LogoPieces({ tone = 'color' }: { tone?: LogoTone }) {
+  return (
+    <>
+      {Object.entries(LOGO_CORNERS).map(([corner, d]) => (
+        <path
+          key={corner}
+          data-corner={corner}
+          d={d}
+          className={(corner === 'tr' ? LIFTED_PIECE : PIECE)[tone]}
+        />
+      ))}
+    </>
+  );
+}
+
+export function LogoLetters({ tone = 'color' }: { tone?: LogoTone }) {
+  return (
+    <g fill={tone === 'color' ? '#2b211b' : '#ffffff'} fillRule="evenodd">
+      {LOGO_LETTERS.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </g>
+  );
+}
+
+/** The symbol on its own, for tight spaces such as the app header. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={cx('size-8', className)} aria-hidden>
-      <rect width="64" height="64" rx="16" className="fill-brand-700" />
-      <circle cx="23" cy="34" r="10" fill="none" stroke="#ffffff" strokeWidth="6" />
-      <circle cx="41" cy="34" r="10" fill="none" className="stroke-brand-300" strokeWidth="6" />
+    <svg viewBox="40 40 400 400" className={cx('size-8', className)} aria-hidden>
+      <LogoPieces />
     </svg>
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** The symbol with the Oboo lettering. */
+export function Logo({ className, tone }: { className?: string; tone?: LogoTone }) {
   return (
-    <span className={cx('inline-flex items-center gap-2', className)}>
-      <LogoMark />
-      <span className="text-xl font-semibold tracking-tight text-neutral-900">{BRAND.wordmark}</span>
-    </span>
+    <svg viewBox="40 40 1480 400" className={cx('h-9 w-auto', className)} role="img" aria-label={BRAND.name}>
+      <LogoPieces tone={tone} />
+      <LogoLetters tone={tone} />
+    </svg>
   );
 }

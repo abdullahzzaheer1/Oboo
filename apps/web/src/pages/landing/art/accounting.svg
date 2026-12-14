@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <path d="M0 0h1200v700H0z" fill="#FFF3CC"/>
+  <path d="M0 560h1200v140H0z" fill="#F0D383"/>
+  <g transform="translate(600 130)">
+    <g class="bill">
+      <rect x="-120" y="-96" width="240" height="196" rx="14" fill="#fff" stroke="#1D5FA6" stroke-width="7"/>
+      <text x="0" y="-36" font-size="42" fill="#1D5FA6" text-anchor="middle">Invoice</text>
+      <text x="0" y="34" font-size="50" fill="#2A1608" text-anchor="middle">$585</text>
+      <path d="M-80 66h160" stroke="#DCE9F6" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(600 130)">
+    <g class="cash">
+      <rect x="-160" y="-80" width="320" height="164" rx="16" fill="#7FD1C3"/>
+      <rect x="-140" y="-60" width="280" height="124" rx="10" fill="none" stroke="#0A6A5F" stroke-width="6"/>
+      <text x="0" y="22" font-size="62" fill="#0A4A42" text-anchor="middle">$200</text>
+    </g>
+  </g>
+  <g transform="translate(600 440)">
+    <g class="book">
+      <path d="M-540-176H540v400H-540z" fill="#B94305"/>
+      <path d="M-520-196C-400-226-140-226 0-180V196C-140 160-400 160-520 190z" fill="#fff"/>
+      <path d="M520-196C400-226 140-226 0-180V196C140 160 400 160 520 190z" fill="#FFFBF2"/>
+      <path d="M0-180V196" stroke="#E6D9CD" stroke-width="7"/>
+      <text x="-470" y="-142" font-size="38" fill="#1D5FA6" text-anchor="start">Debit</text>
+      <text x="66" y="-142" font-size="38" fill="#C93A73" text-anchor="start">Credit</text>
+      <path d="M-470-120h400M66-120h400M-470 78h400M66 78h400" stroke="#E6D9CD" stroke-width="5"/>
+      <g transform="translate(-470 -66)">
+        <g class="entry-1">
+          <text x="0" y="0" font-size="34" fill="#2A1608" text-anchor="start">Customer owes</text>
+          <text x="404" y="0" font-size="34" fill="#2A1608" text-anchor="end">585.00</text>
+        </g>
+      </g>
+      <g transform="translate(62 -66)">
+        <g class="entry-1">
+          <text x="0" y="0" font-size="34" fill="#2A1608" text-anchor="start">Sales</text>
+          <text x="404" y="0" font-size="34" fill="#2A1608" text-anchor="end">500.00</text>
+        </g>
+      </g>
+      <g transform="translate(62 -14)">
+        <g class="entry-1">
+          <text x="0" y="0" font-size="34" fill="#2A1608" text-anchor="start">Tax</text>
+          <text x="404" y="0" font-size="34" fill="#2A1608" text-anchor="end">85.00</text>
+        </g>
+      </g>
+      <g transform="translate(-470 46)">
+        <g class="entry-2">
+          <text x="0" y="0" font-size="34" fill="#2A1608" text-anchor="start">Bank</text>
+          <text x="404" y="0" font-size="34" fill="#2A1608" text-anchor="end">200.00</text>
+        </g>
+      </g>
+      <g transform="translate(62 46)">
+        <g class="entry-2">
+          <text x="0" y="0" font-size="34" fill="#2A1608" text-anchor="start">Customer paid</text>
+          <text x="404" y="0" font-size="34" fill="#2A1608" text-anchor="end">200.00</text>
+        </g>
+      </g>
+      <text x="-66" y="134" font-size="50" fill="#2A1608" text-anchor="end" class="debit">$0.00</text>
+      <text x="466" y="134" font-size="50" fill="#2A1608" text-anchor="end" class="credit">$0.00</text>
+      <g transform="translate(0 118)">
+        <g class="balanced">
+          <circle r="50" fill="#0E8577" stroke="#fff" stroke-width="7.5"/>
+          <path d="M-21 1.5l14.499999999999998 16 27.500000000000004-32" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

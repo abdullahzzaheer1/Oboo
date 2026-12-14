@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <path d="M0 0h1200v700H0z" fill="#DDEBFA"/>
+  <circle cx="1130" cy="80" r="210" fill="#C2DBF5"/>
+  <circle cx="90" cy="660" r="170" fill="#C2DBF5"/>
+  <rect x="70" y="110" width="330" height="500" rx="28" fill="#fff"/>
+  <text x="235" y="172" font-size="38" fill="#2A1608" text-anchor="middle">Apps</text>
+  <g transform="translate(160 250)">
+    <g class="icon">
+      <use href="#icon-crm" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g transform="translate(310 250)">
+    <g class="icon">
+      <use href="#icon-sales" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g transform="translate(160 386)">
+    <g class="icon">
+      <use href="#icon-inventory" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g transform="translate(310 386)">
+    <g class="icon">
+      <use href="#icon-accounting" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g transform="translate(160 522)">
+    <g class="icon">
+      <use href="#icon-products" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g transform="translate(310 522)">
+    <g class="icon">
+      <use href="#icon-contacts" transform="translate(-50 -50) scale(1.5625)"/>
+    </g>
+  </g>
+  <g class="window">
+    <rect x="480" y="90" width="650" height="540" rx="28" fill="#1D5FA6"/>
+    <rect x="480" y="150" width="650" height="480" rx="28" fill="#fff"/>
+    <path d="M480 150h650v60H480z" fill="#fff"/>
+    <text x="520" y="134" font-size="36" fill="#fff" text-anchor="start">Your workspace</text>
+    <path class="wire" pathLength="1" d="M640 280H860C1010 280 1010 365 860 365H640C490 365 560 450 640 450H860" fill="none" stroke="#F26A1B" stroke-width="13" stroke-linecap="round"/>
+    <rect x="582" y="222" width="116" height="116" rx="26" fill="#F3F7FB" stroke="#B5CCE4" stroke-width="5" stroke-dasharray="14 12"/>
+    <rect x="802" y="222" width="116" height="116" rx="26" fill="#F3F7FB" stroke="#B5CCE4" stroke-width="5" stroke-dasharray="14 12"/>
+    <rect x="582" y="392" width="116" height="116" rx="26" fill="#F3F7FB" stroke="#B5CCE4" stroke-width="5" stroke-dasharray="14 12"/>
+    <rect x="802" y="392" width="116" height="116" rx="26" fill="#F3F7FB" stroke="#B5CCE4" stroke-width="5" stroke-dasharray="14 12"/>
+    <g transform="translate(750 570)">
+      <g class="open">
+        <rect x="-120" y="-36" width="240" height="72" rx="18" fill="#B94305"/>
+        <text x="0" y="13" font-size="36" fill="#fff" text-anchor="middle">Open Oboo</text>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(640 280)">
+    <g class="ripple-0">
+      <circle r="84" fill="none" stroke="#F26A1B" stroke-width="10"/>
+    </g>
+  </g>
+  <g transform="translate(860 280)">
+    <g class="ripple-1">
+      <circle r="84" fill="none" stroke="#F26A1B" stroke-width="10"/>
+    </g>
+  </g>
+  <g transform="translate(640 450)">
+    <g class="ripple-2">
+      <circle r="84" fill="none" stroke="#F26A1B" stroke-width="10"/>
+    </g>
+  </g>
+  <g transform="translate(860 450)">
+    <g class="ripple-3">
+      <circle r="84" fill="none" stroke="#F26A1B" stroke-width="10"/>
+    </g>
+  </g>
+  <g transform="translate(160 250)">
+    <g class="drag" data-x="480" data-y="30" data-cx="-30" data-cy="195">
+      <use href="#icon-crm" transform="translate(-53 -53) scale(1.65625)"/>
+    </g>
+  </g>
+  <g transform="translate(310 250)">
+    <g class="drag" data-x="550" data-y="30" data-cx="120" data-cy="195">
+      <use href="#icon-sales" transform="translate(-53 -53) scale(1.65625)"/>
+    </g>
+  </g>
+  <g transform="translate(160 386)">
+    <g class="drag" data-x="480" data-y="64" data-cx="-30" data-cy="331">
+      <use href="#icon-inventory" transform="translate(-53 -53) scale(1.65625)"/>
+    </g>
+  </g>
+  <g transform="translate(310 386)">
+    <g class="drag" data-x="550" data-y="64" data-cx="120" data-cy="331">
+      <use href="#icon-accounting" transform="translate(-53 -53) scale(1.65625)"/>
+    </g>
+  </g>
+  <g transform="translate(1010 330)">
+    <g class="hello">
+      <g transform="rotate(8)">
+        <rect x="-118" y="-56" width="236" height="100" rx="24" fill="#F5B301"/>
+        <text x="0" y="14" font-size="52" fill="#2A1608" text-anchor="middle" class="brush">Ready!</text>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(200 70)">
+    <g class="cursor">
+      <path d="M0 0l9 46 12-13 17 25 14-9-17-25 18-3z" fill="#2A1608" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

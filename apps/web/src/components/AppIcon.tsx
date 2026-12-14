@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { cx } from './ui';
 
 /**
- * Oboo's own app icons: one drawing per module on a 64x64 grid, with the thick round strokes of the
- * two-ring logo. They are original artwork. Don't replace them with icons from another ERP product.
+ * Oboo's own app icons: one drawing per module on a 64x64 grid, with thick round strokes on a coloured
+ * tile. They are original artwork. Don't replace them with icons from another ERP product.
  */
 const ORANGE = '#f26a1b';
 const DEEP = '#b94305';
@@ -195,6 +195,17 @@ const ICONS: Record<ModuleKey, { tile: string; art: ReactNode }> = {
 
 const SIZES = { sm: 'size-8', md: 'size-10', lg: 'size-14' } as const;
 
+/** The drawing without its <svg>, for use inside a larger picture. It covers 64 x 64 units. */
+export function AppIconArt({ moduleKey }: { moduleKey: ModuleKey }) {
+  const { tile, art } = ICONS[moduleKey];
+  return (
+    <>
+      <rect width="64" height="64" rx="15" fill={tile} />
+      {art}
+    </>
+  );
+}
+
 /** Decorative: always show the app's name next to it. */
 export function AppIcon({
   moduleKey,
@@ -205,11 +216,9 @@ export function AppIcon({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
-  const { tile, art } = ICONS[moduleKey];
   return (
     <svg viewBox="0 0 64 64" className={cx('shrink-0', SIZES[size], className)} aria-hidden>
-      <rect width="64" height="64" rx="15" fill={tile} />
-      {art}
+      <AppIconArt moduleKey={moduleKey} />
     </svg>
   );
 }

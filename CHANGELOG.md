@@ -4,9 +4,18 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- **Public homepage:** visitors who are not signed in see a homepage at `/` instead of the sign-in page.
+  - Animated drawings show one sale going from enquiry to payment, and what CRM, Inventory, Accounting and the setup do.
+  - "Imagine without Oboo" swaps the app icons for the paper tools they replace. "View all apps" lists all 13 and says which are still coming.
+  - The logo forms as you scroll, and the one at the end of the page keeps moving.
+  - Each film has a pause button. For people who ask their device for less motion, nothing moves until they press play.
+
 ### Changed
 
-- **New look:** orange and white replace the cyan theme, in the logo, favicon, buttons, links, tabs and the sign-in page.
+- **New logo:** four rounded orange pieces with the Oboo lettering, in the app header, the sign-in and setup pages, and the favicon.
+- **New look:** orange and white replace the cyan theme, in the buttons, links, tabs and the sign-in page.
 - **App icons:** each of the 13 apps has its own colourful icon, used on the home screen, the app switcher, the setup wizard and Settings.
 - **Status colours:** "Sent", "Ready" and "Open" are blue and warnings are yellow, so they don't look like the orange brand colour. Success messages are teal.
 

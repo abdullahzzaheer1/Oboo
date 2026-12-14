@@ -1,7 +1,7 @@
 import { BRAND } from '@oboo/shared';
 import { CircleCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Logo } from '../../components/Logo';
+import { Logo, LogoPieces } from '../../components/Logo';
 
 export function AuthLayout({
   title,
@@ -23,15 +23,10 @@ export function AuthLayout({
         </div>
       </div>
       <div className="relative hidden overflow-hidden bg-brand-700 lg:block">
-        <svg
-          viewBox="0 0 460 300"
-          className="absolute -right-24 -top-18 w-[460px] fill-none stroke-[42]"
-          aria-hidden
-        >
-          <circle cx="150" cy="130" r="98" className="stroke-brand-500" />
-          <circle cx="320" cy="130" r="98" className="stroke-brand-300" />
+        <svg viewBox="40 40 400 400" className="absolute right-10 top-10 w-42" aria-hidden>
+          <LogoPieces tone="onBrand" />
         </svg>
-        {/* The top padding keeps the white text clear of the light rings. */}
+        {/* The top padding keeps the white text clear of the logo. */}
         <div className="relative flex h-full flex-col justify-center px-16 pb-12 pt-52 text-white">
           <p className="text-3xl font-semibold leading-tight">{BRAND.tagline}</p>
           <ul className="mt-8 space-y-3 text-brand-50">

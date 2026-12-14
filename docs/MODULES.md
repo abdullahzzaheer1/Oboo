@@ -96,6 +96,7 @@ Using "helpdesk" as the example:
    - Add a route in `App.tsx` wrapped in `<ModuleGate module="helpdesk">`.
    - Add its path to `ROUTES` in `lib/apps.ts`.
    - Every module key needs an icon in `components/AppIcon.tsx`. The 13 current modules have one; draw your own for a new module.
+   - The homepage shows every module. In `pages/landing/AppsSection.tsx`, add what people use today instead (`BEFORE`) and a thread colour, and put a drawing of it in `landing/art/before/<key>.svg`.
 9. **Tests.**
    - API tests for each workflow, for permissions (viewer can't write) and for tenant isolation.
    - The global RLS test will fail if a table is missing its policy.

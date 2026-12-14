@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="430" viewBox="0 0 1600 430">
+  <g transform="translate(0 0)">
+    <path d="M0 0h320.500v430H0z" fill="#C93A73"/>
+    <path d="M112 0h96l92 340H20z" fill="#DE6496" opacity=".38"/>
+    <path d="M0 350h320.500v80H0z" fill="#A72C5C"/>
+    <g transform="translate(22 120) rotate(-5)">
+      <rect width="62" height="46" rx="5" fill="#fff"/>
+      <path d="M0 11V5a5 5 0 0 1 5-5h52a5 5 0 0 1 5 5v6z" fill="#F5B301"/>
+      <path d="M10 23h38M10 34h24" stroke="#E6C8D4" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(30 205) rotate(4)">
+      <rect width="62" height="46" rx="5" fill="#fff"/>
+      <path d="M0 11V5a5 5 0 0 1 5-5h52a5 5 0 0 1 5 5v6z" fill="#FFA873"/>
+      <path d="M10 23h38M10 34h24" stroke="#E6C8D4" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(238 112) rotate(6)">
+      <rect width="62" height="46" rx="5" fill="#fff"/>
+      <path d="M0 11V5a5 5 0 0 1 5-5h52a5 5 0 0 1 5 5v6z" fill="#8CC7F2"/>
+      <path d="M10 23h38M10 34h24" stroke="#E6C8D4" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(232 200) rotate(-4)">
+      <rect width="62" height="46" rx="5" fill="#fff"/>
+      <path d="M0 11V5a5 5 0 0 1 5-5h52a5 5 0 0 1 5 5v6z" fill="#F5B301"/>
+      <path d="M10 23h38M10 34h24" stroke="#E6C8D4" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(160 0)">
+      <g class="magnet">
+        <path d="M0-200V62" stroke="#7D1B40" stroke-width="9"/>
+        <path d="M-36 142V106a36 36 0 0 1 72 0v36" fill="none" stroke="#fff" stroke-width="28"/>
+        <path d="M-36 122v22M36 122v22" stroke="#F5B301" stroke-width="28"/>
+      </g>
+    </g>
+    <use href="#icon-crm" transform="translate(16 16) scale(.62)"/>
+    <text x="61" y="43" font-size="21.5" fill="#fff" text-anchor="start" font-weight="700">CRM</text>
+    <text x="160" y="402" font-size="20" fill="#fff" text-anchor="middle" font-weight="600">An enquiry becomes a deal</text>
+  </g>
+  <g transform="translate(320 0)">
+    <path d="M0 0h320.500v430H0z" fill="#F26A1B"/>
+    <path d="M112 0h96l92 340H20z" fill="#FF8F4D" opacity=".38"/>
+    <path d="M0 350h320.500v80H0z" fill="#D4560C"/>
+    <path d="M24 262l62-58 52 30 82-92 62-34" fill="none" stroke="#FFB27D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M248 102l38 4-6 38" fill="none" stroke="#FFB27D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#icon-sales" transform="translate(16 16) scale(.62)"/>
+    <text x="61" y="43" font-size="21.5" fill="#2A1608" text-anchor="start" font-weight="700">Sales</text>
+    <text x="160" y="402" font-size="20" fill="#2A1608" text-anchor="middle" font-weight="600">Confirm, and it’s an order</text>
+  </g>
+  <g transform="translate(640 0)">
+    <path d="M0 0h320.500v430H0z" fill="#0E8577"/>
+    <path d="M112 0h96l92 340H20z" fill="#3CA698" opacity=".38"/>
+    <path d="M0 350h320.500v80H0z" fill="#0A6A5F"/>
+    <path d="M0 78h320v9H0z" fill="#0A6A5F"/>
+    <path d="M14 168h84v8H14zM14 250h84v8H14zM222 250h84v8h-84z" fill="#075047"/>
+    <path d="M18 140h34v28h-34z" fill="#E7B77D"/>
+    <path d="M41.8 140h10.2v28h-10.2z" fill="#CF9658"/>
+    <path d="M30.92 140h6.800000000000001v10h-6.800000000000001z" fill="#FFF1DC"/>
+    <path d="M58 132h36v36h-36z" fill="#E7B77D"/>
+    <path d="M83.2 132h10.799999999999999v36h-10.799999999999999z" fill="#CF9658"/>
+    <path d="M71.68 132h7.2v10h-7.2z" fill="#FFF1DC"/>
+    <path d="M20 210h40v40h-40z" fill="#E7B77D"/>
+    <path d="M48 210h12v40h-12z" fill="#CF9658"/>
+    <path d="M35.2 210h8v10h-8z" fill="#FFF1DC"/>
+    <path d="M64 226h30v24h-30z" fill="#E7B77D"/>
+    <path d="M85 226h9v24h-9z" fill="#CF9658"/>
+    <path d="M75.4 226h6v10h-6z" fill="#FFF1DC"/>
+    <path d="M228 220h32v30h-32z" fill="#E7B77D"/>
+    <path d="M250.4 220h9.6v30h-9.6z" fill="#CF9658"/>
+    <path d="M240.16 220h6.4v10h-6.4z" fill="#FFF1DC"/>
+    <path d="M264 208h38v42h-38z" fill="#E7B77D"/>
+    <path d="M290.6 208h11.4v42h-11.4z" fill="#CF9658"/>
+    <path d="M278.44 208h7.6000000000000005v10h-7.6000000000000005z" fill="#FFF1DC"/>
+    <path d="M16 296h44v44h-44z" fill="#E7B77D"/>
+    <path d="M46.8 296h13.2v44h-13.2z" fill="#CF9658"/>
+    <path d="M32.72 296h8.8v10h-8.8z" fill="#FFF1DC"/>
+    <path d="M62 310h34v30h-34z" fill="#E7B77D"/>
+    <path d="M85.8 310h10.2v30h-10.2z" fill="#CF9658"/>
+    <path d="M74.92 310h6.800000000000001v10h-6.800000000000001z" fill="#FFF1DC"/>
+    <path d="M230 302h40v38h-40z" fill="#E7B77D"/>
+    <path d="M258 302h12v38h-12z" fill="#CF9658"/>
+    <path d="M245.2 302h8v10h-8z" fill="#FFF1DC"/>
+    <path d="M272 290h34v50h-34z" fill="#E7B77D"/>
+    <path d="M295.8 290h10.2v50h-10.2z" fill="#CF9658"/>
+    <path d="M284.92 290h6.800000000000001v10h-6.800000000000001z" fill="#FFF1DC"/>
+    <rect x="234" y="104" width="78" height="84" rx="10" fill="#075047"/>
+    <text x="273" y="128" font-size="17" fill="#BFE8E1" text-anchor="middle" font-weight="600">In stock</text>
+    <g class="stock-before">
+      <text x="273" y="172" font-size="40" fill="#fff" text-anchor="middle" font-weight="700">100</text>
+    </g>
+    <g class="stock-after">
+      <text x="273" y="172" font-size="40" fill="#FFD053" text-anchor="middle" font-weight="700">60</text>
+    </g>
+    <use href="#icon-inventory" transform="translate(16 16) scale(.62)"/>
+    <text x="61" y="43" font-size="21.5" fill="#fff" text-anchor="start" font-weight="700">Inventory</text>
+    <text x="160" y="402" font-size="20" fill="#fff" text-anchor="middle" font-weight="600">Shipping lowers the stock</text>
+  </g>
+  <g transform="translate(960 0)">
+    <path d="M0 0h320.500v430H0z" fill="#1D5FA6"/>
+    <path d="M112 0h96l92 340H20z" fill="#4D8BCB" opacity=".38"/>
+    <path d="M0 350h320.500v80H0z" fill="#164C87"/>
+    <path d="M18 340v-12h76v12zM22 328v-11h70v11zM16 317v-11h74v11z" fill="#DCE9F6"/>
+    <path d="M18 328h74M20 317h72" stroke="#9DBFE2" stroke-width="2"/>
+    <path d="M226 236h80v8h-80z" fill="#123E6E"/>
+    <path d="M234 178h15v58h-15z" fill="#F5B301"/>
+    <path d="M252 170h15v66h-15z" fill="#fff"/>
+    <path d="M270 182h14v54h-14z" fill="#E0689A"/>
+    <path d="M287 237l8-56 12 2-7 54z" fill="#FF9A5C"/>
+    <g transform="translate(160 0)">
+      <path d="M-46 0h10v92h-10zM36 0h10v92H36z" fill="#123E6E"/>
+      <clipPath id="belt-printer-slot">
+        <path d="M-60 142H60V340H-60z"/>
+      </clipPath>
+      <g clip-path="url(#belt-printer-slot)">
+        <g class="printout">
+          <path d="M-44 138h88v62h-88z" fill="#fff"/>
+          <text x="0" y="164" font-size="16" fill="#1D5FA6" text-anchor="middle" font-weight="700">Invoice</text>
+          <text x="0" y="188" font-size="21" fill="#2A1608" text-anchor="middle" font-weight="700">$585.00</text>
+        </g>
+      </g>
+      <rect x="-76" y="82" width="152" height="62" rx="12" fill="#F4F8FC"/>
+      <path d="M-76 126H76v6a12 12 0 0 1-12 12H-64a12 12 0 0 1-12-12z" fill="#C5D9ED"/>
+      <path d="M-52 138H52" stroke="#2A1608" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="54" cy="103" r="7" fill="#F26A1B"/>
+      <path d="M-56 103h64" stroke="#9DBFE2" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <use href="#icon-accounting" transform="translate(16 16) scale(.62)"/>
+    <text x="61" y="43" font-size="21.5" fill="#fff" text-anchor="start" font-weight="700">Invoice</text>
+    <text x="160" y="402" font-size="20" fill="#fff" text-anchor="middle" font-weight="600">The order becomes the invoice</text>
+  </g>
+  <g transform="translate(1280 0)">
+    <path d="M0 0h320.500v430H0z" fill="#F5B301"/>
+    <path d="M112 0h96l92 340H20z" fill="#FFD053" opacity=".38"/>
+    <path d="M0 350h320.500v80H0z" fill="#DA9C00"/>
+    <g transform="translate(160 0)">
+      <path d="M-6 112H6V332H-6z" fill="#2A1608"/>
+      <path d="M-44 340a44 18 0 0 1 88 0z" fill="#2A1608"/>
+      <g transform="translate(0 112)">
+        <g class="beam">
+          <path d="M-104 0H104" stroke="#2A1608" stroke-width="11" stroke-linecap="round"/>
+          <g transform="translate(-104 0)">
+            <g class="pan">
+              <path d="M0 0l-34 74M0 0l34 74" stroke="#2A1608" stroke-width="4"/>
+              <rect x="-22" y="32" width="44" height="42" rx="3" fill="#fff"/>
+              <path d="M-14 44h28M-14 54h28M-14 64h16" stroke="#9DBFE2" stroke-width="4" stroke-linecap="round"/>
+              <path d="M-42 74h84a42 22 0 0 1-84 0z" fill="#1D5FA6"/>
+            </g>
+          </g>
+          <g transform="translate(104 0)">
+            <g class="pan">
+              <path d="M0 0l-34 74M0 0l34 74" stroke="#2A1608" stroke-width="4"/>
+              <g class="coin">
+                <ellipse cx="-8" cy="72" rx="20" ry="9" fill="#B94305"/>
+                <ellipse cx="-8" cy="67" rx="20" ry="9" fill="#FF9A5C"/>
+              </g>
+              <g class="coin">
+                <ellipse cx="10" cy="64" rx="20" ry="9" fill="#B94305"/>
+                <ellipse cx="10" cy="59" rx="20" ry="9" fill="#FF9A5C"/>
+              </g>
+              <g class="coin">
+                <ellipse cx="0" cy="54" rx="20" ry="9" fill="#B94305"/>
+                <ellipse cx="0" cy="49" rx="20" ry="9" fill="#FF9A5C"/>
+              </g>
+              <path d="M-42 74h84a42 22 0 0 1-84 0z" fill="#C93A73"/>
+            </g>
+          </g>
+        </g>
+        <circle r="13" fill="#B94305"/>
+      </g>
+    </g>
+    <use href="#icon-payment" transform="translate(16 16) scale(.62)"/>
+    <text x="61" y="43" font-size="21.5" fill="#2A1608" text-anchor="start" font-weight="700">Payment</text>
+    <text x="160" y="402" font-size="20" fill="#2A1608" text-anchor="middle" font-weight="600">Payment goes in the books</text>
+  </g>
+  <path d="M313 0h14v340h-14z" fill="#2A1608" opacity=".22"/>
+  <path d="M633 0h14v340h-14z" fill="#2A1608" opacity=".22"/>
+  <path d="M953 0h14v340h-14z" fill="#2A1608" opacity=".22"/>
+  <path d="M1273 0h14v340h-14z" fill="#2A1608" opacity=".22"/>
+  <path d="M0 351H1600" stroke="#2A1608" stroke-width="22"/>
+  <path class="belt" d="M-2000 351H1600" stroke="#8B6A55" stroke-width="5" stroke-dasharray="14 26"/>
+  <g class="still">
+    <g transform="translate(160 340)">
+      <rect x="-72" y="-98" width="144" height="94" rx="10" fill="#fff"/>
+      <path d="M-72-82v-6a10 10 0 0 1 10-10H62a10 10 0 0 1 10 10v6z" fill="#F5B301"/>
+      <text x="-58" y="-52" font-size="22" fill="#2A1608" text-anchor="start" font-weight="600">40 mugs</text>
+      <text x="-58" y="-22" font-size="26" fill="#2A1608" text-anchor="start" font-weight="700">$500.00</text>
+    </g>
+    <g transform="translate(480 340)">
+      <rect x="-56" y="-118" width="112" height="114" rx="6" fill="#fff"/>
+      <text x="-44" y="-92" font-size="21" fill="#2A1608" text-anchor="start" font-weight="700">Order</text>
+      <path d="M-44-78H44M-44-66H30M-44-54H38" stroke="#E2D6CC" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(-9 0 -28)">
+        <rect x="-50" y="-44" width="100" height="30" rx="6" fill="#fff" stroke="#0E8577" stroke-width="4"/>
+        <text x="0" y="-22" font-size="20" fill="#0B6B60" text-anchor="middle" font-weight="700">Confirmed</text>
+      </g>
+    </g>
+    <g transform="translate(800 340)">
+      <path d="M-66-100H66V0H-66z" fill="#E7B77D"/>
+      <path d="M40-100H66V0H40z" fill="#CF9658"/>
+      <path d="M-66-100H66v14H-66z" fill="#F3D0A0"/>
+      <path d="M-12-100H12v34H-12z" fill="#FFF1DC"/>
+      <text x="-14" y="-20" font-size="20" fill="#5A3512" text-anchor="middle" font-weight="700">40 mugs</text>
+    </g>
+    <g transform="translate(1120 340)">
+      <path d="M-66-100H66V0H-66z" fill="#E7B77D"/>
+      <path d="M40-100H66V0H40z" fill="#CF9658"/>
+      <path d="M-66-100H66v14H-66z" fill="#F3D0A0"/>
+      <path d="M-12-100H12v34H-12z" fill="#FFF1DC"/>
+      <text x="-14" y="-20" font-size="20" fill="#5A3512" text-anchor="middle" font-weight="700">40 mugs</text>
+      <rect x="-58" y="-82" width="92" height="70" rx="4" fill="#fff"/>
+      <text x="-12" y="-56" font-size="16" fill="#1D5FA6" text-anchor="middle" font-weight="700">Invoice</text>
+      <text x="-12" y="-28" font-size="21" fill="#2A1608" text-anchor="middle" font-weight="700">$585.00</text>
+    </g>
+    <g transform="translate(1440 340)">
+      <path d="M-66-100H66V0H-66z" fill="#E7B77D"/>
+      <path d="M40-100H66V0H40z" fill="#CF9658"/>
+      <path d="M-66-100H66v14H-66z" fill="#F3D0A0"/>
+      <path d="M-12-100H12v34H-12z" fill="#FFF1DC"/>
+      <text x="-14" y="-20" font-size="20" fill="#5A3512" text-anchor="middle" font-weight="700">40 mugs</text>
+      <rect x="-58" y="-82" width="92" height="70" rx="4" fill="#fff"/>
+      <text x="-12" y="-56" font-size="16" fill="#1D5FA6" text-anchor="middle" font-weight="700">Invoice</text>
+      <text x="-12" y="-28" font-size="21" fill="#2A1608" text-anchor="middle" font-weight="700">$585.00</text>
+      <g transform="translate(58 -104)">
+        <circle r="31" fill="#0E8577" stroke="#fff" stroke-width="5"/>
+        <path d="M-13 1l9 10 17-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+  <g class="ride">
+    <g transform="translate(0 340)">
+      <g class="item-question">
+        <path d="M-64-104H64a12 12 0 0 1 12 12v46a12 12 0 0 1-12 12H-22L-46-8v-26H-64a12 12 0 0 1-12-12v-46a12 12 0 0 1 12-12z" fill="#fff"/>
+        <text x="0" y="-58" font-size="29" fill="#2A1608" text-anchor="middle" font-weight="700">40 mugs?</text>
+      </g>
+      <g class="item-deal">
+        <rect x="-72" y="-98" width="144" height="94" rx="10" fill="#fff"/>
+        <path d="M-72-82v-6a10 10 0 0 1 10-10H62a10 10 0 0 1 10 10v6z" fill="#F5B301"/>
+        <text x="-58" y="-52" font-size="22" fill="#2A1608" text-anchor="start" font-weight="600">40 mugs</text>
+        <text x="-58" y="-22" font-size="26" fill="#2A1608" text-anchor="start" font-weight="700">$500.00</text>
+      </g>
+      <g class="item-order">
+        <rect x="-56" y="-118" width="112" height="114" rx="6" fill="#fff"/>
+        <text x="-44" y="-92" font-size="21" fill="#2A1608" text-anchor="start" font-weight="700">Order</text>
+        <path d="M-44-78H44M-44-66H30M-44-54H38" stroke="#E2D6CC" stroke-width="5" stroke-linecap="round"/>
+        <g transform="rotate(-9 0 -28)">
+          <rect x="-50" y="-44" width="100" height="30" rx="6" fill="#fff" stroke="#0E8577" stroke-width="4"/>
+          <text x="0" y="-22" font-size="20" fill="#0B6B60" text-anchor="middle" font-weight="700">Confirmed</text>
+        </g>
+      </g>
+      <g class="item-box">
+        <path d="M-66-100H66V0H-66z" fill="#E7B77D"/>
+        <path d="M40-100H66V0H40z" fill="#CF9658"/>
+        <path d="M-66-100H66v14H-66z" fill="#F3D0A0"/>
+        <path d="M-12-100H12v34H-12z" fill="#FFF1DC"/>
+        <text x="-14" y="-20" font-size="20" fill="#5A3512" text-anchor="middle" font-weight="700">40 mugs</text>
+      </g>
+      <g class="item-invoice">
+        <rect x="-58" y="-82" width="92" height="70" rx="4" fill="#fff"/>
+        <text x="-12" y="-56" font-size="16" fill="#1D5FA6" text-anchor="middle" font-weight="700">Invoice</text>
+        <text x="-12" y="-28" font-size="21" fill="#2A1608" text-anchor="middle" font-weight="700">$585.00</text>
+      </g>
+      <g class="item-paid">
+        <g transform="translate(58 -104)">
+          <circle r="31" fill="#0E8577" stroke="#fff" stroke-width="5"/>
+          <path d="M-13 1l9 10 17-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <g transform="translate(0 -54)">
+        <g class="burst">
+          <path d="M-83 -40L-106 -52" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-33 -75L-42 -98" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M33 -75L42 -98" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M83 -40L106 -52" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-96 0L-122 0" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M96 0L122 0" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(320 0)">
+    <g transform="translate(160 0)">
+      <g class="stamp">
+        <path d="M-13-200h26V52h-26z" fill="#8A3203"/>
+        <rect x="-34" y="38" width="68" height="20" rx="8" fill="#2A1608"/>
+        <path d="M-54 92l10-38h88l10 38z" fill="#2A1608"/>
+        <rect x="-60" y="90" width="120" height="16" rx="4" fill="#0E8577"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(640 0)">
+    <g transform="translate(160 0)">
+      <g class="crane">
+        <path d="M0-200V210" stroke="#2A1608" stroke-width="7"/>
+        <path d="M-24 208h48v14h-48z" fill="#2A1608"/>
+        <path d="M-22 220l-30 8v26M22 220l30 8v26" fill="none" stroke="#2A1608" stroke-width="9" stroke-linejoin="round"/>
+        <g class="crane-box" >
+          <g transform="translate(0 340)">
+            <path d="M-66-100H66V0H-66z" fill="#E7B77D"/>
+            <path d="M40-100H66V0H40z" fill="#CF9658"/>
+            <path d="M-66-100H66v14H-66z" fill="#F3D0A0"/>
+            <path d="M-12-100H12v34H-12z" fill="#FFF1DC"/>
+            <text x="-14" y="-20" font-size="20" fill="#5A3512" text-anchor="middle" font-weight="700">40 mugs</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

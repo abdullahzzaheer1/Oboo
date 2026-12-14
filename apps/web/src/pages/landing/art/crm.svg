@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <path d="M0 0h1200v700H0z" fill="#FFE3EC"/>
+  <path d="M600 60L1080 700H120z" fill="#fff" opacity=".5"/>
+  <g transform="translate(270 370)">
+    <g class="stage">
+      <rect x="-152" width="304" height="350" rx="22" fill="#F4B5CB"/>
+      <text x="-128" y="44" font-size="36" fill="#2A1608" text-anchor="start">New</text>
+      <text x="128" y="44" font-size="38" fill="#2A1608" text-anchor="end" class="total-0">$0</text>
+    </g>
+  </g>
+  <g transform="translate(600 370)">
+    <g class="stage">
+      <rect x="-152" width="304" height="350" rx="22" fill="#EC93B3"/>
+      <text x="-128" y="44" font-size="36" fill="#2A1608" text-anchor="start">Talking</text>
+      <text x="128" y="44" font-size="38" fill="#2A1608" text-anchor="end" class="total-1">$0</text>
+    </g>
+  </g>
+  <g transform="translate(930 370)">
+    <g class="stage">
+      <rect x="-152" width="304" height="350" rx="22" fill="#C93A73"/>
+      <text x="-128" y="44" font-size="36" fill="#fff" text-anchor="start">Won</text>
+      <text x="128" y="44" font-size="38" fill="#fff" text-anchor="end" class="total-2">$0</text>
+    </g>
+  </g>
+  <g transform="translate(600 320)">
+    <g class="enquiry" data-x="640" data-y="60">
+      <path d="M-118-48h236a18 18 0 0 1 18 18v54a18 18 0 0 1-18 18H-30l-42 36V42h-46a18 18 0 0 1-18-18v-54a18 18 0 0 1 18-18z" fill="#fff" stroke="#2A1608" stroke-width="6"/>
+      <text x="0" y="15" font-size="46" fill="#2A1608" text-anchor="middle" class="brush">A tea set</text>
+    </g>
+  </g>
+  <g class="card">
+    <rect x="-136" y="-38" width="272" height="76" rx="14" fill="#fff"/>
+    <rect x="-136" y="-38" width="18" height="76" rx="9" fill="#8CC7F2"/>
+    <text x="-104" y="11" font-size="31" fill="#2A1608" text-anchor="start">A tea set</text>
+    <text x="122" y="11" font-size="31" fill="#B94305" text-anchor="end">$120</text>
+  </g>
+  <g transform="translate(600 320)">
+    <g class="enquiry" data-x="-640" data-y="-100">
+      <path d="M-118-48h236a18 18 0 0 1 18 18v54a18 18 0 0 1-18 18H-30l-42 36V42h-46a18 18 0 0 1-18-18v-54a18 18 0 0 1 18-18z" fill="#fff" stroke="#2A1608" stroke-width="6"/>
+      <text x="0" y="15" font-size="46" fill="#2A1608" text-anchor="middle" class="brush">Gift boxes</text>
+    </g>
+  </g>
+  <g class="card">
+    <rect x="-136" y="-38" width="272" height="76" rx="14" fill="#fff"/>
+    <rect x="-136" y="-38" width="18" height="76" rx="9" fill="#FF9A5C"/>
+    <text x="-104" y="11" font-size="31" fill="#2A1608" text-anchor="start">Gift boxes</text>
+    <text x="122" y="11" font-size="31" fill="#B94305" text-anchor="end">$900</text>
+  </g>
+  <g transform="translate(600 320)">
+    <g class="enquiry" data-x="-620" data-y="170">
+      <path d="M-118-48h236a18 18 0 0 1 18 18v54a18 18 0 0 1-18 18H-30l-42 36V42h-46a18 18 0 0 1-18-18v-54a18 18 0 0 1 18-18z" fill="#fff" stroke="#2A1608" stroke-width="6"/>
+      <text x="0" y="15" font-size="46" fill="#2A1608" text-anchor="middle" class="brush">40 mugs?</text>
+    </g>
+  </g>
+  <g class="card">
+    <rect x="-136" y="-38" width="272" height="76" rx="14" fill="#fff"/>
+    <rect x="-136" y="-38" width="18" height="76" rx="9" fill="#F5B301"/>
+    <text x="-104" y="11" font-size="31" fill="#2A1608" text-anchor="start">40 mugs</text>
+    <text x="122" y="11" font-size="31" fill="#B94305" text-anchor="end">$500</text>
+  </g>
+  <g transform="translate(600 320)">
+    <g class="enquiry" data-x="640" data-y="200">
+      <path d="M-118-48h236a18 18 0 0 1 18 18v54a18 18 0 0 1-18 18H-30l-42 36V42h-46a18 18 0 0 1-18-18v-54a18 18 0 0 1 18-18z" fill="#fff" stroke="#2A1608" stroke-width="6"/>
+      <text x="0" y="15" font-size="46" fill="#2A1608" text-anchor="middle" class="brush">12 bowls</text>
+    </g>
+  </g>
+  <g class="card">
+    <rect x="-136" y="-38" width="272" height="76" rx="14" fill="#fff"/>
+    <rect x="-136" y="-38" width="18" height="76" rx="9" fill="#7FD1C3"/>
+    <text x="-104" y="11" font-size="31" fill="#2A1608" text-anchor="start">12 bowls</text>
+    <text x="122" y="11" font-size="31" fill="#B94305" text-anchor="end">$180</text>
+  </g>
+  <g transform="translate(930 474)">
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F5B301"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#0E8577"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#1D5FA6"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F26A1B"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F5B301"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#0E8577"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#1D5FA6"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F26A1B"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F5B301"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#0E8577"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#1D5FA6"/>
+    </g>
+    <g class="confetti">
+      <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#F26A1B"/>
+    </g>
+  </g>
+  <g transform="translate(600 60)">
+    <g class="magnet">
+      <path d="M0-400V10" stroke="#7D1B40" stroke-width="20"/>
+      <path d="M-84 210V98a84 84 0 0 1 168 0v112" fill="none" stroke="#C93A73" stroke-width="66"/>
+      <path d="M-84 164v50M84 164v50" stroke="#F5B301" stroke-width="66"/>
+      <path d="M-96 96a96 96 0 0 1 60-84" fill="none" stroke="#E889AC" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -103,6 +103,11 @@ Each rule lives where it can't be bypassed:
   - neutral grays;
   - blue (`info`), teal, yellow (`warning`) and rose for status, so that no status looks like the brand colour.
 - Each app has its own icon, drawn for Oboo in [`AppIcon.tsx`](../apps/web/src/components/AppIcon.tsx). The map is typed by module key, so a new module without an icon fails the typecheck.
+- Guests who open `/` see the public homepage in [`pages/landing/`](../apps/web/src/pages/landing/Landing.tsx). Signed-in users get their home screen at the same address, and don't download the homepage.
+  - The app list and the starting sets come from `packages/shared`, so the homepage can't promise an app that the catalog marks as planned.
+  - The drawings are plain SVG files in `landing/art/`. The scripts in `landing/motion/films.ts` and `belt.ts` move their parts by class name. There is no animation library and no video file.
+  - Every film has a pause button and stops when it is off screen. With "reduce motion" on, films rest on one picture until the visitor presses play.
+  - The two fonts (Barlow and Kalam) are served with the app, because the Content-Security-Policy allows no other site.
 
 ## Scaling path
 
