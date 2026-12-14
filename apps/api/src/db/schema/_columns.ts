@@ -14,8 +14,9 @@ export const updatedAt = () =>
 /** NUMERIC(14,2) - currency amounts. Never use float/double for money. */
 export const money = (name: string) => numeric(name, { precision: 14, scale: 2 }).notNull().default('0');
 
-/** NUMERIC(14,3) - quantities (supports fractional units such as kg or hours). */
-export const quantity = (name: string) => numeric(name, { precision: 14, scale: 3 }).notNull().default('0');
+/** NUMERIC(14,3) - quantities (supports fractional units such as kg or hours). Null when left out. */
+export const optionalQuantity = (name: string) => numeric(name, { precision: 14, scale: 3 });
+export const quantity = (name: string) => optionalQuantity(name).notNull().default('0');
 
 /** NUMERIC(5,2) - percentages such as tax rates. */
 export const percent = (name: string) => numeric(name, { precision: 5, scale: 2 }).notNull().default('0');

@@ -524,9 +524,13 @@ function CompanyTab() {
             />
           )}
         </Field>
-        <Field label="Time zone">
+        <Field label="Time zone" hint="Decides which day a sale belongs to.">
           {(id) => (
-            <Input id={id} value={form.timezone} onChange={(e) => set({ timezone: e.target.value })} />
+            <Select id={id} value={form.timezone} onChange={(e) => set({ timezone: e.target.value })}>
+              {[...new Set([form.timezone, 'UTC', ...Intl.supportedValuesOf('timeZone')])].map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </Select>
           )}
         </Field>
         <Field label="Fiscal year starts (month)">

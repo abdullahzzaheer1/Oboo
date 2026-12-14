@@ -1,7 +1,7 @@
 /** Master data shared by many apps: contacts (partners) and products. */
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, pgTable, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { createdAt, money, percent, pk, updatedAt } from './_columns';
+import { createdAt, money, optionalQuantity, percent, pk, updatedAt } from './_columns';
 import { tenantId, users } from './platform';
 
 export const partners = pgTable(
@@ -46,6 +46,8 @@ export const products = pgTable(
     cost: money('cost'),
     taxRate: percent('tax_rate'),
     uom: text('uom').notNull().default('Units'),
+    /** The home screen warns at this quantity. Null warns only once the stock has run out. */
+    lowStockLevel: optionalQuantity('low_stock_level'),
     active: boolean('active').notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -58,5 +60,6 @@ export const products = pgTable(
     index('products_tenant_name_idx').on(t.tenantId, t.name),
     check('products_type_ck', sql`type in ('storable', 'consumable', 'service')`),
     check('products_prices_ck', sql`sale_price >= 0 and cost >= 0`),
+    check('products_low_stock_level_ck', sql`low_stock_level >= 0`),
   ],
 );

@@ -43,13 +43,18 @@ const [bean, cafe, hotel] = [
   await customer('Corner Cafe', 'hello@cornercafe.example'),
   await customer('Seaside Hotel', 'purchasing@seaside.example'),
 ];
-const product = (name: string, sku: string, salePrice: number, cost: number, type = 'storable') =>
-  api.post('/api/v1/products', { name, sku, salePrice, cost, taxRate: 10, type });
+const product = (
+  name: string,
+  sku: string,
+  salePrice: number,
+  cost: number,
+  more: { type?: string; lowStockLevel?: number } = {},
+) => api.post('/api/v1/products', { name, sku, salePrice, cost, taxRate: 10, ...more });
 const [espresso, decaf, grinder, training] = [
   await product('Espresso blend 1kg', 'ESP-1KG', 24, 11),
   await product('Decaf blend 1kg', 'DEC-1KG', 26, 12.5),
-  await product('Burr grinder', 'GRD-01', 189, 95),
-  await product('Barista training (hour)', 'SRV-TRAIN', 60, 0, 'service'),
+  await product('Burr grinder', 'GRD-01', 189, 95, { lowStockLevel: 8 }),
+  await product('Barista training (hour)', 'SRV-TRAIN', 60, 0, { type: 'service' }),
 ];
 await api.post('/api/v1/inventory/adjustments', { productId: espresso.id, countedQuantity: 120 });
 await api.post('/api/v1/inventory/adjustments', { productId: decaf.id, countedQuantity: 40 });

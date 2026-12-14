@@ -31,6 +31,7 @@ export interface Product {
   cost: string;
   taxRate: string;
   uom: string;
+  lowStockLevel: string | null;
   active: boolean;
   onHand?: string;
 }
@@ -211,10 +212,40 @@ export interface Activity {
   userName: string | null;
 }
 
-export interface Kpi {
-  key: string;
-  module: ModuleKey;
-  label: string;
-  value: string | number;
-  format: 'number' | 'money';
+/** Sales of one day or one month. `date` is its first day. */
+export interface SalesBar {
+  date: string;
+  amount: string;
+  orders: number;
+}
+
+export interface UnpaidInvoice {
+  id: string;
+  number: string;
+  partnerName: string;
+  left: string;
+  currency: string;
+  partPaid: boolean;
+  /** Days until it is due. Below zero it is late. */
+  dueIn: number | null;
+}
+
+export interface LowProduct {
+  productId: string;
+  name: string;
+  uom: string;
+  /** On hand, minus what is promised to customers. */
+  available: string;
+  lowStockLevel: string | null;
+  incoming: string;
+  outgoing: string;
+}
+
+/** The home screen. A part is null (or missing from `apps`) when the user can't read that app. */
+export interface Dashboard {
+  apps: Partial<Record<ModuleKey, number | string>>;
+  sales: { days: SalesBar[]; daysBefore: string; months: SalesBar[] } | null;
+  unpaid: { count: number; lateCount: number; total: string; late: string; items: UnpaidInvoice[] } | null;
+  lowStock: { count: number; items: LowProduct[] } | null;
+  recent: (Activity & { app: ModuleKey | null })[];
 }

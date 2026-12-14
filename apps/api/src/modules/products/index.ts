@@ -21,6 +21,7 @@ const toRow = (input: Partial<ReturnType<typeof productSchema.parse>>) => ({
   salePrice: input.salePrice === undefined ? undefined : String(input.salePrice),
   cost: input.cost === undefined ? undefined : String(input.cost),
   taxRate: input.taxRate === undefined ? undefined : String(input.taxRate),
+  lowStockLevel: input.lowStockLevel == null ? input.lowStockLevel : String(input.lowStockLevel),
 });
 
 export const productsModule: ServerModule = {
@@ -45,6 +46,7 @@ export const productsModule: ServerModule = {
             cost: products.cost,
             taxRate: products.taxRate,
             uom: products.uom,
+            lowStockLevel: products.lowStockLevel,
             active: products.active,
             onHand,
           })

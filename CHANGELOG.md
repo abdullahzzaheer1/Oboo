@@ -21,8 +21,19 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - The currency follows the country. All 243 countries and territories are listed, not only 16 currencies.
   - The sign-in page shows the same street in the evening.
 
+- **A home screen that tells you how the business is doing:**
+  - The greeting has a street of shops whose sky follows the time of day. One sentence says what needs attention, such as late invoices.
+  - Every app tile shows its own figure, such as "3 open deals". In a new company it says what to do first.
+  - A sales chart for 30 days or 12 months, also as a table and with the arrow keys.
+  - Unpaid invoices, with the late ones first.
+  - Products that are running low, and what is on the way.
+  - People see only the figures and activity of the apps their role can read.
+- **Low stock level** on products. Existing products have none, and warn only when they run out.
+
 ### Changed
 
+- `GET /dashboard` returns `apps`, `sales`, `unpaid`, `lowStock` and `recent` instead of `kpis`.
+- The time zone in Settings → Company is a list, because it now decides which day a sale belongs to.
 - **One page instead of a four-step wizard:** it replaces the old sign-up form and setup wizard. The time zone comes from the device, and the fiscal year starts in January. Both can be changed in Settings → Company.
 - A lost connection now says so, instead of "Failed to fetch".
 - **New logo:** four rounded orange pieces with the Oboo lettering, in the app header, the sign-up and sign-in pages, and the favicon.

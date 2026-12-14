@@ -1,0 +1,95 @@
+/*
+ * Every app icon does its own small job: the magnet pulls, the van rolls in, the box drops on the pile.
+ * Use: <a class="icon-motion" data-app="crm"><AppIcon /></a>. This file only says which motion belongs to
+ * which icon (--m). The page decides when to run it: .icon-motion > svg:first-child > * { animation: var(--m, none) .8s }
+ */
+.icon-motion > svg:first-child {
+  overflow: hidden;
+  border-radius: 13px;
+}
+.icon-motion > svg:first-child > * {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+.icon-motion[data-app='crm'] > svg:first-child > path {
+  --m: icon-pull;
+}
+.icon-motion[data-app='sales'] > svg:first-child > path {
+  --m: icon-line;
+  stroke-dasharray: 60 60;
+}
+.icon-motion[data-app='inventory'] > svg:first-child > rect:nth-of-type(2) {
+  --m: icon-drop;
+}
+.icon-motion[data-app='purchase'] > svg:first-child > :not(rect) {
+  --m: icon-roll;
+}
+.icon-motion:is([data-app='accounting'], [data-app='products']) > svg:first-child > :not(rect) {
+  --m: icon-tilt;
+  transform-origin: 28px 18px;
+}
+.icon-motion:is(
+    [data-app='contacts'],
+    [data-app='hr'],
+    [data-app='pos'],
+    [data-app='website'],
+    [data-app='projects']
+  )
+  > svg:first-child
+  > :not(rect:first-child) {
+  --m: icon-hop;
+}
+.icon-motion:is([data-app='manufacturing'], [data-app='helpdesk']) > svg:first-child > :not(rect) {
+  --m: icon-turn;
+}
+
+@keyframes icon-pull {
+  30% {
+    transform: translateY(-6px);
+  }
+  60% {
+    transform: translateY(3px);
+  }
+}
+@keyframes icon-line {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+@keyframes icon-drop {
+  from {
+    transform: translateY(-34px);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+}
+@keyframes icon-roll {
+  from {
+    transform: translateX(-44px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+@keyframes icon-tilt {
+  25% {
+    transform: rotate(-13deg);
+  }
+  60% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes icon-hop {
+  35% {
+    transform: translateY(-5px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+@keyframes icon-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+}

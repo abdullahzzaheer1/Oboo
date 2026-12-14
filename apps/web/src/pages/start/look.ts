@@ -12,24 +12,22 @@ interface AppLook {
   group: 'sell' | 'make' | 'money' | 'team';
   /** Who stands in its window. They are drawings, not real staff. */
   person: string;
-  /** The pale colour behind it once it is chosen. */
-  tint: string;
 }
 
 export const APP_LOOK: Record<ModuleKey, AppLook> = {
-  contacts: { group: 'money', person: 'trades/bookseller', tint: '#dceafa' },
-  products: { group: 'make', person: 'trades/potter', tint: '#fff0c4' },
-  crm: { group: 'sell', person: 'trades/florist', tint: '#fbe0ea' },
-  sales: { group: 'sell', person: 'sana', tint: '#ffe2d0' },
-  inventory: { group: 'make', person: 'trades/carpenter', tint: '#d2eee9' },
-  purchase: { group: 'make', person: 'trades/grocer', tint: '#fff0e4' },
-  accounting: { group: 'money', person: 'trades/jeweller', tint: '#e4eff9' },
-  manufacturing: { group: 'make', person: 'trades/mechanic', tint: '#ffe2d0' },
-  hr: { group: 'team', person: 'trades/barista', tint: '#fdeaf1' },
-  projects: { group: 'team', person: 'trades/electrician', tint: '#e0f3f0' },
-  helpdesk: { group: 'team', person: 'trades/pharmacist', tint: '#dceafa' },
-  pos: { group: 'sell', person: 'trades/baker', tint: '#fff0c4' },
-  website: { group: 'sell', person: 'trades/tailor', tint: '#d2eee9' },
+  contacts: { group: 'money', person: 'trades/bookseller' },
+  products: { group: 'make', person: 'trades/potter' },
+  crm: { group: 'sell', person: 'trades/florist' },
+  sales: { group: 'sell', person: 'sana' },
+  inventory: { group: 'make', person: 'trades/carpenter' },
+  purchase: { group: 'make', person: 'trades/grocer' },
+  accounting: { group: 'money', person: 'trades/jeweller' },
+  manufacturing: { group: 'make', person: 'trades/mechanic' },
+  hr: { group: 'team', person: 'trades/barista' },
+  projects: { group: 'team', person: 'trades/electrician' },
+  helpdesk: { group: 'team', person: 'trades/pharmacist' },
+  pos: { group: 'sell', person: 'trades/baker' },
+  website: { group: 'sell', person: 'trades/tailor' },
 };
 
 /** A picture for each industry in packages/shared. */

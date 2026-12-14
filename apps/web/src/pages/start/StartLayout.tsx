@@ -3,6 +3,7 @@ import { BRAND } from '@oboo/shared';
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '../../components/Logo';
+import '../../components/icon-motion.css';
 import './start.css';
 
 /** What you fill in on one side, and the street with your shop on the other. On a phone the street is on top. */

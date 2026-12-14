@@ -1,6 +1,7 @@
-/* The painted look shared by the homepage and the start pages: colours, fonts and brush strokes. */
+/* The painted look shared by the homepage, the start pages and the home screen: colours, fonts and brush strokes. */
 .landing,
-.start {
+.start,
+.home {
   --lp-orange: var(--color-brand-500);
   --lp-deep: var(--color-brand-700);
   --lp-peach: var(--color-brand-300);

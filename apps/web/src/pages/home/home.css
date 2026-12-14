@@ -1,0 +1,386 @@
+/*
+ * The home screen. Classes start with "hm-". The colours, the handwriting and the brush line come from
+ * ../landing/brush.css, the motion of each app icon from ../../components/icon-motion.css.
+ */
+
+/* ---------- greeting ---------- */
+.hm-sky {
+  --sky: #cfe8fb;
+  --far: #a9d2f0;
+  --sun: var(--lp-yellow);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: end;
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: var(--sky);
+  color: var(--lp-ink);
+  transition: background-color 0.5s;
+}
+.hm-sky[data-time='morning'] {
+  --sky: #ffe6b8;
+  --far: #ffcf95;
+  --sun: var(--lp-orange);
+}
+.hm-sky[data-time='evening'] {
+  --sky: #123e6e;
+  --far: #1d5fa6;
+  color: #fff;
+}
+.hm-hello {
+  align-self: center;
+  position: relative;
+  z-index: 1;
+  padding: 20px 0 46px 32px;
+}
+.hm-hello h1 {
+  margin: 2px 0 12px;
+  font: 700 clamp(30px, 3.4vw, 46px) / 1.15 var(--lp-hand);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* On other pages a stroke draws itself when you scroll to it. Here it is in view from the start. */
+.home .lp-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: hm-draw 0.9s 0.35s both ease-out;
+}
+.hm-day {
+  font-size: 15px;
+  font-weight: 500;
+}
+.hm-news {
+  max-width: 44ch;
+  min-height: 1.6em;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.hm-street {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hm-far {
+  fill: var(--far);
+}
+.hm-sun {
+  fill: var(--sun);
+  transition:
+    transform 1s,
+    fill 0.5s;
+}
+.hm-window {
+  fill: #fff;
+  opacity: 0.78;
+}
+.hm-moon {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+[data-time='morning'] .hm-sun {
+  transform: translateY(34px);
+}
+[data-time='evening'] .hm-sun {
+  transform: translateY(160px);
+}
+[data-time='evening'] .hm-moon {
+  opacity: 1;
+}
+[data-time='evening'] .hm-window {
+  fill: #ffd257;
+  opacity: 1;
+}
+[data-time='evening'] .hm-cloud {
+  opacity: 0.16;
+}
+.hm-cloud {
+  animation: hm-drift 16s ease-in-out infinite alternate;
+}
+.hm-van {
+  transform: translate(40px, 128px);
+  animation: hm-van 4.2s 0.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* ---------- apps ---------- */
+.hm-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+.hm-app {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  min-height: 84px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--tint, #fff);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+a.hm-app:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+.hm-soon {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #ece3dc;
+}
+.hm-soon > svg {
+  opacity: 0.75;
+}
+.hm-add {
+  background: var(--color-brand-50);
+  box-shadow: inset 0 0 0 1.5px var(--color-brand-300);
+}
+.hm-edit {
+  cursor: grab;
+  touch-action: none;
+  box-shadow: inset 0 0 0 2px var(--color-brand-300);
+  animation: hm-wiggle 0.34s calc(var(--i) * -70ms) ease-in-out infinite alternate;
+}
+.hm-drag {
+  cursor: grabbing;
+  animation: none;
+  box-shadow: var(--shadow-lift);
+}
+
+/* Each icon does its own small job once when the page opens, and again under the pointer. */
+.hm-app > svg:first-child > * {
+  animation: var(--m, none) 0.8s calc(0.35s + var(--i, 0) * 110ms) both;
+}
+a.hm-app:hover > svg:first-child > * {
+  animation: var(--m, none) 0.8s 0.02s backwards;
+}
+
+/* ---------- cards ---------- */
+
+/* Two thirds and one third. When the neighbour is missing (no such app, or no right to see it) a card grows. */
+.hm-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.hm-cards > * {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.hm-cards > .hm-wide {
+  flex: 2 1 620px;
+}
+.hm-activity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 32px;
+  margin-top: 8px;
+}
+
+/* ---------- chart ---------- */
+.hm-total {
+  font-size: clamp(32px, 9vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.hm-chart {
+  position: relative;
+  flex: 1 0 250px; /* taller when the card next to it is */
+  margin-top: 32px;
+}
+.hm-grid,
+.hm-bars {
+  position: absolute;
+  inset: 0 0 26px 56px;
+}
+.hm-grid span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #ebe7e4;
+}
+.hm-grid b {
+  position: absolute;
+  right: 100%;
+  top: -10px;
+  margin-right: 10px;
+  color: #6b625c;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.hm-bars {
+  display: flex;
+  border-radius: 6px;
+  touch-action: pan-y;
+}
+.hm-slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 1px;
+}
+.hm-slot i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-brand-500);
+  transform-origin: bottom;
+  animation: hm-grow 0.55s calc(var(--i) * 16ms) both cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: background-color 0.12s;
+}
+.hm-slot[data-on] {
+  background: rgb(42 22 8 / 0.06);
+}
+.hm-slot[data-on] i {
+  background: var(--color-brand-700);
+}
+.hm-slot em {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  &[data-edge='left'] {
+    translate: -20% 0;
+  }
+  &[data-edge='right'] {
+    translate: -80% 0;
+  }
+}
+.hm-slot small {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  padding-top: 7px;
+  color: #6b625c;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.hm-tip {
+  position: absolute;
+  bottom: calc(100% - 22px);
+  z-index: 5;
+  display: grid;
+  width: max-content;
+  max-width: 210px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #2a1608;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.hm-tip strong {
+  font-size: 17px;
+}
+.hm-chart[data-empty] .hm-bars {
+  inset: 0;
+}
+.hm-chart[data-empty] .hm-slot i {
+  background: var(--color-brand-100);
+}
+.hm-first {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  translate: -50% -50%;
+}
+
+@media (max-width: 760px) {
+  .hm-sky {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-hello {
+    padding: 20px 20px 4px;
+  }
+}
+@media (max-width: 640px) {
+  .hm-apps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hm-app {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 124px;
+    padding: 12px 6px;
+    border-radius: 16px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .hm-add {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    min-height: 64px;
+    padding: 8px;
+  }
+  .hm-app:not(.hm-add) > svg {
+    width: 48px;
+    height: 48px;
+  }
+  .hm-chart {
+    flex-basis: 220px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Twelve names don't fit. This month keeps its name, then every other one. */
+  .hm-bars[data-range='months'] .hm-slot:nth-child(odd) small {
+    display: none;
+  }
+}
+
+@keyframes hm-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes hm-drift {
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes hm-van {
+  from {
+    transform: translate(-620px, 128px);
+  }
+}
+@keyframes hm-wiggle {
+  from {
+    rotate: -0.7deg;
+  }
+  to {
+    rotate: 0.7deg;
+  }
+}
+@keyframes hm-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

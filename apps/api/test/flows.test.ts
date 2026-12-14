@@ -197,12 +197,12 @@ describe('procure to pay', () => {
     expect(byId.get(training.id)).toBe(0);
   });
 
-  it('dashboard KPIs reflect the activity', async () => {
-    const dash = await api.get('/api/v1/dashboard');
-    const kpi = (key: string) => dash.kpis.find((k: { key: string }) => k.key === key)?.value;
-    expect(Number(kpi('accounting.receivable'))).toBe(0);
-    expect(kpi('sales.quotations')).toBe(0);
-    expect(dash.recent.length).toBeGreaterThan(0);
+  it('the home screen reflects the activity', async () => {
+    const { apps, sales, unpaid, recent } = await api.get('/api/v1/dashboard');
+    expect(apps).toMatchObject({ contacts: 2, products: 2, sales: 0, purchase: 0, accounting: '0.00' });
+    expect(unpaid).toMatchObject({ count: 0, total: '0.00' });
+    expect(sales.months.reduce((sum: number, m: { orders: number }) => sum + m.orders, 0)).toBe(1);
+    expect(recent.length).toBeGreaterThan(0);
   });
 });
 

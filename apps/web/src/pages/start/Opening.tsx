@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { AppIcon } from '../../components/AppIcon';
 import { Swipe } from '../landing/Brush';
-import { APP_LOOK } from './look';
+import { APP_TINT } from '../../lib/apps';
 
 const isReady = (app: ModuleKey) => MODULE_MAP[app].status === 'available';
 
@@ -23,12 +23,12 @@ export function MovingIn({
 }) {
   const app = inside > 0 ? apps[inside - 1] : undefined;
   return (
-    <div className="st-moving" style={{ '--tint': app && APP_LOOK[app].tint } as CSSProperties}>
+    <div className="st-moving" style={{ '--tint': app && APP_TINT[app] } as CSSProperties}>
       <p role="status" className="sr-only">
         Getting {company} ready
       </p>
       {/* A new key for each app, so its name is written again. */}
-      <div key={app ?? 'sign'} className="st-mover" data-app={app} aria-hidden>
+      <div key={app ?? 'sign'} className="st-mover icon-motion" data-app={app} aria-hidden>
         {app ? (
           <>
             <AppIcon moduleKey={app} size="lg" />
@@ -102,7 +102,7 @@ export function IsOpen({ company, apps }: { company: string; apps: ModuleKey[] }
       <ul>
         {FIRST_STEPS.filter(({ app }) => apps.includes(app)).map(({ app, to, title, text }) => (
           <li key={app}>
-            <Link to={to} className="st-app" data-app={app}>
+            <Link to={to} className="st-app icon-motion" data-app={app}>
               <AppIcon moduleKey={app} size="lg" />
               <span>
                 <strong>{title}</strong>

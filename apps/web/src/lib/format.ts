@@ -2,6 +2,27 @@ import { formatMoney } from '@oboo/shared';
 
 export { formatMoney };
 
+/** Money for a headline, without the cents: "$1,540". */
+export function roundMoney(value: string | number, currency: string): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
+    Number(value),
+  );
+}
+
+/** Money for a tight space, such as the scale of a chart: "$1.5K". */
+export function shortMoney(value: number, currency: string): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** "3 invoices", "1 invoice" */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 export function formatQty(value: string | number | null | undefined): string {
   const n = Number(value ?? 0);
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(n);

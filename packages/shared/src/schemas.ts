@@ -97,6 +97,8 @@ export const productSchema = z.object({
   cost: z.number().min(0).max(1e10).default(0),
   taxRate: z.number().min(0).max(100).default(0),
   uom: text(20).min(1).default('Units'),
+  /** Null means "only warn when it has run out". */
+  lowStockLevel: z.number().min(0).max(1e9).nullable().default(null),
 });
 
 export const stageSchema = z.object({ name: text(60).min(1), isWon: z.boolean().default(false) });

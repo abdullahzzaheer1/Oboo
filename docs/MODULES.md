@@ -96,7 +96,8 @@ Using "helpdesk" as the example:
    - Add a route in `App.tsx` wrapped in `<ModuleGate module="helpdesk">`.
    - Add its path to `ROUTES` in `lib/apps.ts`.
    - Every module key needs an icon in `components/AppIcon.tsx`. The 13 current modules have one; draw your own for a new module.
-   - The sign-up page shows every module too. In `pages/start/look.ts`, choose its group, its person and its pale colour.
+   - The sign-up page shows every module too. In `pages/start/look.ts`, choose its group and its person.
+   - Its pale colour is in `APP_TINT` (`lib/apps.ts`). What its tile on the home screen says is in `TILE_TEXT` (`pages/home/Apps.tsx`), and the figure comes from `appFigures` in the API's `core/dashboard.ts`.
    - The homepage shows every module. In `pages/landing/AppsSection.tsx`, add what people use today instead (`BEFORE`) and a thread colour, and put a drawing of it in `landing/art/before/<key>.svg`.
 9. **Tests.**
    - API tests for each workflow, for permissions (viewer can't write) and for tenant isolation.

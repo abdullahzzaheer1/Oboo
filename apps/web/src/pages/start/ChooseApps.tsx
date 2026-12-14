@@ -3,6 +3,7 @@ import { CORE_MODULES, INDUSTRIES, MODULE_MAP, MODULES, type ModuleKey } from '@
 import { Check, Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { AppIcon } from '../../components/AppIcon';
+import { APP_TINT } from '../../lib/apps';
 import { Swipe, Underline } from '../landing/Brush';
 import { APP_LOOK, art, BUSINESS_ART } from './look';
 
@@ -21,12 +22,12 @@ function AppButton({ app, on, onToggle }: { app: ModuleKey; on: boolean; onToggl
       ref={setNodeRef}
       type="button"
       {...listeners}
-      className="st-app"
+      className="st-app icon-motion"
       data-app={app}
       data-dragging={isDragging || undefined}
       aria-pressed={on}
       onClick={onToggle}
-      style={{ '--tint': APP_LOOK[app].tint } as CSSProperties}
+      style={{ '--tint': APP_TINT[app] } as CSSProperties}
     >
       <AppIcon moduleKey={app} size="lg" />
       <span>

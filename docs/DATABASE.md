@@ -7,6 +7,7 @@ PostgreSQL 15+ in production. Development and tests use PGlite, the same engine 
   - the app role;
   - RLS policies and grants;
   - accounting triggers.
+- `0002_low_stock_level.sql` adds the optional low stock level to products.
 
 ## Conventions
 
@@ -85,10 +86,10 @@ erDiagram
 
 ### Master data
 
-| Table      | Purpose                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| `partners` | Contacts: companies and individuals. `is_customer` and `is_vendor` flags, address, `tax_id`, `active` |
-| `products` | `type` (storable, consumable, service), `sku`, `sale_price`, `cost`, `tax_rate`, `uom`, `active`      |
+| Table      | Purpose                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `partners` | Contacts: companies and individuals. `is_customer` and `is_vendor` flags, address, `tax_id`, `active`                          |
+| `products` | `type` (storable, consumable, service), `sku`, `sale_price`, `cost`, `tax_rate`, `uom`, `low_stock_level` (optional), `active` |
 
 ### CRM
 

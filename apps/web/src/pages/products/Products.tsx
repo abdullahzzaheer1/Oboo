@@ -27,6 +27,7 @@ interface Form {
   cost: string;
   taxRate: string;
   uom: string;
+  lowStockLevel: string;
 }
 
 const empty: Form = {
@@ -37,6 +38,7 @@ const empty: Form = {
   cost: '0',
   taxRate: '0',
   uom: 'Units',
+  lowStockLevel: '',
 };
 const TYPE_LABELS: Record<Product['type'], string> = {
   storable: 'Stocked',
@@ -59,6 +61,7 @@ export function Products() {
     salePrice: Number(f.salePrice),
     cost: Number(f.cost),
     taxRate: Number(f.taxRate),
+    lowStockLevel: f.lowStockLevel === '' ? null : Number(f.lowStockLevel),
   });
 
   const save = useApiMutation(
@@ -119,6 +122,7 @@ export function Products() {
                 cost: p.cost,
                 taxRate: String(Number(p.taxRate)),
                 uom: p.uom,
+                lowStockLevel: p.lowStockLevel === null ? '' : String(Number(p.lowStockLevel)),
               },
             })
           }
@@ -277,6 +281,25 @@ export function Products() {
                   />
                 )}
               </Field>
+              {has('inventory') && editing.form.type === 'storable' && (
+                <Field
+                  label="Low stock level"
+                  hint="Your home screen warns you when this many are left. Leave it empty to be warned only when it runs out."
+                  className="sm:col-span-2"
+                >
+                  {(id) => (
+                    <Input
+                      id={id}
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="For example 10"
+                      value={editing.form.lowStockLevel}
+                      onChange={(e) => set({ lowStockLevel: e.target.value })}
+                    />
+                  )}
+                </Field>
+              )}
             </fieldset>
           </form>
         )}

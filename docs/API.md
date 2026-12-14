@@ -56,8 +56,16 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | POST      | `/users`                  | `users.manage`                        | `{ name, email, role, password }`                                                         |
 | PUT       | `/users/:id/role`         | `users.manage`                        | You can't change your own role or the owner's                                             |
 | GET       | `/roles`                  | none                                  |                                                                                           |
-| GET       | `/dashboard`              | none                                  | KPIs for installed apps you can read, and recent activity                                 |
+| GET       | `/dashboard`              | none                                  | The home screen's figures, see below                                                      |
 | GET       | `/audit-logs?limit=`      | `settings.manage`                     |                                                                                           |
+
+`GET /dashboard` returns only what your role and the installed apps allow. Days and months are counted in the company's time zone, and totals are in the company's currency.
+
+- `apps`: one figure per app, such as `crm` (open deals), `sales` (open quotations), `inventory` (transfers to process), `purchase` (orders to receive) and `accounting` (what you owe vendors).
+- `sales`: confirmed orders with tax, as `days[30]` and `months[12]` of `{ date, amount, orders }`, and `daysBefore`, the total of the 30 days before those.
+- `unpaid`: `{ count, lateCount, total, late, items[5] }`. The items are posted customer invoices, the longest overdue first. `dueIn` is in days and is negative once an invoice is late.
+- `lowStock`: `{ count, items[6] }`, the emptiest first. `available` is on hand minus what is promised to customers.
+- `recent`: the last five things that happened in the apps you can read.
 
 ### Contacts and products
 
@@ -69,6 +77,8 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | DELETE                      | `/contacts/:id`                                                    | `contacts.write` (archives)                                  |
 | GET                         | `/products?search=&archived=`                                      | `products.read` (includes `onHand`)                          |
 | GET / POST / PATCH / DELETE | `/products/:id`, `/products`                                       | `products.read` / `products.write`                           |
+
+`lowStockLevel` on a product is optional. Once no more than that many are available, the product counts as running low. With `null`, it counts only when the stock has run out.
 
 ### CRM
 
@@ -100,7 +110,7 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | Method | Path                                                              | Permission        | Notes                                                                         |
 | ------ | ----------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
 | GET    | `/inventory/warehouses`                                           | `inventory.read`  | Warehouses and locations                                                      |
-| GET    | `/inventory/stock`                                                | `inventory.read`  | Per storable product: `onHand`, `incoming`, `outgoing`                        |
+| GET    | `/inventory/stock`                                                | `inventory.read`  | Per storable product: `onHand`, `incoming`, `outgoing`, `lowStockLevel`       |
 | GET    | `/inventory/transfers?kind=&status=` · `/inventory/transfers/:id` | `inventory.read`  |                                                                               |
 | POST   | `/inventory/transfers/:id/validate` · `/cancel`                   | `inventory.write` | Validate locks quants and refuses negative stock unless the company allows it |
 | POST   | `/inventory/adjustments`                                          | `inventory.write` | `{ productId, countedQuantity, locationId? }`                                 |

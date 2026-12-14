@@ -320,8 +320,8 @@ export async function adjustStock(
   return { productId: product.id, locationId: location.id, quantity: fromMilli(current + diff) };
 }
 
-/** Stock overview per storable product: on hand, incoming and outgoing (ready transfers). */
-export async function stockOverview(tx: Tx, ctx: TenantCtx) {
+/** Active storable products with what is on hand, incoming and outgoing (ready transfers). */
+function stockRows(tx: Tx, ctx: TenantCtx) {
   const pending = (direction: 'source' | 'dest') => sql<string>`coalesce((
     select sum(m.quantity) from stock_moves m
     join stock_locations l on l.id = m.${sql.raw(direction === 'source' ? 'source_location_id' : 'dest_location_id')}
@@ -333,15 +333,60 @@ export async function stockOverview(tx: Tx, ctx: TenantCtx) {
       name: products.name,
       sku: products.sku,
       uom: products.uom,
+      lowStockLevel: products.lowStockLevel,
       onHand: sql<string>`coalesce((
         select sum(q.quantity) from stock_quants q
         join stock_locations l on l.id = q.location_id
         where q.tenant_id = products.tenant_id and q.product_id = products.id and l.kind = 'internal'
-      ), 0)`,
-      incoming: pending('dest'),
-      outgoing: pending('source'),
+      ), 0)`.as('on_hand'),
+      incoming: pending('dest').as('incoming'),
+      outgoing: pending('source').as('outgoing'),
     })
     .from(products)
-    .where(and(eq(products.tenantId, ctx.tenantId), eq(products.type, 'storable'), eq(products.active, true)))
-    .orderBy(asc(products.name));
+    .where(
+      and(eq(products.tenantId, ctx.tenantId), eq(products.type, 'storable'), eq(products.active, true)),
+    );
+}
+
+/** Stock overview per storable product, by name. */
+export async function stockOverview(tx: Tx, ctx: TenantCtx) {
+  return stockRows(tx, ctx).orderBy(asc(products.name));
+}
+
+/**
+ * Products that are running low, the emptiest first, and how many there are in total.
+ *
+ * What counts is the stock that is not yet promised to a customer (on hand minus outgoing). A product is
+ * low when that is at or under its own low stock level. Without a level it is only low once it has run
+ * out, and a new product that was never in stock has not run out.
+ */
+export async function lowStock(tx: Tx, ctx: TenantCtx, limit: number) {
+  const s = stockRows(tx, ctx).as('s');
+  const available = sql<string>`(${s.onHand} - ${s.outgoing})`;
+  const everStocked = sql`exists (
+    select 1 from stock_quants q where q.tenant_id = ${ctx.tenantId} and q.product_id = ${s.productId}
+  )`;
+  const rows = await tx
+    .select({
+      productId: s.productId,
+      name: s.name,
+      uom: s.uom,
+      available,
+      lowStockLevel: s.lowStockLevel,
+      incoming: s.incoming,
+      outgoing: s.outgoing,
+      total: sql<number>`(count(*) over ())::int`,
+    })
+    .from(s)
+    .where(
+      sql`case when ${s.lowStockLevel} is not null then ${available} <= ${s.lowStockLevel}
+          else ${available} < 0 or (${available} = 0 and ${everStocked}) end`,
+    )
+    .orderBy(
+      // A row above zero is only here because of its level, so the level is not zero.
+      sql`case when ${available} > 0 then ${available} / ${s.lowStockLevel} else 0 end`,
+      asc(s.name),
+    )
+    .limit(limit);
+  return { count: rows[0]?.total ?? 0, items: rows.map(({ total: _, ...item }) => item) };
 }

@@ -10,27 +10,15 @@ import {
   setupSchema,
   userCreateSchema,
   userRoleSchema,
-  type ModuleKey,
 } from '@oboo/shared';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import {
-  auditLogs,
-  crmLeads,
-  invoices,
-  memberships,
-  purchaseOrders,
-  roles,
-  saleOrders,
-  stockPickings,
-  tenantModules,
-  tenants,
-  users,
-} from '../db/schema';
+import { auditLogs, memberships, roles, tenantModules, tenants, users } from '../db/schema';
 import { buildMe } from './auth/me';
 import { hashPassword } from './auth/password';
 import { requireAuth, requirePermission, requireTenant } from './auth/guards';
+import { dashboard } from './dashboard';
 import { badRequest, conflict, notFound } from './errors';
 import { audit } from './helpers';
 import { installedModules, installModules, uninstallModule } from './modules-service';
@@ -256,127 +244,10 @@ export async function coreRoutes(app: FastifyInstance) {
   // ---------- dashboard & activity ----------
 
   app.get('/dashboard', async (req) => {
-    const can = (key: ModuleKey) =>
-      req.auth!.modules.has(key) && hasPermission(req.auth!.permissions, `${key}.read`);
-    return inTenant(req, async (tx, ctx) => {
-      const kpis: {
-        key: string;
-        module: ModuleKey;
-        label: string;
-        value: string | number;
-        format: 'number' | 'money';
-      }[] = [];
-      if (can('crm')) {
-        const [r] = await tx
-          .select({
-            open: sql<number>`count(*) filter (where ${crmLeads.status} = 'open')::int`,
-            pipeline: sql<string>`coalesce(sum(${crmLeads.expectedRevenue}) filter (where ${crmLeads.status} = 'open'), 0)`,
-          })
-          .from(crmLeads)
-          .where(eq(crmLeads.tenantId, ctx.tenantId));
-        kpis.push({
-          key: 'crm.open',
-          module: 'crm',
-          label: 'Open opportunities',
-          value: r.open,
-          format: 'number',
-        });
-        kpis.push({
-          key: 'crm.pipeline',
-          module: 'crm',
-          label: 'Pipeline value',
-          value: r.pipeline,
-          format: 'money',
-        });
-      }
-      if (can('sales')) {
-        const [r] = await tx
-          .select({
-            quotations: sql<number>`count(*) filter (where ${saleOrders.status} in ('draft', 'sent'))::int`,
-            month: sql<string>`coalesce(sum(${saleOrders.amountTotal}) filter (where ${saleOrders.status} = 'confirmed' and ${saleOrders.confirmedAt} >= date_trunc('month', now())), 0)`,
-          })
-          .from(saleOrders)
-          .where(eq(saleOrders.tenantId, ctx.tenantId));
-        kpis.push({
-          key: 'sales.quotations',
-          module: 'sales',
-          label: 'Open quotations',
-          value: r.quotations,
-          format: 'number',
-        });
-        kpis.push({
-          key: 'sales.month',
-          module: 'sales',
-          label: 'Sales this month',
-          value: r.month,
-          format: 'money',
-        });
-      }
-      if (can('inventory')) {
-        const [r] = await tx
-          .select({ ready: sql<number>`count(*)::int` })
-          .from(stockPickings)
-          .where(and(eq(stockPickings.tenantId, ctx.tenantId), eq(stockPickings.status, 'ready')));
-        kpis.push({
-          key: 'inventory.ready',
-          module: 'inventory',
-          label: 'Transfers to process',
-          value: r.ready,
-          format: 'number',
-        });
-      }
-      if (can('purchase')) {
-        const [r] = await tx
-          .select({ toReceive: sql<number>`count(*)::int` })
-          .from(purchaseOrders)
-          .where(and(eq(purchaseOrders.tenantId, ctx.tenantId), eq(purchaseOrders.receiptStatus, 'pending')));
-        kpis.push({
-          key: 'purchase.receive',
-          module: 'purchase',
-          label: 'Orders to receive',
-          value: r.toReceive,
-          format: 'number',
-        });
-      }
-      if (can('accounting')) {
-        const [r] = await tx
-          .select({
-            receivable: sql<string>`coalesce(sum(${invoices.amountTotal} - ${invoices.amountPaid}) filter (where ${invoices.kind} = 'out_invoice'), 0)`,
-            payable: sql<string>`coalesce(sum(${invoices.amountTotal} - ${invoices.amountPaid}) filter (where ${invoices.kind} = 'in_invoice'), 0)`,
-          })
-          .from(invoices)
-          .where(and(eq(invoices.tenantId, ctx.tenantId), eq(invoices.status, 'posted')));
-        kpis.push({
-          key: 'accounting.receivable',
-          module: 'accounting',
-          label: 'Customers owe you',
-          value: r.receivable,
-          format: 'money',
-        });
-        kpis.push({
-          key: 'accounting.payable',
-          module: 'accounting',
-          label: 'You owe vendors',
-          value: r.payable,
-          format: 'money',
-        });
-      }
-      const recent = await tx
-        .select({
-          id: auditLogs.id,
-          summary: auditLogs.summary,
-          action: auditLogs.action,
-          entity: auditLogs.entity,
-          createdAt: auditLogs.createdAt,
-          userName: users.name,
-        })
-        .from(auditLogs)
-        .leftJoin(users, eq(users.id, auditLogs.userId))
-        .where(and(eq(auditLogs.tenantId, ctx.tenantId), sql`${auditLogs.summary} is not null`))
-        .orderBy(desc(auditLogs.createdAt))
-        .limit(8);
-      return { kpis, recent };
-    });
+    const { modules, permissions } = req.auth!;
+    return inTenant(req, (tx, ctx) =>
+      dashboard(tx, ctx, (app) => modules.has(app) && hasPermission(permissions, `${app}.read`)),
+    );
   });
 
   app.get('/audit-logs', { preHandler: requirePermission('settings.manage') }, async (req) => {

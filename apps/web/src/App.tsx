@@ -5,13 +5,13 @@ import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router
 import { AppShell } from './components/AppShell';
 import { Button, EmptyState, PageLoader } from './components/ui';
 import { useSession } from './lib/session';
-import { Home } from './pages/Home';
 
 /** Each app is its own chunk, so users only download the apps they open. */
 function page<T, K extends keyof T>(load: () => Promise<T>, name: K) {
   return lazy(async () => ({ default: (await load())[name] as T[K] & ComponentType<any> }));
 }
 const Accounting = page(() => import('./pages/accounting/Accounting'), 'Accounting');
+const Home = page(() => import('./pages/home/Home'), 'Home');
 const InvoiceDetail = page(() => import('./pages/accounting/InvoiceDetail'), 'InvoiceDetail');
 const Landing = page(() => import('./pages/landing/Landing'), 'Landing');
 const Login = page(() => import('./pages/start/Login'), 'Login');

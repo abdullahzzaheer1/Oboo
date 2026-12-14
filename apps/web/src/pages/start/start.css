@@ -978,40 +978,7 @@
   }
 }
 
-/* Every icon does its own small job when it is chosen or pointed at. */
-:is(.st-app, .st-mover) > svg:first-child {
-  overflow: hidden;
-  border-radius: 13px;
-}
-:is(.st-app, .st-mover) > svg:first-child > * {
-  transform-box: view-box;
-  transform-origin: 32px 32px;
-}
-[data-app='crm'] > svg:first-child > path {
-  --m: hm-pull;
-}
-[data-app='sales'] > svg:first-child > path {
-  --m: hm-line;
-  stroke-dasharray: 60 60;
-}
-[data-app='inventory'] > svg:first-child > rect:nth-of-type(2) {
-  --m: hm-drop;
-}
-[data-app='purchase'] > svg:first-child > :not(rect) {
-  --m: hm-roll;
-}
-:is([data-app='accounting'], [data-app='products']) > svg:first-child > :not(rect) {
-  --m: hm-tilt;
-  transform-origin: 28px 18px;
-}
-:is([data-app='contacts'], [data-app='hr'], [data-app='pos'], [data-app='website'], [data-app='projects'])
-  > svg:first-child
-  > :not(rect:first-child) {
-  --m: hm-hop;
-}
-:is([data-app='manufacturing'], [data-app='helpdesk']) > svg:first-child > :not(rect) {
-  --m: hm-turn;
-}
+/* What each icon does is in components/icon-motion.css. */
 .st-app:hover > svg:first-child > *,
 .st-app[aria-pressed='true'] > svg:first-child > *,
 .st-mover > svg:first-child > * {
@@ -1125,56 +1092,6 @@
   to {
     top: 100%;
     rotate: calc(var(--r) + 300deg);
-  }
-}
-@keyframes hm-pull {
-  30% {
-    transform: translateY(-6px);
-  }
-  60% {
-    transform: translateY(3px);
-  }
-}
-@keyframes hm-line {
-  from {
-    stroke-dashoffset: 60;
-  }
-}
-@keyframes hm-drop {
-  from {
-    transform: translateY(-34px);
-  }
-  70% {
-    transform: translateY(2px);
-  }
-}
-@keyframes hm-roll {
-  from {
-    transform: translateX(-44px);
-  }
-  70% {
-    transform: translateX(3px);
-  }
-}
-@keyframes hm-tilt {
-  25% {
-    transform: rotate(-13deg);
-  }
-  60% {
-    transform: rotate(9deg);
-  }
-}
-@keyframes hm-hop {
-  35% {
-    transform: translateY(-5px);
-  }
-  70% {
-    transform: translateY(1px);
-  }
-}
-@keyframes hm-turn {
-  from {
-    transform: rotate(-90deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

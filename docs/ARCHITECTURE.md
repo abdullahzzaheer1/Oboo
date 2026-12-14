@@ -107,6 +107,10 @@ Each rule lives where it can't be bypassed:
   - Apps are buttons that add or remove. With a mouse they can also be dragged into the building. Space and Enter do the same from the keyboard.
   - The kind of business and the chosen apps stay in `sessionStorage` until the workspace opens. Form details never do.
   - The country is guessed from the time zone of the device, without asking any server. It sets the currency through `COUNTRY_CURRENCY` in `packages/shared`.
+- The home screen is in [`pages/home/`](../apps/web/src/pages/home/Home.tsx), and one request (`GET /dashboard`) fills it. It asks again on every visit, because any app and any colleague can change its figures.
+  - The API decides what a user may see, in [`core/dashboard.ts`](../apps/api/src/core/dashboard.ts). A card without data isn't drawn, and the card next to it takes the space.
+  - The rule for "running low" is in one place, `lowStock` in the inventory service.
+  - What each app icon does when it moves is in `components/icon-motion.css`. The sign-up page uses the same file.
 - Guests who open `/` see the public homepage in [`pages/landing/`](../apps/web/src/pages/landing/Landing.tsx). Signed-in users get their home screen at the same address, and don't download the homepage.
   - The app list and the starting sets come from `packages/shared`, so the homepage can't promise an app that the catalog marks as planned.
   - The drawings are plain SVG files in `landing/art/`. The scripts in `landing/motion/films.ts` and `belt.ts` move their parts by class name. There is no animation library and no video file.

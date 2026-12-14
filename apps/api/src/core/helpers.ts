@@ -2,7 +2,7 @@ import { fromCents, lineSubtotalCents, taxCents, type OrderLineInput } from '@ob
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { Tx } from '../db/client';
+import { queryRows, type Tx } from '../db/client';
 import { auditLogs, partners, products, sequences, tenants, type TenantSettings } from '../db/schema';
 import { badRequest } from './errors';
 import type { TenantCtx } from './tenancy';
@@ -37,6 +37,10 @@ export function parsePatch<S extends z.ZodObject>(schema: S, body: unknown): Par
 /** ILIKE pattern with the user's input escaped (so "%" and "_" match literally). */
 export const likePattern = (s: string) => `%${s.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
+/** Add days to a "2026-12-31" date. */
+export const addDays = (isoDate: string, days: number) =>
+  new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
 // ---------- tenant data helpers ----------
 
 export async function tenantSettings(tx: Tx, ctx: TenantCtx): Promise<TenantSettings> {
@@ -45,6 +49,23 @@ export async function tenantSettings(tx: Tx, ctx: TenantCtx): Promise<TenantSett
     .from(tenants)
     .where(eq(tenants.id, ctx.tenantId));
   return row?.settings ?? {};
+}
+
+/** Today's date in the company's time zone. A zone name that PostgreSQL doesn't know counts as UTC. */
+export async function companyDay(tx: Tx, timezone = 'UTC'): Promise<{ zone: string; today: string }> {
+  const dayIn = async (db: Tx, zone: string) => {
+    const [row] = await queryRows<{ today: string }>(
+      db,
+      sql`select to_char(now() at time zone ${zone}::text, 'YYYY-MM-DD') as today`,
+    );
+    return { zone, today: row.today };
+  };
+  try {
+    // A savepoint, so that a bad name doesn't spoil the transaction around it.
+    return await tx.transaction((savepoint) => dayIn(savepoint, timezone));
+  } catch {
+    return dayIn(tx, 'UTC');
+  }
 }
 
 /**
