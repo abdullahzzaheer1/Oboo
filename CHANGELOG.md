@@ -36,12 +36,24 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - Search, filters and counts in every list, kept in the address, so Back returns to the same list.
   - CRM: a board and a list, sorting, lost deals that can be found and opened again, a stage of your own, and a short celebration when a deal is won.
   - On a phone, lists and order lines turn into cards, a swipe scrolls the board, and holding a card picks it up. The arrow keys move a card on the board.
+- **A CRM each business sets up itself** (`/crm/setup`, for the owner and admins):
+  - Eight ready CRMs: any business, clothing and shops, factory, wholesale, services, real estate, restaurants and events, or blank. Each brings its own stages, deal fields, tags, sources and lost reasons. A new company gets the one that fits the business picked at sign-up.
+  - Drag the stages into order, rename them by typing, add or take them away. The deals of a stage that is taken away go to the stage you pick.
+  - Drag fields from a shelf into the deal form: everyday ones, ready ones for trades (size, occasion, quantity, sample sent, property type, guests and more), or your own as text, number, money, date, a list of choices, or yes/no. Up to 4 show on the cards of the board, and any can be marked "must fill".
+  - Tags, sources and lost reasons are chips you add, remove and drag into order.
+  - A live example card and form show the result. Nothing changes until Save, and Undo goes back step by step.
+  - A field taken off the form keeps what was written in it. Adding it again brings it back.
+- **CRM board:** the owner and admins drag a stage by its grip, or use its menu to rename, move or remove it. Cards show the fields picked for them and their tags. New filters for tags, sources and deals closing this week. Search also looks in tags and the company's own fields.
+- **CRM reports:** open deals by stage and by closing month, win rate, wins by source and why deals were lost.
+- **CRM everywhere:** Home shows the deals that should close this week, the late ones first. A contact's page lists its deals by stage and adds a new one. Settings → Apps links to the CRM setup. Confirming a quotation made from a deal wins the deal. Losing a deal offers the company's own reasons.
 - **Notes and follow-ups on every record:** a note for the team, or a call, email, meeting or to-do for a day and a person. Each record shows them next to its history. "Follow-ups" in the top bar lists what is due today and what is late, and opens the record.
 
 ### Changed
 
 - `GET /dashboard` returns `apps`, `sales`, `unpaid`, `lowStock` and `recent` instead of `kpis`.
 - Lists return `next` (the next follow-up) for each row, and most return `counts`. Orders and invoices can be filtered by what they wait for (`show=`). See [API](docs/API.md#lists).
+- `POST /crm/stages` needs the new `crm.setup` permission (owner and admins). Users keep adding and moving deals.
+- Deals have `closingDate`, `source`, `tags`, `custom` and `closedAt`. New deals are checked against the company's CRM setup, see [API](docs/API.md#crm).
 - `GET /crm/leads` leaves out lost deals unless `status=lost` or `status=all` is asked for. A lost deal no longer takes a place in its column, and moving it opens it again.
 - Stock history says which transfer and which contact each move belongs to, and counts show `(+46)` instead of `(+46.000)`.
 - The amount at the top of an order or invoice is exact, such as $85.50. Deals stay rounded.
@@ -58,6 +70,7 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 - Settings → Apps no longer runs off the right edge at phone size.
 - Orders, invoices and bills saved without a date get the company's day, not the server's. A shop in Karachi no longer saw "Dec 14" next to "Confirmed Dec 15".
 - Only colleagues of the same company can be made owner of a deal.
+- The heading of a board column is only the stage name, so screen readers no longer read the buttons in it as part of the name.
 
 ## [0.1.0] - 2026-12-13
 

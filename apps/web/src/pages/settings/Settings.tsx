@@ -40,6 +40,7 @@ import {
 import { api, errorMessage } from '../../lib/api';
 import { formatDate, timeAgo } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
+import { Link } from 'react-router';
 import { useSession, type Me } from '../../lib/session';
 import type { Activity, CatalogModule, List, Member } from '../../lib/types';
 
@@ -72,6 +73,7 @@ export function Settings() {
 // ---------------------------------------------------------------- apps
 
 function SortableRow({ module, onRemove }: { module: CatalogModule; onRemove: () => void }) {
+  const { can } = useSession();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: module.key,
   });
@@ -99,6 +101,11 @@ function SortableRow({ module, onRemove }: { module: CatalogModule; onRemove: ()
         </p>
         <p className="truncate text-xs text-neutral-500">{module.tagline}</p>
       </div>
+      {module.key === 'crm' && can('crm.setup') && (
+        <Link to="/crm/setup" className="text-sm font-medium text-brand-800 hover:underline">
+          Set up
+        </Link>
+      )}
       {module.core ? (
         <Badge>Core</Badge>
       ) : (

@@ -11,23 +11,33 @@ import { formatMoney, roundMoney } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
 import { pathOf } from '../../lib/records';
 import { useSession } from '../../lib/session';
-import type { Lead, List, Order, OrderSummary, Stage } from '../../lib/types';
-import { CHANGED, customerOf, dealBody, DealFields, dealForm, useMoveDeal, useStages } from './deal';
+import type { CrmSetup, Lead, List, Order, OrderSummary, Stage } from '../../lib/types';
+import {
+  CHANGED,
+  customerOf,
+  dealBody,
+  DealFields,
+  dealForm,
+  useMoveDeal,
+  useSetup,
+  useStages,
+} from './deal';
 
 export function DealPage() {
   const { id = '' } = useParams();
   const stages = useStages();
+  const setup = useSetup();
   const deal = useQuery({
     queryKey: ['crm', 'lead', id],
     queryFn: () => api.get<Lead>(`/crm/leads/${id}`),
   });
-  const failed = [deal, stages].find((q) => q.isError && !q.data);
+  const failed = [deal, stages, setup].find((q) => q.isError && !q.data);
   if (failed) return <Failed back="/crm" backText="Deals" error={failed.error} retry={failed.refetch} />;
-  if (!deal.data || !stages.data) return <PageLoader />;
-  return <DealView key={id} deal={deal.data} stages={stages.data} />;
+  if (!deal.data || !stages.data || !setup.data) return <PageLoader />;
+  return <DealView key={id} deal={deal.data} stages={stages.data} setup={setup.data} />;
 }
 
-function DealView({ deal, stages }: { deal: Lead; stages: Stage[] }) {
+function DealView({ deal, stages, setup }: { deal: Lead; stages: Stage[]; setup: CrmSetup }) {
   const { can, has, currency } = useSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -38,7 +48,7 @@ function DealView({ deal, stages }: { deal: Lead; stages: Stage[] }) {
 
   const show = (next: Lead) => queryClient.setQueryData(['crm', 'lead', deal.id], next);
   const move = useMoveDeal(show);
-  const save = useApiMutation(() => api.patch<Lead>(`/crm/leads/${deal.id}`, dealBody(changes)), {
+  const save = useApiMutation(() => api.patch<Lead>(`/crm/leads/${deal.id}`, dealBody(changes, setup)), {
     invalidate: CHANGED,
     success: 'Deal saved',
     onSuccess: (next) => {
@@ -169,13 +179,15 @@ function DealView({ deal, stages }: { deal: Lead; stages: Stage[] }) {
           }}
         >
           <fieldset disabled={!writable || save.isPending} className="min-w-0">
-            <DealFields values={values} set={set} deal={deal} />
+            <DealFields values={values} set={set} deal={deal} setup={setup} />
           </fieldset>
           <SaveBar dirty={dirty} busy={save.isPending} onUndo={reset} />
         </form>
       </Section>
       {orders.length > 0 && <Quotations orders={orders} />}
-      {losing && <Lose deal={deal} onDone={show} onClose={() => setLosing(false)} />}
+      {losing && (
+        <Lose deal={deal} reasons={setup.lostReasons} onDone={show} onClose={() => setLosing(false)} />
+      )}
     </RecordPage>
   );
 }
@@ -200,7 +212,17 @@ function Quotations({ orders }: { orders: OrderSummary[] }) {
   );
 }
 
-function Lose({ deal, onDone, onClose }: { deal: Lead; onDone: (deal: Lead) => void; onClose: () => void }) {
+function Lose({
+  deal,
+  reasons,
+  onDone,
+  onClose,
+}: {
+  deal: Lead;
+  reasons: string[];
+  onDone: (deal: Lead) => void;
+  onClose: () => void;
+}) {
   const [reason, setReason] = useState('');
   const lose = useApiMutation(() => api.post<Lead>(`/crm/leads/${deal.id}/lost`, { reason }), {
     invalidate: CHANGED,
@@ -230,12 +252,34 @@ function Lose({ deal, onDone, onClose }: { deal: Lead; onDone: (deal: Lead) => v
       }
     >
       <form id="lose-deal" onSubmit={submit}>
-        <Field label="Why was it lost?" hint="You can skip this. It helps you spot patterns later.">
+        {reasons.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Reasons from your list">
+            {reasons.map((r) => (
+              <button
+                key={r}
+                type="button"
+                className="sc-chip"
+                aria-pressed={reason === r}
+                onClick={() => setReason(reason === r ? '' : r)}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        )}
+        <Field
+          label="Why was it lost?"
+          hint={
+            reasons.length
+              ? 'Pick one, or type another. The reports page counts them.'
+              : 'You can skip this. It helps you spot patterns later.'
+          }
+        >
           {(id) => (
             <Input
               id={id}
               className="h-11"
-              autoFocus
+              autoFocus={!reasons.length}
               maxLength={300}
               placeholder="Price, timing, another shop"
               value={reason}

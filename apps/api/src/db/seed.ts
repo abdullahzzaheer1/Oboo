@@ -67,6 +67,9 @@ await api.post('/api/v1/crm/leads', {
   expectedRevenue: 4800,
   probability: 40,
   stageId: stages[1].id,
+  // A distributor gets the wholesale CRM, where a phone number must be filled.
+  phone: '555-0101',
+  custom: { city: 'Portland', monthlyQuantity: 40, creditDays: 30 },
 });
 await api.post('/api/v1/crm/leads', {
   title: 'Hotel breakfast coffee',
@@ -74,12 +77,15 @@ await api.post('/api/v1/crm/leads', {
   expectedRevenue: 12500,
   probability: 20,
   priority: 2,
+  phone: '555-0102',
+  custom: { city: 'Seattle', monthlyQuantity: 120 },
 });
 await api.post('/api/v1/crm/leads', {
   title: 'Office coffee program',
   contactName: 'Dana at Northwind',
   expectedRevenue: 3200,
   probability: 10,
+  phone: '555-0103',
 });
 
 const order = await api.post('/api/v1/sales/orders', {

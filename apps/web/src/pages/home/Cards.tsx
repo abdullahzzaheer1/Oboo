@@ -140,6 +140,91 @@ export function UnpaidInvoices({ unpaid }: { unpaid: NonNullable<Dashboard['unpa
   );
 }
 
+/* ---------- deals closing this week ---------- */
+
+function closeText(days: number) {
+  if (days < 0) return `${plural(-days, 'day')} late`;
+  if (days === 0) return 'Today';
+  return days === 1 ? 'Tomorrow' : `In ${days} days`;
+}
+
+export function DealsClosing({ deals }: { deals: NonNullable<Dashboard['deals']> }) {
+  const { currency } = useSession();
+  const { count, lateCount, total, openCount, openTotal, items } = deals;
+  const open = (
+    <p className="mt-auto pt-3 text-sm text-neutral-600">
+      {openCount
+        ? `${roundMoney(openTotal, currency)} in ${plural(openCount, 'open deal')} in all.`
+        : 'No open deal yet.'}
+    </p>
+  );
+  if (!count)
+    return (
+      <HomeCard id="deals">
+        <CardTitle side={<MoreLink to="/crm">All deals</MoreLink>}>Deals closing this week</CardTitle>
+        <Nothing
+          title="No deal should close this week"
+          text="Give your deals an expected closing date, and the ones that are due show up here."
+        >
+          <rect x="10" y="10" width="52" height="52" rx="8" fill="#fbe0ea" />
+          <path d="M10 26h52" stroke="#c93a73" strokeWidth="4" />
+          <path d="M24 6v10M48 6v10" stroke="#c93a73" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="64" cy="50" r="16" fill="#0e8577" />
+          <path
+            d="M57 50l5 5 9-10"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Nothing>
+        {open}
+      </HomeCard>
+    );
+  return (
+    <HomeCard id="deals">
+      <CardTitle side={<MoreLink to="/crm?soon=1">See them</MoreLink>}>Deals closing this week</CardTitle>
+      <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-900">
+        {roundMoney(total, currency)}
+      </p>
+      <p className="text-sm text-neutral-600">
+        {plural(count, 'deal')}
+        {lateCount > 0 && `, ${lateCount} past ${lateCount === 1 ? 'its' : 'their'} day`}
+      </p>
+      <ul className="mt-3 divide-y divide-neutral-100">
+        {items.map(({ id, title, customer, amount, dueIn }) => (
+          <li key={id}>
+            <Link
+              to={`/crm/${id}`}
+              className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-brand-50"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-neutral-900">{title}</span>
+                <span className="block truncate text-xs text-neutral-500">
+                  {customer ?? 'No customer yet'}
+                </span>
+              </span>
+              <span className="text-right">
+                <span className="block text-sm font-medium tabular-nums text-neutral-900">
+                  {roundMoney(amount, currency)}
+                </span>
+                <Badge tone={dueIn < 0 ? 'danger' : dueIn <= 1 ? 'warning' : 'neutral'}>
+                  {closeText(dueIn)}
+                </Badge>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {count > items.length && (
+        <p className="mt-2 text-sm text-neutral-600">and {count - items.length} more</p>
+      )}
+      {open}
+    </HomeCard>
+  );
+}
+
 /* ---------- low stock ---------- */
 
 /** Ten boxes. The line after the fifth one is the product's own low stock level. */

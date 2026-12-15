@@ -170,27 +170,36 @@
   border-radius: 20px;
   background: var(--paper);
 }
-.sc-stage h2 {
+/* The name gets the whole first line; the money of the stage sits under it. */
+.sc-stage-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   padding: 10px 16px;
   border-radius: 20px 20px 0 0;
   background: var(--c);
   color: var(--on);
   font-weight: 600;
 }
-.sc-stage h2 i {
+.sc-stage-head i {
+  margin-right: auto;
   padding: 0 8px;
   border-radius: 99px;
   background: rgb(255 255 255 / 0.24);
   font-size: 13px;
   font-style: normal;
 }
-.sc-stage h2 b {
-  margin-left: auto;
+.sc-stage-head b {
+  order: 9;
+  flex-basis: 100%;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  opacity: 0.92;
+}
+.sc-stage-head .sc-grip + h2 ~ b {
+  padding-left: 32px;
 }
 .sc-stage ul {
   display: flex;
@@ -1083,7 +1092,7 @@ li[aria-current] .sc-sign {
   border-color: var(--color-brand-300);
   color: var(--lp-ink);
 }
-.sc-stage h2 button {
+.sc-stage-head button {
   display: grid;
   flex: none;
   place-items: center;
@@ -1092,7 +1101,7 @@ li[aria-current] .sc-sign {
   margin: -6px -8px -6px 0;
   border-radius: 10px;
 }
-.sc-stage h2 button:hover {
+.sc-stage-head button:hover {
   background: rgb(255 255 255 / 0.22);
 }
 
@@ -1212,5 +1221,600 @@ li[aria-current] .sc-sign {
   .screens *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------- CRM: links in the band, tags and fields on a card ---------- */
+.sc-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #e3d8d0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--lp-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sc-link-button:hover {
+  border-color: var(--lp-ink);
+}
+.sc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sc-tags span {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: #fbe0ea;
+  color: #9b2457;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sc-card-fields {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.sc-card-fields p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed #eaddd3;
+}
+.sc-card-fields p span {
+  color: #675a51;
+}
+.sc-card-fields p b {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.sc-card-fields .sc-tags {
+  margin-top: 2px;
+}
+
+/* The tag and source filters sit in the row of chips, as wide as their words. */
+.sc-chips select {
+  width: auto;
+  max-width: 100%;
+  border-radius: 99px;
+  padding-left: 14px;
+}
+
+/* ---------- CRM board: moving and changing stages ---------- */
+.sc-grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  margin-left: -8px;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+.sc-stage-lifted {
+  z-index: 10;
+  box-shadow: var(--shadow-lift);
+  opacity: 0.9;
+}
+.sc-stage-menu {
+  position: relative;
+  flex: none;
+}
+.sc-stage-menu > ul {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -8px;
+  z-index: 20;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid #eaddd3;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--lp-ink);
+  box-shadow: var(--shadow-lift);
+  font-weight: 500;
+}
+.sc-stage-menu > ul button {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+.sc-stage-menu > ul button:hover:not(:disabled) {
+  background: #fff1e7;
+}
+.sc-stage-menu > ul button:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- CRM setup page ---------- */
+.sc-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+.sc-setup-step {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #eaddd3;
+  border-radius: 20px;
+  background: #fff;
+}
+.sc-setup-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sc-setup-head > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 99px;
+  background: #c93a73;
+  color: #fff;
+  font-weight: 700;
+}
+.sc-setup-head h2 {
+  font: 700 clamp(24px, 2.6vw, 30px) / 1.15 var(--lp-hand);
+}
+.sc-setup-head p {
+  color: #675a51;
+  font-size: 15px;
+}
+.sc-biz {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.sc-biz button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 12px;
+  border: 2px solid #eaddd3;
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+}
+.sc-biz button svg {
+  margin-bottom: 4px;
+  color: #c93a73;
+}
+.sc-biz button b {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.sc-biz button span {
+  color: #675a51;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.sc-biz button:hover {
+  border-color: #f0a5c0;
+}
+.sc-biz button[aria-pressed='true'] {
+  border-color: #c93a73;
+  background: #fdf0f5;
+}
+.sc-stages {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+}
+.sc-stage-box {
+  display: grid;
+  flex: 0 0 220px;
+  align-content: start;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border: 1px solid #f3cddd;
+  border-radius: 16px;
+  background: #fdf0f5;
+}
+.sc-stage-box > p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sc-stage-box > p .sc-grip {
+  margin-left: -4px;
+}
+.sc-stage-box > span {
+  color: #675a51;
+  font-size: 13px;
+}
+.sc-stage-tools,
+.sc-field-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sc-stage-tools button,
+.sc-field-tools > button:not(.sc-toggle) {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid #eaddd3;
+  border-radius: 10px;
+  background: #fff;
+}
+.sc-stage-tools button:last-child {
+  margin-left: auto;
+}
+.sc-stage-tools button:disabled,
+.sc-field-tools > button:disabled {
+  opacity: 0.35;
+}
+.sc-won {
+  border-color: #b5e2d9;
+  background: #e3f5f1;
+}
+.sc-won p {
+  gap: 6px;
+  padding: 8px 2px;
+  color: #0e6f63;
+  font-weight: 700;
+}
+.sc-add-stage {
+  display: flex;
+  flex: 0 0 150px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px dashed #ddd0c6;
+  border-radius: 16px;
+  color: #57504b;
+  font-weight: 500;
+}
+.sc-add-stage:hover:not(:disabled) {
+  border-color: #c93a73;
+  color: #9b2457;
+}
+.sc-moves {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff5d6;
+}
+.sc-moves label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sc-moves select {
+  width: auto;
+  max-width: 100%;
+}
+.sc-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 4fr);
+  align-items: start;
+  gap: 20px;
+}
+.sc-fields h3,
+.sc-words h3,
+.sc-own h3 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.sc-addable-name {
+  margin: 12px 0 6px;
+  color: #675a51;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sc-addable-name:first-of-type {
+  margin-top: 0;
+}
+.sc-addable {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sc-addable em {
+  color: #675a51;
+  font-size: 14px;
+}
+.sc-addable-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px 0 8px;
+  border: 1.5px solid #eaddd3;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 14px;
+  cursor: grab;
+}
+.sc-addable-chip svg {
+  color: #c93a73;
+}
+.sc-addable-chip:hover {
+  border-color: #c93a73;
+}
+.sc-own {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fdf0f5;
+}
+.sc-own > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sc-own > div > input:first-child {
+  flex: 1 1 150px;
+}
+.sc-own select {
+  flex: 0 1 130px;
+}
+.sc-form-fixed {
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #faf5f1;
+  color: #675a51;
+  font-size: 14px;
+}
+.sc-form-fixed em,
+.sc-field-name em {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #eaddd3;
+  border-radius: 6px;
+  background: #fff;
+  color: #675a51;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+.sc-form {
+  display: grid;
+  gap: 6px;
+  min-height: 70px;
+  padding: 6px;
+  border: 2px dashed #eaddd3;
+  border-radius: 16px;
+}
+.sc-form[data-over] {
+  border-color: #c93a73;
+  background: #fdf0f5;
+}
+.sc-field-row {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #eaddd3;
+  border-radius: 12px;
+  background: #fff;
+}
+.sc-field-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sc-field-name {
+  flex: 1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sc-field-edit {
+  display: grid;
+  gap: 8px;
+}
+.sc-field-edit span {
+  display: block;
+  color: #675a51;
+  font-size: 13px;
+}
+.sc-field-choices {
+  color: #675a51;
+  font-size: 13px;
+}
+.sc-toggle {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #eaddd3;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 14px;
+}
+.sc-toggle[aria-pressed='true'] {
+  border-color: #c93a73;
+  background: #c93a73;
+  color: #fff;
+}
+.sc-example {
+  position: sticky;
+  top: 80px;
+  display: grid;
+  gap: 10px;
+}
+.sc-example .sc-deal {
+  border: 1px solid #eaddd3;
+}
+.sc-example-form {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #faf5f1;
+  font-size: 14px;
+}
+.sc-example-form li {
+  padding: 6px 10px;
+  border: 1px solid #eaddd3;
+  border-radius: 8px;
+  background: #fff;
+}
+.sc-example-form em {
+  color: #9b2457;
+  font-style: normal;
+}
+.sc-lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.sc-words {
+  padding: 12px;
+  border-radius: 14px;
+  background: #fdf0f5;
+}
+.sc-words ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sc-words form {
+  display: flex;
+  gap: 6px;
+}
+.sc-word {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: #fff;
+  color: #9b2457;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sc-word > span {
+  padding: 8px 4px 8px 12px;
+  cursor: grab;
+  touch-action: none;
+}
+.sc-word button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 99px;
+}
+.sc-dragging {
+  z-index: 10;
+  box-shadow: var(--shadow-lift);
+  opacity: 0.85;
+}
+.sc-setup-save {
+  margin-top: 18px;
+}
+.sc-setup-save:not([data-dirty]) {
+  background: #fff;
+}
+
+/* ---------- CRM reports ---------- */
+.sc-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.sc-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+}
+.sc-bars {
+  display: grid;
+  gap: 10px;
+}
+.sc-bars li {
+  display: grid;
+  grid-template-columns: minmax(80px, 9em) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  font-size: 14px;
+}
+.sc-bars li > span:first-child {
+  overflow-wrap: anywhere;
+}
+.sc-bars li > span:last-child {
+  grid-column: 2;
+  color: #57504b;
+  font-variant-numeric: tabular-nums;
+}
+.sc-bars i {
+  display: block;
+  height: 10px;
+}
+.sc-bars i b {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #c93a73;
+}
+.sc-bars li[data-tone='late'] i b {
+  background: #cf4b3c;
+}
+.sc-bars li[data-tone='quiet'] i b {
+  background: #b9aca3;
+}
+
+@media (max-width: 1100px) {
+  .sc-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sc-example {
+    position: static;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: start;
+  }
+  .sc-example h3 {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .sc-fields,
+  .sc-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sc-setup-step {
+    padding: 14px 12px;
+  }
+  .sc-stage-box {
+    flex-basis: 200px;
+  }
+  /* On a phone the words take a line and the three buttons share the next one. */
+  .sc-setup-save {
+    flex-wrap: wrap;
+  }
+  .sc-setup-save > span {
+    flex-basis: 100%;
+  }
+  .sc-setup-save > button {
+    flex: 1;
+    padding-inline: 8px;
   }
 }

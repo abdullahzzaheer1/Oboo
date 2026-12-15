@@ -37,6 +37,7 @@ export async function dashboard(tx: Tx, ctx: TenantCtx, can: (app: ModuleKey) =>
     sales: can('sales') ? await salesFigures(tx, ctx, { zone, today, currency }) : null,
     unpaid: can('accounting') ? await unpaidInvoices(tx, ctx, { today, currency }) : null,
     lowStock: can('inventory') ? await lowStock(tx, ctx, LOW_ROWS) : null,
+    deals: can('crm') ? await dealsClosing(tx, ctx, today) : null,
     recent: await recentActivity(tx, ctx, can),
   };
 }
@@ -183,6 +184,44 @@ async function unpaidInvoices(
     .orderBy(asc(invoices.dueDate), asc(invoices.number))
     .limit(ROWS);
   return { ...totals, total: fromCents(toCents(totals.total)), late: fromCents(toCents(totals.late)), items };
+}
+
+/** Open deals, and the ones that should close within a week. Deals past their day come first. */
+async function dealsClosing(tx: Tx, ctx: TenantCtx, today: string) {
+  const open = and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.status, 'open'));
+  const soon = sql`${crmLeads.closingDate} <= ${addDays(today, 6)}::date`;
+  const isLate = sql`${crmLeads.closingDate} < ${today}::date`;
+  const [totals] = await tx
+    .select({
+      openCount: sql<number>`count(*)::int`,
+      openTotal: sql<string>`coalesce(sum(${crmLeads.expectedRevenue}), 0)`,
+      count: sql<number>`(count(*) filter (where ${soon}))::int`,
+      lateCount: sql<number>`(count(*) filter (where ${isLate}))::int`,
+      total: sql<string>`coalesce(sum(${crmLeads.expectedRevenue}) filter (where ${soon}), 0)`,
+    })
+    .from(crmLeads)
+    .where(open);
+  const items = await tx
+    .select({
+      id: crmLeads.id,
+      title: crmLeads.title,
+      customer: sql<string | null>`coalesce(${partners.name}, ${crmLeads.contactName})`,
+      amount: crmLeads.expectedRevenue,
+      closingDate: crmLeads.closingDate,
+      /** Days until it should close. Below zero it is late. */
+      dueIn: sql<number>`${crmLeads.closingDate} - ${today}::date`,
+    })
+    .from(crmLeads)
+    .leftJoin(partners, eq(partners.id, crmLeads.partnerId))
+    .where(and(open, soon))
+    .orderBy(asc(crmLeads.closingDate), desc(crmLeads.expectedRevenue))
+    .limit(ROWS);
+  return {
+    ...totals,
+    openTotal: fromCents(toCents(totals.openTotal)),
+    total: fromCents(toCents(totals.total)),
+    items,
+  };
 }
 
 async function recentActivity(tx: Tx, ctx: TenantCtx, can: (app: ModuleKey) => boolean) {

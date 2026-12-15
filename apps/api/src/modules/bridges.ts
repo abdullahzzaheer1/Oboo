@@ -21,6 +21,7 @@ import { badRequest, conflict, notFound } from '../core/errors';
 import { audit, parseId } from '../core/helpers';
 import { inTenant, type TenantCtx } from '../core/tenancy';
 import { createInvoice, orderLinesToPriced } from './accounting/service';
+import { winDeal } from './crm/service';
 import { cancelPicking, createPicking, getLocation } from './inventory/service';
 import { lockPurchaseOrder } from './purchase/service';
 import { createSaleOrder, lockSaleOrder } from './sales/service';
@@ -288,6 +289,27 @@ export const purchaseAccountBridge: ServerModule = {
 export const saleCrmBridge: ServerModule = {
   key: 'sale_crm',
   requires: ['crm', 'sales'],
+  /** The customer said yes to the quotation of a deal: the deal is won. */
+  events(bus) {
+    bus.on('sales.order.confirmed', 'sale_crm', ['crm', 'sales'], async (tx, ctx, { orderId }) => {
+      const [order] = await tx
+        .select({ number: saleOrders.number, leadId: saleOrders.leadId })
+        .from(saleOrders)
+        .where(and(eq(saleOrders.tenantId, ctx.tenantId), eq(saleOrders.id, orderId)));
+      if (!order?.leadId) return;
+      const [lead] = await tx
+        .select({ title: crmLeads.title, status: crmLeads.status })
+        .from(crmLeads)
+        .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, order.leadId)));
+      if (!lead || lead.status === 'won') return;
+      await winDeal(
+        tx,
+        ctx,
+        order.leadId,
+        `Deal "${lead.title}" won: quotation ${order.number} was confirmed`,
+      );
+    });
+  },
   routes(app) {
     app.post(
       '/crm/leads/:id/quotation',

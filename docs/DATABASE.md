@@ -8,6 +8,8 @@ PostgreSQL 15+ in production. Development and tests use PGlite, the same engine 
   - RLS policies and grants;
   - accounting triggers.
 - `0002_low_stock_level.sql` adds the optional low stock level to products.
+- `0003_notes_and_follow_ups.sql` adds notes and follow-ups on records.
+- `0004_crm_setup.sql` adds each company's own CRM setup (`crm_setups`) and the new deal columns. Won and lost deals get `closed_at` from their last change.
 
 ## Conventions
 
@@ -36,6 +38,7 @@ erDiagram
 
   partners ||--o{ crm_leads : "customer of"
   crm_stages ||--o{ crm_leads : groups
+  tenants ||--o| crm_setups : "sets up"
   crm_leads |o--o{ sale_orders : "converted to"
   partners ||--o{ sale_orders : buys
   sale_orders ||--|{ sale_order_lines : contains
@@ -93,10 +96,11 @@ erDiagram
 
 ### CRM
 
-| Table        | Purpose                                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `crm_stages` | Pipeline columns: `name`, `sequence`, `is_won`                                                                                                                                                               |
-| `crm_leads`  | Opportunities: `title`, `partner_id` (optional), contact fields, `stage_id`, `status` (open, won, lost), `expected_revenue`, `probability`, `priority`, `position` (kanban order), `owner_id`, `lost_reason` |
+| Table        | Purpose                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crm_stages` | Pipeline columns: `name`, `sequence`, `is_won`                                                                                                                                                                                                                                                                                                                       |
+| `crm_leads`  | Opportunities: `title`, `partner_id` (optional), contact fields, `stage_id`, `status` (open, won, lost), `expected_revenue`, `probability`, `priority`, `position` (kanban order), `owner_id`, `lost_reason`, `closing_date`, `source`, `tags` (text array), `custom` (JSON object of the company's own fields, by key), `closed_at` (set when won or lost)          |
+| `crm_setups` | One row per company, keyed by `tenant_id`: `template` (the business it started from), `fields` (JSON list of `{ key, label, kind, options, onCard, required, active }`), `tags`, `sources`, `lost_reasons`, `updated_by`. A company without a row uses the general setup. Fields taken off the form stay with `active: false`, so the values on deals are never lost |
 
 ### Sales and purchase
 

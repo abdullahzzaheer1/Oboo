@@ -12,6 +12,7 @@ Oboo is an original, clean-room implementation inspired by the workflows of ERP 
 - **Home screen.** Sales by day and month, unpaid invoices, products running low and recent activity, limited to what each role may see.
 - **Personal launcher.** Each user can rearrange the apps on their home screen. Admins set the company default order in Settings.
 - **Lead to cash:** CRM board (drag cards between stages, also by touch and keyboard) → quotation → sales order → delivery → invoice → payment. Every document shows its steps as a road, and one button for the next step.
+- **A CRM that fits the business:** the owner picks a ready CRM (shop, factory, wholesale, services, real estate, restaurant or a general one) and drags stages, deal fields, tags, sources and lost reasons until it fits. CRM reports, and deals closing this week on Home.
 - **Notes and follow-ups on every record.** Calls, emails, meetings and to-dos with a day and a person. "Follow-ups" in the top bar shows what is due today and what is late.
 - **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
 - **Real double-entry accounting.** A starter chart of accounts and journals. The database itself rejects unbalanced or edited posted entries.

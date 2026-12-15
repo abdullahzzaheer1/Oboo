@@ -71,6 +71,7 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 - `sales`: confirmed orders with tax, as `days[30]` and `months[12]` of `{ date, amount, orders }`, and `daysBefore`, the total of the 30 days before those.
 - `unpaid`: `{ count, lateCount, total, late, items[5] }`. The items are posted customer invoices, the longest overdue first. `dueIn` is in days and is negative once an invoice is late.
 - `lowStock`: `{ count, items[6] }`, the emptiest first. `available` is on hand minus what is promised to customers.
+- `deals`: with CRM, `{ count, lateCount, total, openCount, openTotal, items[5] }`. The open deals that should close within 7 days, the late ones included, ordered by closing date. `dueIn` is in days.
 - `recent`: the last five things that happened in the apps you can read.
 
 ### Contacts and products
@@ -88,15 +89,35 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 
 ### CRM
 
-| Method             | Path                            | Permission    | Notes                                                                                 |
-| ------------------ | ------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
-| GET / POST         | `/crm/stages`                   | read / write  |                                                                                       |
-| GET                | `/crm/leads?status=&partnerId=` | `crm.read`    | Open and won leads. `status=open\|won\|lost\|all` picks others                        |
-| GET / POST / PATCH | `/crm/leads/:id`, `/crm/leads`  | read / write  |                                                                                       |
-| POST               | `/crm/leads/:id/move`           | `crm.write`   | `{ stageId, position }`. A won stage wins the lead. Moving a lost lead opens it again |
-| POST               | `/crm/leads/:id/won` · `/lost`  | `crm.write`   | `/lost` takes `{ reason? }`                                                           |
-| GET                | `/crm/summary`                  | `crm.read`    | Open, won, pipeline, weighted                                                         |
-| POST               | `/crm/leads/:id/quotation`      | `sales.write` | Needs Sales. Creates a quotation, and the customer if needed                          |
+| Method             | Path                            | Permission    | Notes                                                                                                      |
+| ------------------ | ------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| GET                | `/crm/setup`                    | `crm.read`    | The company's CRM: `template`, `fields[]`, `tags[]`, `sources[]`, `lostReasons[]`, `stages[]` with `deals` |
+| PUT                | `/crm/setup`                    | `crm.setup`   | The whole setup at once, see below                                                                         |
+| GET                | `/crm/stages`                   | `crm.read`    |                                                                                                            |
+| POST               | `/crm/stages`                   | `crm.setup`   | `{ name }`. Goes in front of Won. Up to 12 stages                                                          |
+| PATCH              | `/crm/stages/:id`               | `crm.setup`   | `{ name }`. Won can be renamed too                                                                         |
+| POST               | `/crm/stages/order`             | `crm.setup`   | `{ ids[] }`: every open stage once. Won stays last                                                         |
+| POST               | `/crm/stages/:id/remove`        | `crm.setup`   | `{ moveTo? }`: needed when the stage has deals. Won and the last open stage can't be removed               |
+| GET                | `/crm/leads?status=&partnerId=` | `crm.read`    | Open and won leads. `status=open\|won\|lost\|all` picks others                                             |
+| GET / POST / PATCH | `/crm/leads/:id`, `/crm/leads`  | read / write  | Also `closingDate`, `source`, `tags[]` and `custom` (the company's own fields), checked against the setup  |
+| POST               | `/crm/leads/:id/move`           | `crm.write`   | `{ stageId, position }`. A won stage wins the lead. Moving a lost lead opens it again                      |
+| POST               | `/crm/leads/:id/won` · `/lost`  | `crm.write`   | `/lost` takes `{ reason? }`                                                                                |
+| GET                | `/crm/summary`                  | `crm.read`    | Open, won, pipeline, weighted                                                                              |
+| GET                | `/crm/report`                   | `crm.read`    | Open deals by stage and by closing month, win rate, wins by source, lost reasons                           |
+| POST               | `/crm/leads/:id/quotation`      | `sales.write` | Needs Sales. Creates a quotation, and the customer if needed                                               |
+
+`crm.setup` belongs to the owner and admins only. Users and viewers get 403 on the setup and on every stage change.
+
+`PUT /crm/setup` takes `{ template, stages: [{ id?, name }], moves: { stageId: stageId }, fields[], tags[], sources[], lostReasons[] }`. A stage without `id` is new. A saved stage that is left out is removed; if it has deals, `moves` says which kept stage they go to. Each field is `{ key?, label, kind, options[], onCard, required }`:
+
+- `key` is one of the everyday fields (contact name, phone, email, closing date, source, tags, chance of winning, priority), one of the ready fields for trades (size, occasion, quantity and others), a field saved before, or missing for a new field of the company's own.
+- `kind` is `text`, `number`, `money`, `date`, `list` (with 2 to 30 `options`) or `yesno`. The kind of a saved field can't change.
+- At most 20 fields and 4 `onCard`. Labels are unique.
+- A field left out is hidden, not deleted: the deals keep what was typed in it, and adding it again brings it back.
+
+On a deal, `custom` holds the company's fields by key. Values are checked by kind (money is rounded to the cent, a list value must be one of its options). An empty value removes it. `source` and `tags` must be on the company's lists, but a deal keeps a tag or source that was taken off the list later. A field marked `required` must be filled on a new deal; an old deal is only checked on the fields that are sent.
+
+When a quotation made from a deal is confirmed in Sales, the deal is won.
 
 ### Sales and purchase
 

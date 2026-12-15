@@ -1,6 +1,7 @@
 import { fromCents, toCents } from '@oboo/shared';
-import { ArrowDown, ArrowUp, Columns3, List, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChartColumn, Columns3, List, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState, type CSSProperties, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { Band } from '../../components/screens/Band';
 import { Due, Face } from '../../components/screens/follow';
 import { useDraft } from '../../components/screens/form';
@@ -10,16 +11,46 @@ import { stageLook } from '../../components/screens/steps';
 import { Chip, NoMatch, SearchBox, Tools } from '../../components/screens/tools';
 import { Button, EmptyState, Field, Input, Modal, PageLoader, Select } from '../../components/ui';
 import { api } from '../../lib/api';
-import { plural, roundMoney } from '../../lib/format';
+import { addDays, localToday, plural, roundMoney, shortDate } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
 import { pathOf, useFilters } from '../../lib/records';
 import { useSession } from '../../lib/session';
-import type { Lead, Stage } from '../../lib/types';
+import type { CrmSetup, Lead, Stage } from '../../lib/types';
 import { Board } from './Board';
-import { CHANGED, customerOf, dealBody, DealFields, newDeal, Stars, useDeals, useStages } from './deal';
+import {
+  CHANGED,
+  customerOf,
+  dealBody,
+  DealFields,
+  newDeal,
+  Stars,
+  TagList,
+  useDeals,
+  useSetup,
+  useStages,
+} from './deal';
 
-const START = { find: '', status: '', mine: '', due: '', none: '', top: '', view: '', sort: 'due', down: '' };
-type SortKey = 'title' | 'stage' | 'value' | 'due';
+const START = {
+  find: '',
+  status: '',
+  mine: '',
+  due: '',
+  none: '',
+  top: '',
+  soon: '',
+  tag: '',
+  source: '',
+  view: '',
+  sort: 'due',
+  down: '',
+};
+type SortKey = 'title' | 'stage' | 'value' | 'closing' | 'due';
+
+/** Everything a search looks in: the deal, the customer, its tags, source and the company's own fields. */
+const words = (d: Lead) =>
+  [d.title, d.partnerName, d.contactName, d.source, ...d.tags, ...Object.values(d.custom)]
+    .join(' ')
+    .toLowerCase();
 
 const sum = (deals: Lead[], part = (_: Lead) => 1) =>
   fromCents(Math.round(deals.reduce((total, d) => total + toCents(d.expectedRevenue) * part(d), 0)));
@@ -28,31 +59,41 @@ const sum = (deals: Lead[], part = (_: Lead) => 1) =>
 export function Crm() {
   const { me, can, currency } = useSession();
   const writable = can('crm.write');
+  const canSetup = can('crm.setup');
   const [f, setFilters] = useFilters(START);
   const lost = f.status === 'lost';
   const stagesQ = useStages();
+  const setupQ = useSetup();
   const activeQ = useDeals('active');
   const lostQ = useDeals('lost', lost);
   const [adding, setAdding] = useState<{ stageId?: string } | null>(null);
   const [stageOpen, setStageOpen] = useState(false);
 
-  const failed = [stagesQ, activeQ, lostQ].find((q) => q.isError && !q.data);
+  const failed = [stagesQ, setupQ, activeQ, lostQ].find((q) => q.isError && !q.data);
   if (failed) return <Failed error={failed.error} retry={failed.refetch} />;
-  if (!stagesQ.data || !activeQ.data) return <PageLoader />;
+  if (!stagesQ.data || !setupQ.data || !activeQ.data) return <PageLoader />;
   const stages = stagesQ.data;
+  const setup = setupQ.data;
   const all = activeQ.data;
 
-  const words = f.find.trim().toLowerCase();
+  const find = f.find.trim().toLowerCase();
+  const weekEnd = addDays(localToday(), 6);
   const show = (d: Lead) =>
-    (!words || `${d.title} ${d.partnerName ?? ''} ${d.contactName ?? ''}`.toLowerCase().includes(words)) &&
+    (!find || words(d).includes(find)) &&
     (!f.status || d.status === f.status) &&
     (!f.mine || d.ownerId === me?.user.id) &&
     (!f.due || (!!d.next && d.next.dueIn <= 0)) &&
     (!f.none || (!d.next && d.status === 'open')) &&
-    (!f.top || d.priority === 3);
-  const filtered = !!(words || f.status || f.mine || f.due || f.none || f.top);
+    (!f.top || d.priority === 3) &&
+    (!f.soon || (d.status === 'open' && !!d.closingDate && d.closingDate <= weekEnd)) &&
+    (!f.tag || d.tags.includes(f.tag)) &&
+    (!f.source || d.source === f.source);
+  const filtered = !!(find || f.status || f.mine || f.due || f.none || f.top || f.soon || f.tag || f.source);
   const shown = (lost ? (lostQ.data ?? []) : all).filter(show);
-  const clear = () => setFilters({ find: '', status: '', mine: '', due: '', none: '', top: '' });
+  const clear = () =>
+    setFilters({ find: '', status: '', mine: '', due: '', none: '', top: '', soon: '', tag: '', source: '' });
+  const tags = [...new Set([...setup.tags, ...all.flatMap((d) => d.tags)])];
+  const sources = [...new Set([...setup.sources, ...all.flatMap((d) => (d.source ? [d.source] : []))])];
 
   // A board needs width. On a phone the list is the better start.
   const board =
@@ -86,13 +127,24 @@ export function Crm() {
           )
         }
         actions={
-          writable &&
-          stages.length > 0 && (
-            <Button className="h-11" onClick={() => setAdding({})}>
-              <Plus className="size-4" aria-hidden />
-              New deal
-            </Button>
-          )
+          <>
+            <Link to="/crm/reports" className="sc-link-button">
+              <ChartColumn className="size-4" aria-hidden />
+              Reports
+            </Link>
+            {canSetup && (
+              <Link to="/crm/setup" className="sc-link-button">
+                <SlidersHorizontal className="size-4" aria-hidden />
+                Set up
+              </Link>
+            )}
+            {writable && stages.length > 0 && (
+              <Button className="h-11" onClick={() => setAdding({})}>
+                <Plus className="size-4" aria-hidden />
+                New deal
+              </Button>
+            )}
+          </>
         }
       />
       <Tools>
@@ -133,12 +185,43 @@ export function Crm() {
               ['due', 'Follow-up due'],
               ['none', 'No follow-up'],
               ['top', 'Top priority'],
+              ['soon', 'Closing this week'],
             ] as const
           ).map(([key, label]) => (
             <Chip key={key} on={!!f[key]} onClick={() => setFilters({ [key]: f[key] ? '' : '1' })}>
               {label}
             </Chip>
           ))}
+          {tags.length > 0 && (
+            <Select
+              className="h-10 w-auto text-base sm:text-sm"
+              aria-label="Tag"
+              value={f.tag}
+              onChange={(e) => setFilters({ tag: e.target.value })}
+            >
+              <option value="">Any tag</option>
+              {tags.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          )}
+          {sources.length > 0 && (
+            <Select
+              className="h-10 w-auto text-base sm:text-sm"
+              aria-label="Source"
+              value={f.source}
+              onChange={(e) => setFilters({ source: e.target.value })}
+            >
+              <option value="">Any source</option>
+              {sources.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+          )}
           {filtered && (
             <p className="text-sm text-neutral-700">
               {plural(shown.length, 'deal')}, {roundMoney(sum(shown), currency)}
@@ -157,8 +240,10 @@ export function Crm() {
       ) : board ? (
         <Board
           stages={stages}
+          setup={setup}
           show={show}
           writable={writable}
+          canSetup={canSetup}
           onAdd={(stageId) => setAdding({ stageId })}
           onAddStage={() => setStageOpen(true)}
         />
@@ -179,7 +264,7 @@ export function Crm() {
               : 'Stages are the steps of a sale, such as New and Proposal. Add the first one to begin.'
           }
           action={
-            writable &&
+            canSetup &&
             !stages.length && (
               <Button className="h-11" onClick={() => setStageOpen(true)}>
                 Add a stage
@@ -188,7 +273,7 @@ export function Crm() {
           }
         />
       )}
-      {adding && <NewDeal stageId={adding.stageId} onClose={() => setAdding(null)} />}
+      {adding && <NewDeal setup={setup} stageId={adding.stageId} onClose={() => setAdding(null)} />}
       {stageOpen && <NewStage onClose={() => setStageOpen(false)} />}
     </>
   );
@@ -213,6 +298,7 @@ function DealList({
       title: d.title.toLowerCase(),
       stage: stages.findIndex((s) => s.id === d.stageId),
       value: Number(d.expectedRevenue),
+      closing: d.closingDate ?? '9999',
       // Deals without a follow-up come after every day.
       due: d.next?.dueDate ?? '9999',
     })[sort];
@@ -240,7 +326,12 @@ function DealList({
       key: 'title',
       head: head('title', 'Deal'),
       on: 'title',
-      cell: (d) => <RowTitle small={customerOf(d)}>{d.title}</RowTitle>,
+      cell: (d) => (
+        <>
+          <RowTitle small={customerOf(d)}>{d.title}</RowTitle>
+          <TagList tags={d.tags} />
+        </>
+      ),
     },
     {
       key: 'stage',
@@ -265,6 +356,17 @@ function DealList({
     },
     { key: 'priority', head: 'Priority', on: 'hide', cell: (d) => <Stars value={d.priority} /> },
     {
+      key: 'closing',
+      head: head('closing', 'Closing'),
+      on: 'hide',
+      cell: (d) =>
+        d.closingDate && (
+          <span className={d.status === 'open' && d.closingDate < localToday() ? 'text-rose-700' : undefined}>
+            {shortDate(d.closingDate)}
+          </span>
+        ),
+    },
+    {
       key: 'due',
       head: head('due', 'Follow-up'),
       cell: (d) =>
@@ -279,12 +381,23 @@ function DealList({
   return <Records rows={rows} cols={cols} to={(d) => pathOf('lead', d.id)} />;
 }
 
-function NewDeal({ stageId, onClose }: { stageId?: string; onClose: () => void }) {
+/** A new deal: on the board, or for one customer from their page. */
+export function NewDeal({
+  setup,
+  stageId,
+  partnerId,
+  onClose,
+}: {
+  setup: CrmSetup;
+  stageId?: string;
+  partnerId?: string;
+  onClose: () => void;
+}) {
   const { me } = useSession();
-  const { values, set } = useDraft(newDeal(me!.user.id));
+  const { values, set } = useDraft(newDeal(me!.user.id, partnerId));
   const create = useApiMutation(
-    () => api.post<Lead>('/crm/leads', { ...dealBody(values), ...(stageId && { stageId }) }),
-    { invalidate: CHANGED, success: 'Deal added', onSuccess: onClose },
+    () => api.post<Lead>('/crm/leads', { ...dealBody(values, setup), ...(stageId && { stageId }) }),
+    { invalidate: [...CHANGED, ['contacts']], success: 'Deal added', onSuccess: onClose },
   );
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -308,7 +421,7 @@ function NewDeal({ stageId, onClose }: { stageId?: string; onClose: () => void }
       }
     >
       <form id="new-deal" onSubmit={submit}>
-        <DealFields values={values} set={set} />
+        <DealFields values={values} set={set} setup={setup} />
       </form>
     </Modal>
   );

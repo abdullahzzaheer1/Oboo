@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { SaveBar, useDraft } from '../../components/screens/form';
 import {
@@ -11,13 +13,15 @@ import {
   type PaperLink,
 } from '../../components/screens/RecordPage';
 import { invoiceState, useOrderRoad, type Road } from '../../components/screens/steps';
-import { PageLoader } from '../../components/ui';
+import { Button, PageLoader } from '../../components/ui';
 import { api } from '../../lib/api';
 import { formatMoney } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
 import { listPath, pathOf } from '../../lib/records';
 import { useSession } from '../../lib/session';
 import type { Contact, InvoiceSummary, Lead, List, OrderSummary } from '../../lib/types';
+import { NewDeal } from '../crm/Crm';
+import { useSetup, useStages } from '../crm/deal';
 import { ContactFields, contactForm, placeOf } from './contact';
 
 export function ContactPage() {
@@ -114,6 +118,10 @@ function Related({ contact }: { contact: Contact }) {
   const purchaseRoad = useOrderRoad('purchase');
   const may = (app: 'crm' | 'sales' | 'purchase' | 'accounting') => has(app) && can(`${app}.read`);
   const of = `partnerId=${contact.id}&limit=20`;
+  const canDeal = has('crm') && can('crm.write') && contact.isCustomer !== false;
+  const [adding, setAdding] = useState(false);
+  const stages = useStages(may('crm'));
+  const setup = useSetup(canDeal);
 
   const deals = useQuery({
     queryKey: ['crm', 'leads', 'of-contact', contact.id],
@@ -149,8 +157,14 @@ function Related({ contact }: { contact: Contact }) {
       key: d.id,
       to: pathOf('lead', d.id),
       kind: 'Deal',
-      text: d.title,
-      side: side(d.expectedRevenue, currency, STATE[d.status]),
+      text: d.tags.length ? `${d.title} (${d.tags.join(', ')})` : d.title,
+      side: side(
+        d.expectedRevenue,
+        currency,
+        d.status === 'open'
+          ? (stages.data?.find((s) => s.id === d.stageId)?.name ?? STATE.open)
+          : STATE[d.status],
+      ),
     })),
     ...(sales.data?.items ?? []).map((o) => ({
       key: o.id,
@@ -174,10 +188,28 @@ function Related({ contact }: { contact: Contact }) {
       side: side(i.amountTotal, i.currency, invoiceState(i)),
     })),
   ];
-  if (!links.length) return null;
+  if (!links.length && !canDeal) return null;
   return (
-    <Section title="Deals and papers">
-      <Papers links={links} />
+    <Section
+      title="Deals and papers"
+      side={
+        canDeal &&
+        setup.data && (
+          <Button variant="secondary" className="h-11" onClick={() => setAdding(true)}>
+            <Plus className="size-4" aria-hidden />
+            New deal
+          </Button>
+        )
+      }
+    >
+      {links.length ? (
+        <Papers links={links} />
+      ) : (
+        <p className="text-sm text-neutral-600">No deal or paper for {contact.name} yet.</p>
+      )}
+      {adding && setup.data && (
+        <NewDeal setup={setup.data} partnerId={contact.id} onClose={() => setAdding(false)} />
+      )}
     </Section>
   );
 }

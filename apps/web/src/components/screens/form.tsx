@@ -54,11 +54,18 @@ export const SelectField = ({
   className,
   value,
   onChange,
+  required,
   children,
-}: Base & { children: ReactNode }) => (
+}: Base & { required?: boolean; children: ReactNode }) => (
   <Field label={label} hint={hint} className={className}>
     {(id) => (
-      <Select id={id} className={SIZE} value={value} onChange={(e) => onChange(e.target.value)}>
+      <Select
+        id={id}
+        className={SIZE}
+        required={required}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
         {children}
       </Select>
     )}

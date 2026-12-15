@@ -29,6 +29,13 @@
       "when": 1797275764101,
       "tag": "0003_notes_and_follow_ups",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797334596567,
+      "tag": "0004_crm_setup",
+      "breakpoints": true
     }
   ]
 }

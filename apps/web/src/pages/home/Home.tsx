@@ -8,7 +8,7 @@ import { useSession } from '../../lib/session';
 import type { Dashboard } from '../../lib/types';
 import { Underline, type BrushColor } from '../landing/Brush';
 import { Apps } from './Apps';
-import { LowStock, RecentActivity, UnpaidInvoices } from './Cards';
+import { DealsClosing, LowStock, RecentActivity, UnpaidInvoices } from './Cards';
 import { SalesChart } from './SalesChart';
 import { Street } from './Street';
 import './home.css';
@@ -59,6 +59,7 @@ export function Home() {
           {data.sales && <SalesChart sales={data.sales} quotations={Number(data.apps.sales)} />}
           {data.unpaid && <UnpaidInvoices unpaid={data.unpaid} />}
           {data.lowStock && <LowStock low={data.lowStock} />}
+          {data.deals && <DealsClosing deals={data.deals} />}
           <RecentActivity recent={data.recent} />
         </div>
       ) : error ? (

@@ -1,25 +1,46 @@
-import { leadSchema, lostLeadSchema, moveLeadSchema, stageSchema } from '@oboo/shared';
-import { and, asc, eq, max, ne, sql, type SQL } from 'drizzle-orm';
+import {
+  crmSetupSchema,
+  fromCents,
+  leadSchema,
+  lostLeadSchema,
+  moveLeadSchema,
+  removeStageSchema,
+  renameStageSchema,
+  stageOrderSchema,
+  stageSchema,
+  toCents,
+} from '@oboo/shared';
+import { and, asc, count, eq, max, ne, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Tx } from '../../db/client';
 import { crmLeads, crmStages, partners, users } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
-import { badRequest, notFound } from '../../core/errors';
-import { assertPartner, audit, changedFields, parseId, parsePatch } from '../../core/helpers';
+import { badRequest } from '../../core/errors';
+import {
+  addDays,
+  assertPartner,
+  audit,
+  changedFields,
+  companyDay,
+  parseId,
+  parsePatch,
+  tenantSettings,
+} from '../../core/helpers';
 import { assertColleague, withNextFollowUp } from '../../core/records';
 import { inTenant, type TenantCtx } from '../../core/tenancy';
 import type { ServerModule } from '../types';
-
-const DEFAULT_STAGES = [
-  { name: 'New', sequence: 10, isWon: false },
-  { name: 'Qualified', sequence: 20, isWon: false },
-  { name: 'Proposal', sequence: 30, isWon: false },
-  { name: 'Won', sequence: 40, isWon: true },
-];
-const DEFAULT_PROBABILITY = 10;
-
-/** Won always comes last, also when the company added stages after it was set up. */
-const stageOrder = () => [asc(crmStages.isWon), asc(crmStages.sequence), asc(crmStages.createdAt)];
+import { DEFAULT_PROBABILITY, getLead, getStage, leadColumns, placeLead, winDeal } from './service';
+import {
+  addStage,
+  checkDeal,
+  installSetup,
+  loadSetup,
+  orderStages,
+  removeStage,
+  renameStage,
+  saveSetup,
+  stageOrder,
+} from './setup';
 
 const leadQuery = z.object({
   /** Lost deals are only in the list when they are asked for. */
@@ -27,85 +48,32 @@ const leadQuery = z.object({
   partnerId: z.uuid().optional(),
 });
 
-const leadColumns = {
-  id: crmLeads.id,
-  title: crmLeads.title,
-  partnerId: crmLeads.partnerId,
-  partnerName: partners.name,
-  contactName: crmLeads.contactName,
-  email: crmLeads.email,
-  phone: crmLeads.phone,
-  stageId: crmLeads.stageId,
-  status: crmLeads.status,
-  expectedRevenue: crmLeads.expectedRevenue,
-  probability: crmLeads.probability,
-  priority: crmLeads.priority,
-  ownerId: crmLeads.ownerId,
-  ownerName: users.name,
-  position: crmLeads.position,
-  lostReason: crmLeads.lostReason,
-  notes: crmLeads.notes,
-  createdAt: crmLeads.createdAt,
-  updatedAt: crmLeads.updatedAt,
-};
-
-async function getLead(tx: Tx, ctx: TenantCtx, id: string) {
-  const [lead] = await tx
-    .select(leadColumns)
-    .from(crmLeads)
-    .leftJoin(partners, eq(partners.id, crmLeads.partnerId))
-    .leftJoin(users, eq(users.id, crmLeads.ownerId))
-    .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
-  if (!lead) throw notFound('Deal');
-  return lead;
-}
-
-async function getStage(tx: Tx, ctx: TenantCtx, id: string) {
-  const [stage] = await tx
-    .select()
+/** The setup with the stages, and how many deals each stage has (won and lost ones too). */
+async function setupView(tx: Tx, ctx: TenantCtx) {
+  const setup = await loadSetup(tx, ctx);
+  const stages = await tx
+    .select({ id: crmStages.id, name: crmStages.name, sequence: crmStages.sequence, isWon: crmStages.isWon })
     .from(crmStages)
-    .where(and(eq(crmStages.tenantId, ctx.tenantId), eq(crmStages.id, id)));
-  if (!stage) throw badRequest('Stage not found');
-  return stage;
+    .where(eq(crmStages.tenantId, ctx.tenantId))
+    .orderBy(...stageOrder());
+  const counts = await tx
+    .select({ stageId: crmLeads.stageId, n: count() })
+    .from(crmLeads)
+    .where(eq(crmLeads.tenantId, ctx.tenantId))
+    .groupBy(crmLeads.stageId);
+  return {
+    ...setup,
+    stages: stages.map((s) => ({ ...s, deals: counts.find((c) => c.stageId === s.id)?.n ?? 0 })),
+  };
 }
 
-/** Put a lead at `position` inside `stageId` and renumber that column 0..n. Lost leads are not in the column. */
-async function placeLead(tx: Tx, ctx: TenantCtx, leadId: string, stageId: string, position: number) {
-  const column = await tx
-    .select({ id: crmLeads.id })
-    .from(crmLeads)
-    .where(
-      and(
-        eq(crmLeads.tenantId, ctx.tenantId),
-        eq(crmLeads.stageId, stageId),
-        ne(crmLeads.id, leadId),
-        ne(crmLeads.status, 'lost'),
-      ),
-    )
-    .orderBy(asc(crmLeads.position), asc(crmLeads.createdAt));
-  const ids = column.map((c) => c.id);
-  ids.splice(Math.min(position, ids.length), 0, leadId);
-  for (const [index, id] of ids.entries()) {
-    await tx
-      .update(crmLeads)
-      .set(id === leadId ? { stageId, position: index } : { position: index })
-      .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
-  }
-}
+const money = (value: string | number | null) => fromCents(toCents(value));
 
 export const crmModule: ServerModule = {
   key: 'crm',
   requires: ['crm'],
 
-  async install(tx, ctx) {
-    const [existing] = await tx
-      .select({ id: crmStages.id })
-      .from(crmStages)
-      .where(eq(crmStages.tenantId, ctx.tenantId))
-      .limit(1);
-    if (!existing)
-      await tx.insert(crmStages).values(DEFAULT_STAGES.map((s) => ({ ...s, tenantId: ctx.tenantId })));
-  },
+  install: installSetup,
 
   routes(app) {
     app.get('/crm/stages', { preHandler: requirePermission('crm.read') }, async (req) =>
@@ -118,21 +86,47 @@ export const crmModule: ServerModule = {
       })),
     );
 
-    app.post('/crm/stages', { preHandler: requirePermission('crm.write') }, async (req, reply) => {
-      const input = stageSchema.parse(req.body);
-      const stage = await inTenant(req, async (tx, ctx) => {
-        const [{ maxSeq }] = await tx
-          .select({ maxSeq: max(crmStages.sequence) })
-          .from(crmStages)
-          .where(eq(crmStages.tenantId, ctx.tenantId));
-        const [row] = await tx
-          .insert(crmStages)
-          .values({ ...input, tenantId: ctx.tenantId, sequence: (maxSeq ?? 0) + 10 })
-          .returning();
-        return row;
+    // ---------- the setup: everyone reads it, only the owner and admins change it ----------
+
+    app.get('/crm/setup', { preHandler: requirePermission('crm.read') }, async (req) =>
+      inTenant(req, setupView),
+    );
+
+    app.put('/crm/setup', { preHandler: requirePermission('crm.setup') }, async (req) => {
+      const input = crmSetupSchema.parse(req.body);
+      return inTenant(req, async (tx, ctx) => {
+        await saveSetup(tx, ctx, input);
+        return setupView(tx, ctx);
       });
+    });
+
+    app.post('/crm/stages', { preHandler: requirePermission('crm.setup') }, async (req, reply) => {
+      const { name } = stageSchema.parse(req.body);
+      const stage = await inTenant(req, (tx, ctx) => addStage(tx, ctx, name));
       return reply.status(201).send(stage);
     });
+
+    app.patch('/crm/stages/:id', { preHandler: requirePermission('crm.setup') }, async (req) => {
+      const id = parseId(req);
+      const { name } = renameStageSchema.parse(req.body);
+      return inTenant(req, (tx, ctx) => renameStage(tx, ctx, id, name));
+    });
+
+    app.post('/crm/stages/order', { preHandler: requirePermission('crm.setup') }, async (req) => {
+      const { ids } = stageOrderSchema.parse(req.body);
+      await inTenant(req, (tx, ctx) => orderStages(tx, ctx, ids));
+      return { ok: true };
+    });
+
+    /** Takes a stage away. Its deals move to `moveTo` first, so no deal is left without a stage. */
+    app.post('/crm/stages/:id/remove', { preHandler: requirePermission('crm.setup') }, async (req) => {
+      const id = parseId(req);
+      const { moveTo } = removeStageSchema.parse(req.body ?? {});
+      await inTenant(req, (tx, ctx) => removeStage(tx, ctx, id, moveTo));
+      return { ok: true };
+    });
+
+    // ---------- deals ----------
 
     /** Kanban data: all open and won leads, in the order of the board. */
     app.get('/crm/leads', { preHandler: requirePermission('crm.read') }, async (req) => {
@@ -160,6 +154,7 @@ export const crmModule: ServerModule = {
     app.post('/crm/leads', { preHandler: requirePermission('crm.write') }, async (req, reply) => {
       const input = leadSchema.parse(req.body);
       const lead = await inTenant(req, async (tx, ctx) => {
+        const { custom, tags } = checkDeal(await loadSetup(tx, ctx), input);
         if (input.partnerId) await assertPartner(tx, ctx, input.partnerId);
         if (input.ownerId) await assertColleague(tx, ctx, 'lead', input.ownerId);
         const stage = input.stageId
@@ -181,9 +176,12 @@ export const crmModule: ServerModule = {
           .insert(crmLeads)
           .values({
             ...input,
+            custom: custom ?? {},
+            tags: tags ?? [],
             tenantId: ctx.tenantId,
             stageId: stage.id,
             status: stage.isWon ? 'won' : 'open',
+            closedAt: stage.isWon ? new Date() : null,
             expectedRevenue: String(input.expectedRevenue),
             ownerId: input.ownerId ?? ctx.userId,
             position: (maxPos ?? -1) + 1,
@@ -205,17 +203,20 @@ export const crmModule: ServerModule = {
       const input = parsePatch(leadSchema.omit({ stageId: true }), req.body);
       return inTenant(req, async (tx, ctx) => {
         const before = await getLead(tx, ctx, id);
+        const { custom, tags } = checkDeal(await loadSetup(tx, ctx), input, before);
         // A customer or owner who left since then may stay. A new one has to exist.
         if (input.partnerId && input.partnerId !== before.partnerId)
           await assertPartner(tx, ctx, input.partnerId);
         if (input.ownerId && input.ownerId !== before.ownerId)
           await assertColleague(tx, ctx, 'lead', input.ownerId);
-        const { expectedRevenue, ...rest } = input;
+        const { expectedRevenue, custom: _custom, tags: _tags, ...rest } = input;
         await tx
           .update(crmLeads)
           .set({
             ...rest,
             ...(expectedRevenue === undefined ? {} : { expectedRevenue: String(expectedRevenue) }),
+            ...(custom && { custom }),
+            ...(tags && { tags }),
           })
           .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
         const lead = await getLead(tx, ctx, id);
@@ -246,6 +247,7 @@ export const crmModule: ServerModule = {
               // Winning set its chance to 100 and losing to 0. Back in an open stage it starts again.
               probability: stage.isWon ? 100 : DEFAULT_PROBABILITY,
               lostReason: null,
+              closedAt: stage.isWon ? new Date() : null,
             })
             .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
         }
@@ -264,27 +266,7 @@ export const crmModule: ServerModule = {
 
     app.post('/crm/leads/:id/won', { preHandler: requirePermission('crm.write') }, async (req) => {
       const id = parseId(req);
-      return inTenant(req, async (tx, ctx) => {
-        const lead = await getLead(tx, ctx, id);
-        const [wonStage] = await tx
-          .select()
-          .from(crmStages)
-          .where(and(eq(crmStages.tenantId, ctx.tenantId), eq(crmStages.isWon, true)))
-          .orderBy(asc(crmStages.sequence))
-          .limit(1);
-        if (wonStage) await placeLead(tx, ctx, id, wonStage.id, 0);
-        await tx
-          .update(crmLeads)
-          .set({ status: 'won', probability: 100, lostReason: null })
-          .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
-        await audit(tx, ctx, {
-          action: 'won',
-          entity: 'lead',
-          entityId: id,
-          summary: `Deal "${lead.title}" won`,
-        });
-        return getLead(tx, ctx, id);
-      });
+      return inTenant(req, (tx, ctx) => winDeal(tx, ctx, id));
     });
 
     app.post('/crm/leads/:id/lost', { preHandler: requirePermission('crm.write') }, async (req) => {
@@ -294,7 +276,7 @@ export const crmModule: ServerModule = {
         const lead = await getLead(tx, ctx, id);
         await tx
           .update(crmLeads)
-          .set({ status: 'lost', probability: 0, lostReason: reason })
+          .set({ status: 'lost', probability: 0, lostReason: reason, closedAt: new Date() })
           .where(and(eq(crmLeads.tenantId, ctx.tenantId), eq(crmLeads.id, id)));
         await audit(tx, ctx, {
           action: 'lost',
@@ -318,6 +300,116 @@ export const crmModule: ServerModule = {
           .from(crmLeads)
           .where(eq(crmLeads.tenantId, ctx.tenantId));
         return row;
+      }),
+    );
+
+    /**
+     * The reports page. Days are the company's own. A deal is closed on the day it was won or lost.
+     * Amounts are the expected value of each deal.
+     */
+    app.get('/crm/report', { preHandler: requirePermission('crm.read') }, async (req) =>
+      inTenant(req, async (tx, ctx) => {
+        const { timezone } = await tenantSettings(tx, ctx);
+        const { zone, today } = await companyDay(tx, timezone);
+        const mine = eq(crmLeads.tenantId, ctx.tenantId);
+        const value = crmLeads.expectedRevenue;
+        const closedDay = sql`(${crmLeads.closedAt} at time zone ${zone}::text)::date`;
+        const since = (days: number) => sql`${closedDay} > ${addDays(today, -days)}::date`;
+        const isOpen = sql`${crmLeads.status} = 'open'`;
+        const wonMonth = sql`${crmLeads.status} = 'won' and ${closedDay} >= ${`${today.slice(0, 7)}-01`}::date`;
+        const [totals] = await tx
+          .select({
+            openCount: sql<number>`count(*) filter (where ${isOpen})::int`,
+            openTotal: sql<string>`coalesce(sum(${value}) filter (where ${isOpen}), 0)`,
+            weighted: sql<string>`coalesce(sum(${value} * ${crmLeads.probability} / 100.0) filter (where ${isOpen}), 0)`,
+            wonMonthCount: sql<number>`count(*) filter (where ${wonMonth})::int`,
+            wonMonthTotal: sql<string>`coalesce(sum(${value}) filter (where ${wonMonth}), 0)`,
+            won90: sql<number>`count(*) filter (where ${crmLeads.status} = 'won' and ${since(90)})::int`,
+            lost90: sql<number>`count(*) filter (where ${crmLeads.status} = 'lost' and ${since(90)})::int`,
+          })
+          .from(crmLeads)
+          .where(mine);
+
+        const stages = await tx
+          .select({ id: crmStages.id, name: crmStages.name, isWon: crmStages.isWon })
+          .from(crmStages)
+          .where(eq(crmStages.tenantId, ctx.tenantId))
+          .orderBy(...stageOrder());
+        const perStage = await tx
+          .select({ stageId: crmLeads.stageId, n: count(), total: sql<string>`coalesce(sum(${value}), 0)` })
+          .from(crmLeads)
+          .where(and(mine, eq(crmLeads.status, 'open')))
+          .groupBy(crmLeads.stageId);
+        const byStage = stages
+          .filter((s) => !s.isWon)
+          .map((s) => {
+            const row = perStage.find((r) => r.stageId === s.id);
+            return { stageId: s.id, name: s.name, count: row?.n ?? 0, total: money(row?.total ?? 0) };
+          });
+
+        const sources = await tx
+          .select({
+            source: crmLeads.source,
+            won: sql<number>`count(*) filter (where ${crmLeads.status} = 'won')::int`,
+            wonTotal: sql<string>`coalesce(sum(${value}) filter (where ${crmLeads.status} = 'won'), 0)`,
+            lost: sql<number>`count(*) filter (where ${crmLeads.status} = 'lost')::int`,
+          })
+          .from(crmLeads)
+          .where(and(mine, ne(crmLeads.status, 'open'), since(365)))
+          .groupBy(crmLeads.source);
+        const bySource = sources
+          .map((r) => ({ source: r.source, won: r.won, wonTotal: money(r.wonTotal), lost: r.lost }))
+          .sort((a, b) => b.won - a.won || b.lost - a.lost);
+
+        const month = sql<string>`case
+          when ${crmLeads.closingDate} is null then 'none'
+          when ${crmLeads.closingDate} < ${today}::date then 'late'
+          else to_char(${crmLeads.closingDate}, 'YYYY-MM') end`;
+        const closing = await tx
+          .select({ month, n: count(), total: sql<string>`coalesce(sum(${value}), 0)` })
+          .from(crmLeads)
+          .where(and(mine, eq(crmLeads.status, 'open')))
+          .groupBy(sql`1`);
+        const [year, monthNo] = today.split('-').map(Number);
+        const months = Array.from({ length: 6 }, (_, i) =>
+          new Date(Date.UTC(year, monthNo - 1 + i, 1)).toISOString().slice(0, 7),
+        );
+        const bucket = (key: string, test: (m: string) => boolean) => {
+          const rows = closing.filter((r) => test(r.month));
+          return {
+            key,
+            count: rows.reduce((n, r) => n + r.n, 0),
+            total: fromCents(rows.reduce((n, r) => n + toCents(r.total), 0)),
+          };
+        };
+        const byMonth = [
+          bucket('late', (m) => m === 'late'),
+          ...months.map((key) => bucket(key, (m) => m === key)),
+          bucket('later', (m) => /^\d/.test(m) && m > months[5]),
+          bucket('none', (m) => m === 'none'),
+        ];
+
+        const lostReasons = await tx
+          .select({ reason: crmLeads.lostReason, n: count() })
+          .from(crmLeads)
+          .where(and(mine, eq(crmLeads.status, 'lost'), since(365)))
+          .groupBy(crmLeads.lostReason)
+          .orderBy(sql`count(*) desc`)
+          .limit(8);
+
+        const closed90 = totals.won90 + totals.lost90;
+        return {
+          today,
+          open: { count: totals.openCount, total: money(totals.openTotal), weighted: money(totals.weighted) },
+          wonThisMonth: { count: totals.wonMonthCount, total: money(totals.wonMonthTotal) },
+          winRate: closed90
+            ? { won: totals.won90, closed: closed90, percent: Math.round((totals.won90 / closed90) * 100) }
+            : null,
+          byStage,
+          bySource,
+          byMonth,
+          lostReasons: lostReasons.map((r) => ({ reason: r.reason, count: r.n })),
+        };
       }),
     );
   },

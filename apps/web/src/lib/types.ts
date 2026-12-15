@@ -1,5 +1,5 @@
 /** Shapes returned by the Oboo API (numeric columns arrive as strings to keep exact precision). */
-import type { FollowUpKind, ModuleKey, ModuleManifest, RecordType } from '@oboo/shared';
+import type { CrmField, FollowUpKind, ModuleKey, ModuleManifest, RecordType } from '@oboo/shared';
 
 export interface List<T> {
   items: T[];
@@ -107,7 +107,44 @@ export interface Lead extends HasNext {
   position: number;
   lostReason: string | null;
   notes: string | null;
+  closingDate: string | null;
+  source: string | null;
+  tags: string[];
+  /** Values of the company's own fields, by field key. */
+  custom: Record<string, string | number | boolean>;
+  closedAt: string | null;
   createdAt: string;
+}
+
+/** The CRM as the company set it up. `deals` counts every deal in a stage, also won and lost ones. */
+export interface CrmSetup {
+  template: string;
+  fields: CrmField[];
+  tags: string[];
+  sources: string[];
+  lostReasons: string[];
+  stages: (Stage & { deals: number })[];
+}
+
+export interface CrmReport {
+  today: string;
+  open: { count: number; total: string; weighted: string };
+  wonThisMonth: { count: number; total: string };
+  winRate: { won: number; closed: number; percent: number } | null;
+  byStage: { stageId: string; name: string; count: number; total: string }[];
+  bySource: { source: string | null; won: number; wonTotal: string; lost: number }[];
+  /** 'late', six months as '2026-12', 'later' and 'none'. */
+  byMonth: { key: string; count: number; total: string }[];
+  lostReasons: { reason: string | null; count: number }[];
+}
+
+export interface DealSoon {
+  id: string;
+  title: string;
+  customer: string | null;
+  amount: string;
+  closingDate: string;
+  dueIn: number;
 }
 
 export type OrderKind = 'sales' | 'purchase';
@@ -313,5 +350,13 @@ export interface Dashboard {
   sales: { days: SalesBar[]; daysBefore: string; months: SalesBar[] } | null;
   unpaid: { count: number; lateCount: number; total: string; late: string; items: UnpaidInvoice[] } | null;
   lowStock: { count: number; items: LowProduct[] } | null;
+  deals: {
+    openCount: number;
+    openTotal: string;
+    count: number;
+    lateCount: number;
+    total: string;
+    items: DealSoon[];
+  } | null;
   recent: (Activity & { app: ModuleKey | null })[];
 }

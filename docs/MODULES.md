@@ -33,6 +33,8 @@ Industry presets live in [`industries.ts`](../packages/shared/src/modules/indust
 | Hospitality   | POS, Inventory, Purchase, Accounting, HR                   |
 | Custom        | Contacts only                                              |
 
+When CRM is installed, the business type also picks a ready CRM from [`crm.ts`](../packages/shared/src/crm.ts): its stages, the fields of a deal, tags, sources and lost reasons. Retail gets the clothing and shop CRM, Manufacturing the factory one, Distribution wholesale, Services services and Hospitality restaurants and events. Anything else gets the general one. The owner changes all of it later on the CRM setup page (`/crm/setup`), with ready CRMs for eight kinds of business.
+
 A preset is only a starting point. The owner can add or remove apps on the same page before the workspace opens. `DEFAULT_INDUSTRY` is suggested first. Every app in its set works today, so a new company doesn't start with unfinished apps.
 
 ## Lifecycle
@@ -56,7 +58,7 @@ Integration code lives in [`apps/api/src/modules/bridges.ts`](../apps/api/src/mo
 | `purchase_stock`   | Purchase and Inventory  | `purchase.confirmed` creates a receipt. Validating it marks the order received                                                                |
 | `sale_account`     | Sales and Accounting    | `POST /sales/orders/:id/invoice` creates a draft customer invoice from the order                                                              |
 | `purchase_account` | Purchase and Accounting | `POST /purchase/orders/:id/bill` creates a draft vendor bill                                                                                  |
-| `sale_crm`         | CRM and Sales           | `POST /crm/leads/:id/quotation` creates a quotation, and the customer too if needed                                                           |
+| `sale_crm`         | CRM and Sales           | `POST /crm/leads/:id/quotation` creates a quotation, and the customer too if needed. `sale.confirmed` on that quotation wins the deal         |
 
 Event handlers run inside the publisher's transaction (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 

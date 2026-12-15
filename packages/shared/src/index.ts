@@ -1,5 +1,6 @@
 export * from './brand';
 export * from './countries';
+export * from './crm';
 export * from './money';
 export * from './permissions';
 export * from './records';

@@ -116,6 +116,14 @@ export const leadSchema = z.object({
   stageId: id.optional(),
   ownerId: id.nullish(),
   notes: optionalText(5000),
+  closingDate: z.iso.date().nullish(),
+  source: optionalText(30),
+  tags: z.array(text(30).min(1)).max(10).default([]),
+  /** Values of the company's own fields, checked against its CRM setup. Null takes a value away. */
+  custom: z
+    .record(z.string().max(40), z.union([z.string().max(500), z.number(), z.boolean(), z.null()]))
+    .refine((values) => Object.keys(values).length <= 40, { message: 'Too many fields' })
+    .default({}),
 });
 
 export const moveLeadSchema = z.object({ stageId: id, position: z.number().int().min(0) });
