@@ -1,0 +1,3 @@
+# The finished video and the voice are made again with npm run voice and npm run video.
+out/
+public/voice/

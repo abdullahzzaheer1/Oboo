@@ -22,6 +22,8 @@
     "db:generate": "npm run db:generate -w @oboo/api",
     "db:migrate": "npm run db:migrate -w @oboo/api",
     "db:seed": "npm run db:seed -w @oboo/api",
+    "video": "npm run render -w @oboo/video",
+    "video:voice": "npm run voice -w @oboo/video --",
     "format": "prettier --write ."
   },
   "overrides": {

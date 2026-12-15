@@ -54,6 +54,12 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - It uses the company's currency, country, time zone and apps, and only the apps that are switched on get data.
   - A yellow strip on every page says it is made up, leads back to the real company and removes it. The company menu marks it "Made up".
   - Each person has at most one. Nobody else can open it, and nobody can be added to it. Removing it deletes only the sample.
+- **A 30-second promo video** ([`apps/video`](apps/video/README.md), made from code with Remotion; `npm run video`):
+  - A made-up textile seller gets an order for 250 metres of printed lawn. The video follows it through quote, delivery, invoice and payment, and ends on the home screen. Money is in dollars.
+  - Every scene is drawn new for the video. Only the Oboo logo comes from the app.
+  - A woman's voice reads one line per scene, with subtitles, and sings "du-du-du-du-du" at the end while dots hop on the end card.
+  - The voice is made with ElevenLabs (`npm run video:voice`). On its free plan the video is for private use only, and the end card credits ElevenLabs. The end card also says the two businesses are made up.
+  - The video and its voice are not kept in git. They are made again with the commands in the video's README.
 
 ### Changed
 

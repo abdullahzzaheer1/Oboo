@@ -4,3 +4,5 @@ coverage
 .data
 package-lock.json
 apps/api/src/db/migrations
+apps/video/out
+apps/video/public/voice

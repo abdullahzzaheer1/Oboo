@@ -45,15 +45,17 @@ Configuration lives in environment variables. See [`.env.example`](.env.example)
 
 ## Scripts
 
-| Command               | What it does                                                                  |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `npm run dev`         | API (tsx watch) and web (Vite) together                                       |
-| `npm run check`       | Typecheck, all tests and production builds, the same checks as CI             |
-| `npm test`            | Unit tests (shared) and API integration tests against an in-memory PostgreSQL |
-| `npm run build`       | Bundles the API (`apps/api/dist`) and builds the web app (`apps/web/dist`)    |
-| `npm run db:generate` | Generates a SQL migration from schema changes (drizzle-kit)                   |
-| `npm run db:migrate`  | Applies migrations to `DATABASE_URL`                                          |
-| `npm run format`      | Prettier                                                                      |
+| Command               | What it does                                                                    |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `npm run dev`         | API (tsx watch) and web (Vite) together                                         |
+| `npm run check`       | Typecheck, all tests and production builds, the same checks as CI               |
+| `npm test`            | Unit tests (shared, video) and API integration tests on an in-memory PostgreSQL |
+| `npm run build`       | Bundles the API (`apps/api/dist`) and builds the web app (`apps/web/dist`)      |
+| `npm run db:generate` | Generates a SQL migration from schema changes (drizzle-kit)                     |
+| `npm run db:migrate`  | Applies migrations to `DATABASE_URL`                                            |
+| `npm run video`       | Renders the 30-second promo video. See [apps/video](apps/video/README.md)       |
+| `npm run video:voice` | Makes the video's voice with ElevenLabs (needs a key in `apps/video/.env`)      |
+| `npm run format`      | Prettier                                                                        |
 
 ## Repository layout
 
@@ -65,6 +67,7 @@ apps/
     src/db/       schema (one file per domain) and SQL migrations
     test/         API integration and workflow tests
   web/            React 19 + Vite + Tailwind CSS 4 single-page app
+  video/          the promo video, made from code with Remotion (not part of the app)
 packages/
   shared/         module catalog, dependency resolution, zod schemas, permissions, money helpers
 docs/             architecture, database, modules, API, deployment, security, testing, roadmap

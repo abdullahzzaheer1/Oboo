@@ -1,0 +1,29 @@
+{
+  "name": "@oboo/video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The 30-second Oboo promo video, made from code with Remotion.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Promo out/oboo-promo-wide.mp4",
+    "still": "node scripts/stills.mjs",
+    "voice": "node --env-file=.env scripts/voice.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@remotion/cli": "4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@types/react": "^19.2.0",
+    "vitest": "^5.1.2"
+  }
+}
