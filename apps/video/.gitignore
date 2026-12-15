@@ -1,3 +1,5 @@
-# The finished video and the voice are made again with npm run voice and npm run video.
+# The finished video, the voice and the sound effects and music are not kept in git:
+# see README.md for how each is made again.
 out/
 public/voice/
+public/sound/

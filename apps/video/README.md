@@ -18,7 +18,7 @@ Run these from the repository root.
 
 The first render downloads a headless Chrome for Remotion (about 130 MB).
 
-`out/` and `public/voice/` are not kept in git. Make them again with the commands above.
+`out/`, `public/voice/` and `public/sound/` are not kept in git. Make them again as this page says.
 
 ## The story
 
@@ -52,8 +52,41 @@ There are two ways to make the clips with ElevenLabs:
 1. **With a key.** Put `ELEVENLABS_API_KEY=` and the key in `apps/video/.env`. That file is not kept in git. The key needs **Text to Speech** and **Voices: read** access. Then run `npm run video:voice -- --voice Jessica`. It writes every clip and `voice.json`, and warns about any line that runs past its scene.
 2. **With the ElevenLabs plugin for Claude Code**, signed in to the same account. This is how the current voice was made: the Jessica voice, the `eleven_v4` model, `[warmly]` before each line and `[singing]` before the du-du. Pick the take of each line that fits its scene, save it as `public/voice/<scene>.mp3`, and write `voice.json` by hand. ElevenLabs gives the time of every word, which is where `duAt` comes from. Both takes of the sung end line were 5 seconds long, so its silent first 0.24 s was cut and it was made 3% faster with the ffmpeg that comes with Remotion (`atempo=1.03`).
 
+## Effects and music
+
+[`src/sound.ts`](src/sound.ts) lists the short sounds that play when something moves in, and the frame of its scene at which each plays:
+
+- a whoosh with every wipe and slide;
+- a pop when a card or picture appears;
+- a click and a ding for "Confirmed";
+- coins, a stamp and a ding for the payment;
+- a shimmer when the logo writes itself.
+
+Under everything runs energetic, polished technology music. It steps back while the voice speaks, and fades in and out.
+
+The files go in `public/sound/`, listed in `public/sound/sound.json`:
+
+```json
+{
+  "music": "sound/music.mp3",
+  "effects": {
+    "whoosh": "sound/whoosh.wav",
+    "pop": "sound/pop.wav",
+    "ding": "sound/ding.wav",
+    "click": "sound/click.wav",
+    "coin": "sound/coin.wav",
+    "stamp": "sound/stamp.wav",
+    "shimmer": "sound/shimmer.wav"
+  }
+}
+```
+
+An effect that is not listed is skipped. Without `sound.json` there are no effects and no music.
+
+They were made with the ElevenLabs plugin from the prompts in `src/sound.ts`: the effects with `eleven_text_to_sound_v3`, the music with `eleven_music_v2_5` (30 seconds, instrumental). For each effect, the take that starts at once was kept. Its silent start was cut, and every effect was brought to about the same loudness, with no peak above -3 dB, using the ffmpeg that comes with Remotion, so the volumes in `src/sound.ts` mean the same for each. The music's beat comes in 3.9 seconds into its take, so `music.mp3` starts 1.3 seconds in and the beat lands on the first wipe.
+
 ## Licences
 
 - **Remotion** is free for one person and for companies of up to three people. A bigger company needs a company licence from remotion.pro before it renders videos.
-- **ElevenLabs free plan:** what it makes may not be used commercially, and it must credit ElevenLabs. The end card does that. To use the video to sell anything, make the voice again on a paid plan. Audio made on the free plan stays non-commercial after an upgrade.
+- **ElevenLabs free plan:** what it makes may not be used commercially, and it must credit ElevenLabs. The end card does that. To use the video to sell anything, make the voice, the effects and the music again on a paid plan. Audio made on the free plan stays non-commercial after an upgrade.
 - Rang Textiles, Gul Boutique and every amount are made up, and the end card says so.

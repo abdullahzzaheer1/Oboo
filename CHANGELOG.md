@@ -58,8 +58,9 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - A made-up textile seller gets an order for 250 metres of printed lawn. The video follows it through quote, delivery, invoice and payment, and ends on the home screen. Money is in dollars.
   - Every scene is drawn new for the video. Only the Oboo logo comes from the app.
   - A woman's voice reads one line per scene, with subtitles, and sings "du-du-du-du-du" at the end while dots hop on the end card.
-  - The voice is made with ElevenLabs (`npm run video:voice`). On its free plan the video is for private use only, and the end card credits ElevenLabs. The end card also says the two businesses are made up.
-  - The video and its voice are not kept in git. They are made again with the commands in the video's README.
+  - Everything that moves in has its own short sound: a whoosh with each wipe, pops as cards appear, a click and a ding when the quote is confirmed, coins, a stamp and a ding for the payment, and a shimmer when the logo writes itself. Energetic, polished technology music runs underneath; its beat comes in with the first wipe, and it steps back while the voice speaks.
+  - The voice, the effects and the music are made with ElevenLabs. On its free plan the video is for private use only, and the end card credits ElevenLabs. The end card also says the two businesses are made up.
+  - The video and its sound are not kept in git. They are made again as the video's README says.
 
 ### Changed
 

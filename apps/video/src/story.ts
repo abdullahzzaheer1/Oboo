@@ -37,6 +37,16 @@ export const frames = (seconds: number) => Math.round(seconds * FPS);
 export const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((sum, s) => sum + frames(s.seconds), 0));
 export const TOTAL_FRAMES = SCENES.reduce((sum, s) => sum + frames(s.seconds), 0);
 
+/** Frames in which a scene opens over the one before. */
+export const WIPE = 12;
+/** Where a scene's own frames start: with its wipe, before the scene before it ends. */
+export const sceneFrom = (i: number) => STARTS[i] - (i === 0 ? 0 : WIPE);
+/**
+ * Where a scene's voice line starts. Lines start when their scene is in, except the last,
+ * which starts with the wipe so the sung du-du ends before the video does.
+ */
+export const voiceFrom = (i: number) => (i === SCENES.length - 1 ? sceneFrom(i) : STARTS[i]);
+
 /** The made-up order that runs through every scene. */
 export const ORDER = {
   seller: 'Rang Textiles',
