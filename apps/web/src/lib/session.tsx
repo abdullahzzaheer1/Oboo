@@ -68,8 +68,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setMe,
       logout: async () => {
         await api.post('/auth/logout');
-        queryClient.clear();
+        // Say "signed out" first. After clear() the screen no longer hears about 'me', so it
+        // kept showing the old company. Then forget everything else the last person loaded.
         queryClient.setQueryData(['me'], null);
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
       },
       can: (permission) => !!me && hasPermission(me.permissions, permission),
       has: (module) => !!me?.modules.includes(module),

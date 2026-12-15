@@ -81,6 +81,7 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 - Only colleagues of the same company can be made owner of a deal.
 - The heading of a board column is only the stage name, so screen readers no longer read the buttons in it as part of the name.
 - After switching company from the menu, the screen shows the new company at once instead of the old one's figures until a reload.
+- Sign out opens the sign-in page at once. Before, the home screen stayed with empty tiles until a reload, and the next person to sign in on that browser could see the last company's figures for a moment.
 
 ## [0.1.0] - 2026-12-13
 
