@@ -45,12 +45,17 @@
   gap: 10px 24px;
   min-width: 0;
 }
-.sc-band h1 {
+.sc-band :is(h1, h2) {
   font: 700 clamp(30px, 3.2vw, 42px)/1.2 var(--lp-hand);
 }
-.sc-band-text > h1 {
+.sc-band-text > :is(h1, h2) {
   flex: 1 1 100%;
   margin-bottom: -4px;
+}
+@media (min-width: 761px) {
+  .sc-band[data-bare] {
+    padding-left: 32px;
+  }
 }
 .sc-band p {
   flex: 1 1 200px;
@@ -865,6 +870,13 @@ li[aria-current] .sc-sign {
     left: 18px;
     bottom: 18px;
   }
+  /* A card lower on a page: its button stays under its text, clear of the drawing. */
+  .sc-band[data-bare] {
+    padding-bottom: calc(min(190px, 46vw) * 0.4 + 12px);
+  }
+  .sc-band[data-bare] .sc-actions {
+    position: static;
+  }
 }
 @media (max-width: 640px) {
   .sc-head:not([data-road]) {
@@ -1003,6 +1015,9 @@ li[aria-current] .sc-sign {
 @media (max-width: 370px) {
   .sc-band .sc-scene {
     width: 108px;
+  }
+  .sc-band[data-bare] {
+    padding-bottom: 56px;
   }
 }
 

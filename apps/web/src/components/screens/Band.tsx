@@ -14,30 +14,38 @@ const BRUSH: Partial<Record<ModuleKey, BrushColor>> = {
   contacts: 'blue',
 };
 
-/** The top of each app: its own colour, its own drawing, one line of news and the main button. */
+/**
+ * The top of each app: its own colour, its own drawing, one line of news and the main button. Lower on a page
+ * that has its own title, it is a card with an h2 and without the app's icon.
+ */
 export function Band({
   app,
   title,
   news,
   actions,
+  heading: Heading = 'h1',
+  icon = true,
 }: {
   app: ModuleKey;
   title: string;
   news: ReactNode;
   actions?: ReactNode;
+  heading?: 'h1' | 'h2';
+  icon?: boolean;
 }) {
   return (
     <section
       className="sc-band icon-motion"
       data-app={app}
       data-actions={actions ? '' : undefined}
+      data-bare={icon ? undefined : ''}
       style={{ '--tint': APP_TINT[app] } as CSSProperties}
     >
-      <AppIcon moduleKey={app} size="lg" />
+      {icon && <AppIcon moduleKey={app} size="lg" />}
       <div className="sc-band-text">
-        <h1>
+        <Heading>
           <Underline color={BRUSH[app] ?? 'orange'}>{title}</Underline>
-        </h1>
+        </Heading>
         <p>{news}</p>
         {actions && <div className="sc-actions">{actions}</div>}
       </div>

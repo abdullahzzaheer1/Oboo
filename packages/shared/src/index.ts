@@ -4,6 +4,7 @@ export * from './crm';
 export * from './money';
 export * from './permissions';
 export * from './records';
+export * from './sample';
 export * from './steps';
 export * from './modules/catalog';
 export * from './modules/industries';

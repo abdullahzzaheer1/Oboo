@@ -20,6 +20,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { GripVertical, Plus, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AppIcon } from '../../components/AppIcon';
+import { SampleSettings } from '../../components/sample/Sample';
 import { useToast } from '../../components/toast';
 import {
   Badge,
@@ -492,84 +493,87 @@ function CompanyTab() {
   const set = (patch: Partial<typeof form>) => setForm({ ...form, ...patch });
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate(form);
-      }}
-      className="max-w-2xl"
-    >
-      <Card className="grid gap-5 p-6 sm:grid-cols-2">
-        <Field label="Company name" className="sm:col-span-2">
-          {(id) => (
-            <Input
-              id={id}
-              required
-              minLength={2}
-              value={form.name}
-              onChange={(e) => set({ name: e.target.value })}
+    <>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate(form);
+        }}
+        className="max-w-2xl"
+      >
+        <Card className="grid gap-5 p-6 sm:grid-cols-2">
+          <Field label="Company name" className="sm:col-span-2">
+            {(id) => (
+              <Input
+                id={id}
+                required
+                minLength={2}
+                value={form.name}
+                onChange={(e) => set({ name: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field label="Currency" hint="3-letter ISO code. Existing documents keep their currency.">
+            {(id) => (
+              <Input
+                id={id}
+                maxLength={3}
+                value={form.currency}
+                onChange={(e) => set({ currency: e.target.value.toUpperCase() })}
+              />
+            )}
+          </Field>
+          <Field label="Country code">
+            {(id) => (
+              <Input
+                id={id}
+                maxLength={2}
+                value={form.country}
+                onChange={(e) => set({ country: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field label="Time zone" hint="Decides which day a sale belongs to.">
+            {(id) => (
+              <Select id={id} value={form.timezone} onChange={(e) => set({ timezone: e.target.value })}>
+                {[...new Set([form.timezone, 'UTC', ...Intl.supportedValuesOf('timeZone')])].map((zone) => (
+                  <option key={zone}>{zone}</option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Fiscal year starts (month)">
+            {(id) => (
+              <Input
+                id={id}
+                type="number"
+                min={1}
+                max={12}
+                value={form.fiscalYearStartMonth}
+                onChange={(e) => set({ fiscalYearStartMonth: Number(e.target.value) })}
+              />
+            )}
+          </Field>
+          <div className="sm:col-span-2">
+            <Checkbox
+              label="Allow negative stock (deliver even when the system shows nothing on hand)"
+              checked={form.allowNegativeStock}
+              onChange={(v) => set({ allowNegativeStock: v })}
             />
-          )}
-        </Field>
-        <Field label="Currency" hint="3-letter ISO code. Existing documents keep their currency.">
-          {(id) => (
-            <Input
-              id={id}
-              maxLength={3}
-              value={form.currency}
-              onChange={(e) => set({ currency: e.target.value.toUpperCase() })}
-            />
-          )}
-        </Field>
-        <Field label="Country code">
-          {(id) => (
-            <Input
-              id={id}
-              maxLength={2}
-              value={form.country}
-              onChange={(e) => set({ country: e.target.value })}
-            />
-          )}
-        </Field>
-        <Field label="Time zone" hint="Decides which day a sale belongs to.">
-          {(id) => (
-            <Select id={id} value={form.timezone} onChange={(e) => set({ timezone: e.target.value })}>
-              {[...new Set([form.timezone, 'UTC', ...Intl.supportedValuesOf('timeZone')])].map((zone) => (
-                <option key={zone}>{zone}</option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Fiscal year starts (month)">
-          {(id) => (
-            <Input
-              id={id}
-              type="number"
-              min={1}
-              max={12}
-              value={form.fiscalYearStartMonth}
-              onChange={(e) => set({ fiscalYearStartMonth: Number(e.target.value) })}
-            />
-          )}
-        </Field>
-        <div className="sm:col-span-2">
-          <Checkbox
-            label="Allow negative stock (deliver even when the system shows nothing on hand)"
-            checked={form.allowNegativeStock}
-            onChange={(v) => set({ allowNegativeStock: v })}
-          />
+          </div>
+          <p className="text-xs text-neutral-500 sm:col-span-2">
+            Workspace address: <span className="font-mono">{data.slug}</span> · Plan: {data.plan} · Since{' '}
+            {formatDate(data.createdAt)}
+          </p>
+        </Card>
+        <div className="mt-4 flex justify-end">
+          <Button type="submit" loading={save.isPending}>
+            Save changes
+          </Button>
         </div>
-        <p className="text-xs text-neutral-500 sm:col-span-2">
-          Workspace address: <span className="font-mono">{data.slug}</span> · Plan: {data.plan} · Since{' '}
-          {formatDate(data.createdAt)}
-        </p>
-      </Card>
-      <div className="mt-4 flex justify-end">
-        <Button type="submit" loading={save.isPending}>
-          Save changes
-        </Button>
-      </div>
-    </form>
+      </form>
+      <SampleSettings />
+    </>
   );
 }
 

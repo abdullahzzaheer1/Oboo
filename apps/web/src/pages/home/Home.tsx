@@ -1,6 +1,7 @@
 import '@fontsource/kalam/latin-700.css';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { SampleInvite, useCanOpenSample } from '../../components/sample/Sample';
 import { Button, Card, cx } from '../../components/ui';
 import { api, errorMessage } from '../../lib/api';
 import { plural } from '../../lib/format';
@@ -34,6 +35,7 @@ export function Home() {
   const now = new Date();
   const time = timeOfDay(now.getHours());
   const fresh = !!data && isNewCompany(data);
+  const canOpenSample = useCanOpenSample();
 
   return (
     <div className="home space-y-6">
@@ -51,6 +53,8 @@ export function Home() {
         </div>
         <Street />
       </section>
+
+      {fresh && canOpenSample && <SampleInvite />}
 
       <Apps figures={data?.apps} fresh={fresh} />
 

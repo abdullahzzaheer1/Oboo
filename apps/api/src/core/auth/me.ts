@@ -1,6 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { memberships, roles, tenantModules, tenants, users } from '../../db/schema';
+import { memberships, roles, sampleCompanies, tenantModules, tenants, users } from '../../db/schema';
+import { findSample, sampleState } from '../sample/service';
 
 /** The session payload the web app boots from: who am I, which company, what can I use. */
 export async function buildMe(db: Db, userId: string, tenantId: string | null) {
@@ -9,17 +10,40 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
     .from(users)
     .where(eq(users.id, userId));
 
-  const companies = await db
-    .select({ id: tenants.id, name: tenants.name, slug: tenants.slug })
+  const rows = await db
+    .select({
+      id: tenants.id,
+      name: tenants.name,
+      slug: tenants.slug,
+      sampleOf: sampleCompanies.originId,
+      ready: sampleCompanies.readyAt,
+    })
     .from(memberships)
     .innerJoin(tenants, eq(tenants.id, memberships.tenantId))
+    .leftJoin(sampleCompanies, eq(sampleCompanies.sampleId, tenants.id))
     .where(
       and(eq(memberships.userId, userId), eq(memberships.status, 'active'), eq(tenants.status, 'active')),
     )
     .orderBy(asc(tenants.name));
+  // A sample company shows once it is filled.
+  const companies = rows
+    .filter((c) => !c.sampleOf || c.ready)
+    .map(({ id, name, slug, sampleOf }) => ({ id, name, slug, sample: !!sampleOf }));
+
+  const own = await findSample(db, userId);
+  const sample = own ? await sampleState(db, own) : null;
 
   if (!tenantId)
-    return { user, tenant: null, role: null, permissions: [], modules: [], preferences: {}, companies };
+    return {
+      user,
+      tenant: null,
+      role: null,
+      permissions: [],
+      modules: [],
+      preferences: {},
+      companies,
+      sample,
+    };
 
   const [row] = await db
     .select({
@@ -43,7 +67,16 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
     .where(and(eq(memberships.tenantId, tenantId), eq(memberships.userId, userId)));
 
   if (!row)
-    return { user, tenant: null, role: null, permissions: [], modules: [], preferences: {}, companies };
+    return {
+      user,
+      tenant: null,
+      role: null,
+      permissions: [],
+      modules: [],
+      preferences: {},
+      companies,
+      sample,
+    };
 
   const installed = await db
     .select({ key: tenantModules.moduleKey })
@@ -51,13 +84,20 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
     .where(and(eq(tenantModules.tenantId, tenantId), eq(tenantModules.enabled, true)))
     .orderBy(asc(tenantModules.position), asc(tenantModules.moduleKey));
 
+  // In a sample company: the real company it came from, which nothing here ever reaches.
+  const inSample = rows.find((c) => c.id === tenantId)?.sampleOf ?? null;
+  const [origin] = inSample
+    ? await db.select({ id: tenants.id, name: tenants.name }).from(tenants).where(eq(tenants.id, inSample))
+    : [];
+
   return {
     user,
-    tenant: row.tenant,
+    tenant: { ...row.tenant, sample: origin ? { originId: origin.id, originName: origin.name } : null },
     role: { key: row.roleKey, name: row.roleName },
     permissions: row.permissions,
     modules: installed.map((m) => m.key),
     preferences: row.preferences,
     companies,
+    sample,
   };
 }

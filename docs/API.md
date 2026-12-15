@@ -42,10 +42,10 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | Method | Path                   | Notes                                                                                                  |
 | ------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | POST   | `/auth/signup`         | `{ companyName, name, email, password }` creates the tenant, the owner, system roles and the core apps |
-| POST   | `/auth/login`          | `{ email, password, tenantSlug? }`                                                                     |
+| POST   | `/auth/login`          | `{ email, password, tenantSlug? }`. Opens a real company first, never the sample company               |
 | POST   | `/auth/logout`         |                                                                                                        |
-| GET    | `/auth/me`             | User, active tenant, role, permissions, installed modules, preferences, companies                      |
-| POST   | `/auth/switch-company` | `{ tenantId }`. Must be a member                                                                       |
+| GET    | `/auth/me`             | User, active tenant, role, permissions, installed modules, preferences, companies, sample              |
+| POST   | `/auth/switch-company` | `{ tenantId }`. Must be a member. 409 for a sample company that is still being filled                  |
 
 ### Platform
 
@@ -73,6 +73,22 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 - `lowStock`: `{ count, items[6] }`, the emptiest first. `available` is on hand minus what is promised to customers.
 - `deals`: with CRM, `{ count, lateCount, total, openCount, openTotal, items[5] }`. The open deals that should close within 7 days, the late ones included, ordered by closing date. `dueIn` is in days.
 - `recent`: the last five things that happened in the apps you can read.
+
+### Sample company
+
+A made-up pottery shop, "Mitti Mugs (sample)", with a year of work in it, to try every app without touching the real company. It belongs to the person who opened it: nobody else is a member, and nobody can be added. One per person.
+
+| Method | Path             | Permission                           | Notes                                                                                                                  |
+| ------ | ---------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/sample`        | `company.sample` (owners and admins) | Opens it from the current company, with its currency, country, time zone and apps. Returns the state, see below        |
+| POST   | `/sample/next`   | signed in                            | Fills the next step and returns the state. While another request fills, it returns at once with `busy: true`           |
+| POST   | `/sample/remove` | signed in                            | Removes your sample company with everything in it. Whoever was in it goes back to the real company. Returns `/auth/me` |
+
+The state is `{ id, name, originId, originName, steps[{ key, label }], done, ready, busy }`. The steps are the ones the apps allow, in order: `contacts`, `products`, `purchases` (Purchase), `deals` (CRM), `sales` (Sales), `money` (Sales with Inventory or Accounting), `notes`. Call `/sample/next` until `ready`, then `/auth/switch-company`.
+
+- Each step makes its records through the app's own routes, with a session of the person that lives only for that step. Then the times of what it made move back to the day it happened in the story, from 12 months ago to today. Posted journal entries keep their times: their dates come from the invoices and payments.
+- `POST /sample` again: a ready or busy sample is returned as it is; one that stopped halfway is removed and opened afresh. A step that fails removes the sample (500 `sample_failed`), and nothing else is changed.
+- In the sample company, `/auth/me` has `tenant.sample: { originId, originName }`, and `POST /users` and `POST /sample` are refused. `/auth/me` always has `sample`: your sample's state, or null. `companies[].sample` marks it, and a sample still being filled isn't listed.
 
 ### Contacts and products
 

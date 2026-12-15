@@ -47,6 +47,13 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 - **CRM reports:** open deals by stage and by closing month, win rate, wins by source and why deals were lost.
 - **CRM everywhere:** Home shows the deals that should close this week, the late ones first. A contact's page lists its deals by stage and adds a new one. Settings → Apps links to the CRM setup. Confirming a quotation made from a deal wins the deal. Losing a deal offers the company's own reasons.
 - **Notes and follow-ups on every record:** a note for the team, or a call, email, meeting or to-do for a day and a person. Each record shows them next to its history. "Follow-ups" in the top bar lists what is due today and what is late, and opens the record.
+- **A sample shop to try every app** (`/sample`, for the owner and admins):
+  - While a company is empty, Home offers "Open the sample shop". The same button is always in Settings → Company.
+  - It opens "Mitti Mugs (sample)", a made-up pottery shop with 12 customers, 3 vendors, 14 products, 14 deals, about 60 orders and 8 purchases from the last 12 months, with their deliveries, invoices, payments, notes and follow-ups. Some invoices are late or part paid, and three products are running low.
+  - It is filled through the same steps a person would take, so the books balance and the stock adds up. A window ticks off each step while it fills.
+  - It uses the company's currency, country, time zone and apps, and only the apps that are switched on get data.
+  - A yellow strip on every page says it is made up, leads back to the real company and removes it. The company menu marks it "Made up".
+  - Each person has at most one. Nobody else can open it, and nobody can be added to it. Removing it deletes only the sample.
 
 ### Changed
 
@@ -64,6 +71,8 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 - **New look:** orange and white replace the cyan theme, in the buttons, links and tabs.
 - **App icons:** each of the 13 apps has its own colourful icon, used on the home screen, the app switcher, the sign-up page and Settings.
 - **Status colours:** "Sent", "Ready" and "Open" are blue and warnings are yellow, so they don't look like the orange brand colour. Success messages are teal.
+- Signing in opens a real company, not the sample shop. `/auth/me` and the company list say which company is a sample.
+- Posted journal entries and their lines can't be deleted in the database, not even by the platform. The only exception is removing a sample company as a whole (migrations `0005` and `0006`).
 
 ### Fixed
 
@@ -71,6 +80,7 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 - Orders, invoices and bills saved without a date get the company's day, not the server's. A shop in Karachi no longer saw "Dec 14" next to "Confirmed Dec 15".
 - Only colleagues of the same company can be made owner of a deal.
 - The heading of a board column is only the stage name, so screen readers no longer read the buttons in it as part of the name.
+- After switching company from the menu, the screen shows the new company at once instead of the old one's figures until a reload.
 
 ## [0.1.0] - 2026-12-13
 

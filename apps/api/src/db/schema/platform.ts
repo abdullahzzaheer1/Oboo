@@ -8,6 +8,7 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -135,4 +136,36 @@ export const sessions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('sessions_token_hash_uq').on(t.tokenHash), index('sessions_user_idx').on(t.userId)],
+);
+
+/**
+ * A made-up sample company that one person opened to try the apps. It is a tenant like any other, but only
+ * its maker is a member, and removing it deletes the whole tenant. Platform code only: the column is not
+ * called `tenant_id`, so the tenant role never gets to change it.
+ */
+export const sampleCompanies = pgTable(
+  'sample_companies',
+  {
+    sampleId: uuid('sample_id')
+      .primaryKey()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    /** The real company it was opened from. */
+    originId: uuid('origin_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** How many of the filling steps are done. The company opens once all are. */
+    stepsDone: integer('steps_done').notNull().default(0),
+    /** Set while a step runs, so that two requests never fill the same company at once. */
+    busyUntil: timestamp('busy_until', { withTimezone: true }),
+    /** When the last step was done. Until then the company is hidden and can't be opened. */
+    readyAt: timestamp('ready_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('sample_companies_user_uq').on(t.userId),
+    check('sample_companies_not_itself_ck', sql`sample_id <> origin_id`),
+  ],
 );

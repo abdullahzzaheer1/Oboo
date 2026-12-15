@@ -10,6 +10,8 @@ PostgreSQL 15+ in production. Development and tests use PGlite, the same engine 
 - `0002_low_stock_level.sql` adds the optional low stock level to products.
 - `0003_notes_and_follow_ups.sql` adds notes and follow-ups on records.
 - `0004_crm_setup.sql` adds each company's own CRM setup (`crm_setups`) and the new deal columns. Won and lost deals get `closed_at` from their last change.
+- `0005_sample_companies.sql` adds `sample_companies`, and hand-written triggers that stop posted journal entries and their lines from being deleted, except while a sample company is removed.
+- `0006_sample_ready.sql` adds `sample_companies.ready_at`. It is its own migration because 0005 had already reached local databases.
 
 ## Conventions
 
@@ -35,6 +37,8 @@ erDiagram
   users ||--o{ sessions : opens
   tenants ||--o{ tenant_modules : installs
   tenants ||--o{ audit_logs : records
+  users ||--o| sample_companies : "opens one"
+  tenants ||--o| sample_companies : "is a sample of"
 
   partners ||--o{ crm_leads : "customer of"
   crm_stages ||--o{ crm_leads : groups
@@ -71,13 +75,14 @@ erDiagram
 
 ### Platform (global, not tenant-scoped)
 
-| Table         | Purpose                           | Key columns                                                                                                                                                        |
-| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tenants`     | A company (workspace)             | `slug` (unique), `name`, `industry`, `plan`, `status`, `setup_completed`, `settings jsonb` (currency, country, timezone, fiscalYearStartMonth, allowNegativeStock) |
-| `users`       | A global identity                 | `email` (unique on `lower(email)`), `name`, `password_hash` (scrypt), `is_active`, `last_login_at`                                                                 |
-| `memberships` | A user's access to a tenant       | `(tenant_id, user_id)` unique, `role_id`, `status`, `preferences jsonb` (personal launcher order)                                                                  |
-| `roles`       | A named permission set per tenant | `key` (owner, admin, manager, user, viewer), `permissions text[]` with wildcards (`*`, `crm.*`, `*.read`)                                                          |
-| `sessions`    | Login sessions                    | `token_hash` (SHA-256 of an opaque token), `tenant_id` (the active company), `expires_at`, `ip`, `user_agent`                                                      |
+| Table              | Purpose                                          | Key columns                                                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tenants`          | A company (workspace)                            | `slug` (unique), `name`, `industry`, `plan`, `status`, `setup_completed`, `settings jsonb` (currency, country, timezone, fiscalYearStartMonth, allowNegativeStock)                                                                                     |
+| `users`            | A global identity                                | `email` (unique on `lower(email)`), `name`, `password_hash` (scrypt), `is_active`, `last_login_at`                                                                                                                                                     |
+| `memberships`      | A user's access to a tenant                      | `(tenant_id, user_id)` unique, `role_id`, `status`, `preferences jsonb` (personal launcher order)                                                                                                                                                      |
+| `roles`            | A named permission set per tenant                | `key` (owner, admin, manager, user, viewer), `permissions text[]` with wildcards (`*`, `crm.*`, `*.read`)                                                                                                                                              |
+| `sessions`         | Login sessions                                   | `token_hash` (SHA-256 of an opaque token), `tenant_id` (the active company), `expires_at`, `ip`, `user_agent`                                                                                                                                          |
+| `sample_companies` | A made-up company someone opened to try the apps | `sample_id` (the company, primary key), `origin_id` (the real company it came from), `user_id` (unique: one per person), `steps_done`, `busy_until` (while a step fills it), `ready_at`. No `tenant_id` column, so no RLS: only platform code reads it |
 
 ### Core (tenant-scoped)
 
@@ -150,7 +155,7 @@ Posting rules:
 | `notes`      | A note on any record: `entity` (contact, product, lead, sale_order, purchase_order, transfer, invoice), `entity_id`, `text`, `created_by`                                           |
 | `follow_ups` | Something to do for a record: `entity`, `entity_id`, `kind` (call, email, meeting, todo), `text`, `due_date` (a day in the company's calendar), `assignee_id`, `done_at`, `done_by` |
 
-`entity_id` has no foreign key, because it points into seven tables. The API checks that the record exists in the same company before it writes, and records of these types are never deleted: contacts and products are archived, documents are cancelled. The history of a record is put together when it is read, from these two tables and `audit_logs`.
+`entity_id` has no foreign key, because it points into seven tables. The API checks that the record exists in the same company before it writes, and records of these types are never deleted: contacts and products are archived, documents are cancelled. The one exception is removing a sample company, which deletes the whole company. The history of a record is put together when it is read, from these two tables and `audit_logs`.
 
 ## Row-level security
 
@@ -167,7 +172,8 @@ From `0001_security_and_integrity.sql`:
   - `audit_logs`: `UPDATE` and `DELETE` revoked.
 - Accounting triggers:
   - `oboo_assert_entry_balanced`, as deferred constraint triggers on entries and lines, rejects at commit any posted entry whose debits ≠ credits;
-  - the `journal_*_immutable` triggers block changes to posted rows.
+  - the `journal_*_immutable` triggers block changes to posted rows;
+  - since `0005`, the `journal_*_no_delete` triggers block deleting posted entries and their lines. The one exception is removing a sample company: in that transaction, platform code sets `oboo.removing_tenant` to the sample's id, and only rows of that company may go. Deleting a real company with posted entries is refused.
 
 The test `has row-level security enabled on every table with a tenant_id column` fails the build if a new table is missing its policy.
 

@@ -36,6 +36,20 @@
       "when": 1797334596567,
       "tag": "0004_crm_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797341853349,
+      "tag": "0005_sample_companies",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797344015466,
+      "tag": "0006_sample_ready",
+      "breakpoints": true
     }
   ]
 }

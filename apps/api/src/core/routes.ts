@@ -19,9 +19,10 @@ import { buildMe } from './auth/me';
 import { hashPassword } from './auth/password';
 import { requireAuth, requirePermission, requireTenant } from './auth/guards';
 import { dashboard } from './dashboard';
-import { badRequest, conflict, notFound } from './errors';
+import { badRequest, conflict, forbidden, notFound } from './errors';
 import { audit } from './helpers';
 import { installedModules, installModules, uninstallModule } from './modules-service';
+import { sampleCompany } from './sample/service';
 import { inTenant } from './tenancy';
 
 export async function coreRoutes(app: FastifyInstance) {
@@ -177,6 +178,8 @@ export async function coreRoutes(app: FastifyInstance) {
   app.post('/users', { preHandler: requirePermission('users.manage') }, async (req, reply) => {
     const input = userCreateSchema.parse(req.body);
     const tenantId = req.auth!.tenantId!;
+    if (await sampleCompany(app.db, tenantId))
+      throw forbidden('The sample shop is only for you. Add people to your own company instead.');
     const passwordHash = await hashPassword(input.password, app.config.scryptCost);
     const user = await app.db.transaction(async (tx) => {
       const [role] = await tx

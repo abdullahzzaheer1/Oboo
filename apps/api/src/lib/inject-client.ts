@@ -1,6 +1,7 @@
 /**
- * Minimal in-process HTTP client over fastify.inject() with a cookie jar. Used by the test suite
- * and the demo seed, so both exercise the real routes, guards and RLS - never a back door.
+ * Minimal in-process HTTP client over fastify.inject() with a cookie jar, or a bearer token. Used by the test
+ * suite, the demo seed and the sample company, so all of them go through the real routes, guards and RLS - never
+ * a back door.
  */
 import { BRAND } from '@oboo/shared';
 import type { FastifyInstance } from 'fastify';
@@ -8,7 +9,10 @@ import type { FastifyInstance } from 'fastify';
 export class InjectClient {
   private cookie: string | null = null;
 
-  constructor(private readonly app: FastifyInstance) {}
+  constructor(
+    private readonly app: FastifyInstance,
+    private readonly bearer?: string,
+  ) {}
 
   async request<T = any>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body?: unknown) {
     const res = await this.app.inject({
@@ -16,6 +20,7 @@ export class InjectClient {
       url,
       payload: body === undefined ? undefined : (body as object),
       headers: {
+        ...(this.bearer ? { authorization: `Bearer ${this.bearer}` } : {}),
         ...(this.cookie ? { cookie: this.cookie } : {}),
         ...(method === 'GET' ? {} : { [BRAND.csrfHeader]: '1' }),
       },

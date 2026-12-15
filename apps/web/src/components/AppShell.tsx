@@ -1,14 +1,13 @@
 import { MODULE_MAP } from '@oboo/shared';
-import { useQueryClient } from '@tanstack/react-query';
-import { Building, ChevronDown, LayoutGrid, LogOut, Settings } from 'lucide-react';
+import { Building, ChevronDown, LayoutGrid, LogOut, Settings, Store } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { api } from '../lib/api';
 import { appForPath, appPath } from '../lib/apps';
 import { useOutsideClose } from '../lib/hooks';
-import { useSession, type Me } from '../lib/session';
+import { useSession } from '../lib/session';
 import { AppIcon } from './AppIcon';
 import { LogoMark } from './Logo';
+import { SampleStrip, useSwitchCompany } from './sample/Sample';
 import { MyFollowUps } from './screens/MyFollowUps';
 import '../pages/landing/brush.css';
 import './screens/screens.css';
@@ -47,18 +46,15 @@ function AppSwitcher() {
 }
 
 function UserMenu() {
-  const { me, logout, setMe, can } = useSession();
+  const { me, logout, can } = useSession();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const switchCompany = useSwitchCompany();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClose(open, () => setOpen(false));
   if (!me) return null;
   const switchTo = async (tenantId: string) => {
-    const next = await api.post<Me>('/auth/switch-company', { tenantId });
-    queryClient.clear();
-    setMe(next);
     setOpen(false);
-    navigate('/');
+    await switchCompany(tenantId);
   };
   return (
     <div ref={ref} className="relative">
@@ -91,7 +87,17 @@ function UserMenu() {
                     c.id === me.tenant?.id && 'font-medium text-brand-800',
                   )}
                 >
-                  <Building className="size-4" /> {c.name}
+                  {c.sample ? (
+                    <Store className="size-4 text-amber-700" aria-hidden />
+                  ) : (
+                    <Building className="size-4" aria-hidden />
+                  )}
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  {c.sample && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                      Made up
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -145,6 +151,7 @@ export function AppShell() {
           <UserMenu />
         </div>
       </header>
+      <SampleStrip />
       <main className="mx-auto max-w-7xl px-4 pb-10 pt-5">
         <Outlet />
       </main>

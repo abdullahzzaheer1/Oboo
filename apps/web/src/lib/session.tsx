@@ -1,4 +1,4 @@
-import { hasPermission, type ModuleKey } from '@oboo/shared';
+import { hasPermission, type ModuleKey, type SampleState } from '@oboo/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { api, ApiError } from './api';
@@ -19,12 +19,16 @@ export interface Me {
       fiscalYearStartMonth?: number;
       allowNegativeStock?: boolean;
     };
+    /** Set in a sample company: the real company it was opened from. */
+    sample: { originId: string; originName: string } | null;
   } | null;
   role: { key: string; name: string } | null;
   permissions: string[];
   modules: ModuleKey[];
   preferences: { appOrder?: ModuleKey[] };
-  companies: { id: string; name: string; slug: string }[];
+  companies: { id: string; name: string; slug: string; sample: boolean }[];
+  /** The sample company this person opened, if there is one. */
+  sample: SampleState | null;
 }
 
 interface Session {
