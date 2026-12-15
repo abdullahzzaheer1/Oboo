@@ -29,10 +29,22 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - Products that are running low, and what is on the way.
   - People see only the figures and activity of the apps their role can read.
 - **Low stock level** on products. Existing products have none, and warn only when they run out.
+- **App screens in the drawn style of the home screen:**
+  - Each app has its own colour, drawing and one sentence about what needs attention.
+  - Orders, invoices, deals and transfers show their steps as a road: a van for a sale, a truck for a purchase, a scooter for a deal and a coin for an invoice, which stops part of the way when part is paid. One button does the next step, and the line next to it says what is still to do.
+  - Contacts, products, deals and transfers open on their own page instead of a small window, with everything that belongs to them.
+  - Search, filters and counts in every list, kept in the address, so Back returns to the same list.
+  - CRM: a board and a list, sorting, lost deals that can be found and opened again, a stage of your own, and a short celebration when a deal is won.
+  - On a phone, lists and order lines turn into cards, a swipe scrolls the board, and holding a card picks it up. The arrow keys move a card on the board.
+- **Notes and follow-ups on every record:** a note for the team, or a call, email, meeting or to-do for a day and a person. Each record shows them next to its history. "Follow-ups" in the top bar lists what is due today and what is late, and opens the record.
 
 ### Changed
 
 - `GET /dashboard` returns `apps`, `sales`, `unpaid`, `lowStock` and `recent` instead of `kpis`.
+- Lists return `next` (the next follow-up) for each row, and most return `counts`. Orders and invoices can be filtered by what they wait for (`show=`). See [API](docs/API.md#lists).
+- `GET /crm/leads` leaves out lost deals unless `status=lost` or `status=all` is asked for. A lost deal no longer takes a place in its column, and moving it opens it again.
+- Stock history says which transfer and which contact each move belongs to, and counts show `(+46)` instead of `(+46.000)`.
+- The amount at the top of an order or invoice is exact, such as $85.50. Deals stay rounded.
 - The time zone in Settings → Company is a list, because it now decides which day a sale belongs to.
 - **One page instead of a four-step wizard:** it replaces the old sign-up form and setup wizard. The time zone comes from the device, and the fiscal year starts in January. Both can be changed in Settings → Company.
 - A lost connection now says so, instead of "Failed to fetch".
@@ -44,6 +56,8 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 ### Fixed
 
 - Settings → Apps no longer runs off the right edge at phone size.
+- Orders, invoices and bills saved without a date get the company's day, not the server's. A shop in Karachi no longer saw "Dec 14" next to "Confirmed Dec 15".
+- Only colleagues of the same company can be made owner of a deal.
 
 ## [0.1.0] - 2026-12-13
 

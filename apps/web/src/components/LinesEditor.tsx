@@ -3,7 +3,7 @@ import { fromCents, lineSubtotalCents, taxCents } from '@oboo/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Trash } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatMoney } from '../lib/format';
+import { formatMoney, formatQty } from '../lib/format';
 import type { DocLine, List, Product } from '../lib/types';
 import { Button, Input, Select } from './ui';
 
@@ -45,7 +45,7 @@ export const linesPayload = (lines: DraftLine[]) =>
     taxRate: Number(l.taxRate),
   }));
 
-export function totals(lines: { quantity: string; unitPrice: string; taxRate: string }[]) {
+function totals(lines: { quantity: string; unitPrice: string; taxRate: string }[]) {
   let untaxed = 0;
   let tax = 0;
   for (const l of lines) {
@@ -56,7 +56,7 @@ export function totals(lines: { quantity: string; unitPrice: string; taxRate: st
   return { untaxed: fromCents(untaxed), tax: fromCents(tax), total: fromCents(untaxed + tax) };
 }
 
-export function TotalsBox({
+function TotalsBox({
   untaxed,
   tax,
   total,
@@ -117,9 +117,9 @@ export function LinesEditor({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-left text-xs font-medium uppercase tracking-wide text-neutral-500">
+      <div className="sm:overflow-x-auto">
+        <table className="sc-lines w-full text-sm sm:min-w-[720px]">
+          <thead className="text-left text-sm font-medium text-neutral-600">
             <tr>
               <th className="pb-2 pr-2">Product</th>
               <th className="pb-2 pr-2">Description</th>
@@ -133,7 +133,7 @@ export function LinesEditor({
           <tbody>
             {lines.map((l) => (
               <tr key={l.key} className="align-top">
-                <td className="py-1 pr-2">
+                <td data-label="Product" data-full="" className="py-1 pr-2">
                   <Select
                     aria-label="Product"
                     value={l.productId ?? ''}
@@ -148,59 +148,63 @@ export function LinesEditor({
                     ))}
                   </Select>
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Description" data-full="" className="py-1 pr-2">
                   <Input
                     aria-label="Description"
                     value={l.description}
                     onChange={(e) => update(l.key, { description: e.target.value })}
-                    placeholder="What are you selling?"
+                    placeholder="What is it?"
                   />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Qty" className="py-1 pr-2">
                   <Input
                     aria-label="Quantity"
                     type="number"
-                    min="0"
+                    min="0.001"
                     step="any"
+                    required
                     className="text-right"
                     value={l.quantity}
                     onChange={(e) => update(l.key, { quantity: e.target.value })}
                   />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Unit price" className="py-1 pr-2">
                   <Input
                     aria-label="Unit price"
                     type="number"
                     min="0"
                     step="0.01"
+                    required
                     className="text-right"
                     value={l.unitPrice}
                     onChange={(e) => update(l.key, { unitPrice: e.target.value })}
                   />
                 </td>
-                <td className="py-1 pr-2">
+                <td data-label="Tax %" className="py-1 pr-2">
                   <Input
                     aria-label="Tax rate"
                     type="number"
                     min="0"
                     max="100"
                     step="any"
+                    required
                     className="text-right"
                     value={l.taxRate}
                     onChange={(e) => update(l.key, { taxRate: e.target.value })}
                   />
                 </td>
-                <td className="py-3 text-right tabular-nums text-neutral-700">
+                <td data-label="Subtotal" className="py-3 text-right tabular-nums text-neutral-800">
                   {formatMoney(
                     fromCents(lineSubtotalCents(Number(l.quantity) || 0, Number(l.unitPrice) || 0)),
                     currency,
                   )}
                 </td>
-                <td className="py-1 pl-1">
+                <td data-remove="" className="py-1 pl-1">
                   <button
+                    type="button"
                     onClick={() => onChange(lines.filter((x) => x.key !== l.key))}
                     disabled={lines.length === 1}
-                    className="rounded-md p-2 text-neutral-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                    className="rounded-md p-3 text-neutral-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
                     aria-label="Remove line"
                   >
                     <Trash className="size-4" />
@@ -212,7 +216,7 @@ export function LinesEditor({
         </table>
       </div>
       <div className="flex flex-wrap items-start gap-4">
-        <Button variant="secondary" size="sm" onClick={() => onChange([...lines, newLine()])}>
+        <Button variant="secondary" className="h-11" onClick={() => onChange([...lines, newLine()])}>
           <Plus className="size-4" /> Add a line
         </Button>
         <TotalsBox {...t} currency={currency} />
@@ -221,31 +225,49 @@ export function LinesEditor({
   );
 }
 
-export function LinesTable({ lines, currency }: { lines: DocLine[]; currency: string }) {
+/** The lines of a saved document, and what they add up to. */
+export function DocLines({
+  doc: { lines, currency, amountUntaxed, amountTax, amountTotal },
+}: {
+  doc: { lines: DocLine[]; currency: string; amountUntaxed: string; amountTax: string; amountTotal: string };
+}) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-b border-neutral-200 text-left text-xs font-medium uppercase tracking-wide text-neutral-500">
-          <tr>
-            <th className="pb-2">Description</th>
-            <th className="pb-2 text-right">Qty</th>
-            <th className="pb-2 text-right">Unit price</th>
-            <th className="pb-2 text-right">Tax</th>
-            <th className="pb-2 text-right">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-neutral-100">
-          {lines.map((l) => (
-            <tr key={l.id}>
-              <td className="py-2.5 text-neutral-800">{l.description}</td>
-              <td className="py-2.5 text-right tabular-nums">{Number(l.quantity)}</td>
-              <td className="py-2.5 text-right tabular-nums">{formatMoney(l.unitPrice, currency)}</td>
-              <td className="py-2.5 text-right tabular-nums">{Number(l.taxRate)}%</td>
-              <td className="py-2.5 text-right tabular-nums">{formatMoney(l.subtotal, currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <ul className="divide-y divide-neutral-100">
+        {lines.map((line) => (
+          <li key={line.id} className="flex items-center gap-4 py-3">
+            <span className="sc-count">{formatQty(line.quantity)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-neutral-900 [overflow-wrap:anywhere]">
+                {line.description}
+              </span>
+              <span className="text-sm text-neutral-600">
+                {formatMoney(line.unitPrice, currency)} each
+                {Number(line.taxRate) > 0 && `, plus ${formatQty(line.taxRate)}% tax`}
+              </span>
+            </span>
+            <span className="font-medium tabular-nums">{formatMoney(line.subtotal, currency)}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-2 space-y-1 border-t border-neutral-200 pt-4">
+        {Number(amountTax) > 0 && (
+          <>
+            <div className="flex justify-between text-sm text-neutral-700">
+              <dt>Without tax</dt>
+              <dd className="tabular-nums">{formatMoney(amountUntaxed, currency)}</dd>
+            </div>
+            <div className="flex justify-between text-sm text-neutral-700">
+              <dt>Tax</dt>
+              <dd className="tabular-nums">{formatMoney(amountTax, currency)}</dd>
+            </div>
+          </>
+        )}
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="font-medium">Total</dt>
+          <dd className="text-2xl font-semibold tabular-nums">{formatMoney(amountTotal, currency)}</dd>
+        </div>
+      </dl>
+    </>
   );
 }

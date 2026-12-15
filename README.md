@@ -11,7 +11,8 @@ Oboo is an original, clean-room implementation inspired by the workflows of ERP 
 - **Sign up by building your shop.** Choose an industry preset (retail, manufacturing, distribution, services, hospitality, custom), then tap or drag apps into a drawn building. Required apps are added automatically, and an app can't be removed while another app depends on it. One short form later the workspace is open.
 - **Home screen.** Sales by day and month, unpaid invoices, products running low and recent activity, limited to what each role may see.
 - **Personal launcher.** Each user can rearrange the apps on their home screen. Admins set the company default order in Settings.
-- **Lead to cash:** CRM kanban (drag cards between stages) → quotation → sales order → delivery → invoice → payment.
+- **Lead to cash:** CRM board (drag cards between stages, also by touch and keyboard) → quotation → sales order → delivery → invoice → payment. Every document shows its steps as a road, and one button for the next step.
+- **Notes and follow-ups on every record.** Calls, emails, meetings and to-dos with a day and a person. "Follow-ups" in the top bar shows what is due today and what is late.
 - **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
 - **Real double-entry accounting.** A starter chart of accounts and journals. The database itself rejects unbalanced or edited posted entries.
 - **Inventory ledger.** Stock moves and quants, protection against negative stock, physical-count adjustments, and incoming/outgoing forecasts.
@@ -89,7 +90,7 @@ These are tracked in the roadmap. In summary:
 - Amounts have two decimals, so currencies that use three (such as the Kuwaiti dinar) are rounded to two.
 - Purchase orders can't be edited after they are saved. Cancel the draft and create a new one.
 - Users are added with a temporary password. Email invitations, password reset and 2FA aren't built yet.
-- There's no file storage, email sending or background job queue yet.
+- There's no file storage, email sending or background job queue yet. Quotations and invoices can't be emailed or printed as PDF yet.
 - A single warehouse is seeded. Multi-warehouse routes, lots and serials are planned.
 - The name "Oboo" hasn't been trademark-cleared. See [Commercialization](docs/COMMERCIALIZATION.md).
 

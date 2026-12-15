@@ -1,362 +1,282 @@
-import { useQuery } from '@tanstack/react-query';
-import { Boxes, PackageCheck } from 'lucide-react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Boxes, PackageCheck, Truck } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
-import {
-  Badge,
-  Button,
-  cx,
-  DataTable,
-  EmptyState,
-  Field,
-  Input,
-  Modal,
-  PageHeader,
-  PageLoader,
-  StatusBadge,
-  Tabs,
-} from '../../components/ui';
+import { Band } from '../../components/screens/Band';
+import { Due } from '../../components/screens/follow';
+import { MiniSteps } from '../../components/screens/Journey';
+import { Failed } from '../../components/screens/RecordPage';
+import { Records, RowTitle, type Col } from '../../components/screens/Records';
+import { transferRoad } from '../../components/screens/steps';
+import { Chip, NoMatch, Pills, SearchBox, Tools } from '../../components/screens/tools';
+import { Badge, Button, cx, EmptyState, PageLoader } from '../../components/ui';
 import { api } from '../../lib/api';
-import { formatDate, formatQty } from '../../lib/format';
-import { useApiMutation } from '../../lib/hooks';
+import { formatDate, formatQty, plural } from '../../lib/format';
+import { pathOf, useFilters } from '../../lib/records';
 import { useSession } from '../../lib/session';
-import type { List, StockRow, Transfer, TransferDetail } from '../../lib/types';
+import type { List, StockRow, Transfer } from '../../lib/types';
+import { CountStock, MoveQty, moveText, Shelf, useMoves, useStock } from './stock';
 
-type Tab = 'stock' | 'transfers' | 'history';
-const KIND_LABELS: Record<Transfer['kind'], string> = {
-  receipt: 'Receipt',
-  delivery: 'Delivery',
-  internal: 'Internal',
-  adjustment: 'Adjustment',
-};
-const invalidate = [['inventory'], ['products'], ['dashboard'], ['sales'], ['purchase']];
+const START = { tab: 'stock', find: '', low: '', kind: '', todo: '' };
+type Filters = typeof START;
+interface TabProps {
+  f: Filters;
+  setFilters: (patch: Partial<Filters>) => void;
+}
 
 export function Inventory() {
-  const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab) || 'stock';
-  return (
-    <>
-      <PageHeader title="Inventory" subtitle="Stock on hand, receipts and deliveries">
-        <Tabs
-          value={tab}
-          onChange={(t) => setParams(t === 'stock' ? {} : { tab: t })}
-          items={[
-            { value: 'stock', label: 'Stock' },
-            { value: 'transfers', label: 'Transfers' },
-            { value: 'history', label: 'Move history' },
-          ]}
-        />
-      </PageHeader>
-      {tab === 'stock' && <StockTab />}
-      {tab === 'transfers' && <TransfersTab />}
-      {tab === 'history' && <HistoryTab />}
-    </>
-  );
-}
-
-function Qty({ value, uom, muted }: { value: string; uom?: string; muted?: boolean }) {
-  const n = Number(value);
-  return (
-    <span
-      className={cx(
-        n < 0 ? 'font-medium text-rose-600' : muted && n === 0 ? 'text-neutral-400' : 'text-neutral-800',
-      )}
-    >
-      {formatQty(value)}
-      {uom && <span className="ml-1 text-xs text-neutral-400">{uom}</span>}
-    </span>
-  );
-}
-
-function StockTab() {
   const { can } = useSession();
-  const { data, isLoading } = useQuery({
-    queryKey: ['inventory', 'stock'],
-    queryFn: () => api.get<List<StockRow>>('/inventory/stock'),
-  });
-  const [adjusting, setAdjusting] = useState<{ row: StockRow; counted: string } | null>(null);
-  const adjust = useApiMutation(
-    (v: { productId: string; countedQuantity: number }) => api.post('/inventory/adjustments', v),
-    {
-      invalidate,
-      success: 'Stock updated',
-      onSuccess: () => setAdjusting(null),
-    },
-  );
-  if (isLoading) return <PageLoader />;
+  const [f, setFilters] = useFilters(START);
+  const [counting, setCounting] = useState(false);
+  const { data: stock } = useStock();
+  const low = stock?.filter((r) => r.low).length ?? 0;
   return (
     <>
-      <DataTable
-        rows={(data?.items ?? []).map((r) => ({ ...r, id: r.productId }))}
-        empty={
-          <EmptyState
-            icon={<Boxes className="size-5" />}
-            title="No stocked products"
-            text='Create a product of type "Stocked product" to track its quantity here.'
-          />
+      <Band
+        app="inventory"
+        title="Stock"
+        news={
+          low ? (
+            <>
+              <b>{plural(low, 'product')}</b> {low === 1 ? 'is' : 'are'} running low.
+            </>
+          ) : stock?.length ? (
+            'Nothing is running low.'
+          ) : (
+            'What you have, what comes in and what goes out.'
+          )
         }
-        columns={[
-          {
-            key: 'name',
-            header: 'Product',
-            render: (r) => (
-              <span>
-                <span className="font-medium text-neutral-900">{r.name}</span>
-                {r.sku && <span className="ml-2 font-mono text-xs text-neutral-400">{r.sku}</span>}
-              </span>
-            ),
-          },
-          {
-            key: 'onHand',
-            header: 'On hand',
-            align: 'right',
-            render: (r) => <Qty value={r.onHand} uom={r.uom} />,
-          },
-          {
-            key: 'incoming',
-            header: 'Incoming',
-            align: 'right',
-            render: (r) => <Qty value={r.incoming} muted />,
-          },
-          {
-            key: 'outgoing',
-            header: 'Outgoing',
-            align: 'right',
-            render: (r) => <Qty value={r.outgoing} muted />,
-          },
-          {
-            key: 'forecast',
-            header: 'Forecast',
-            align: 'right',
-            render: (r) => <Qty value={String(Number(r.onHand) + Number(r.incoming) - Number(r.outgoing))} />,
-          },
-          ...(can('inventory.write')
-            ? [
-                {
-                  key: 'adjust',
-                  header: '',
-                  align: 'right' as const,
-                  render: (r: StockRow) => (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setAdjusting({ row: r, counted: String(Number(r.onHand)) })}
-                    >
-                      Adjust
-                    </Button>
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        actions={
+          can('inventory.write') &&
+          !!stock?.length && (
+            <Button className="h-11" onClick={() => setCounting(true)}>
+              <Boxes className="size-4" aria-hidden />
+              Count stock
+            </Button>
+          )
+        }
       />
-      <Modal
-        open={!!adjusting}
-        onClose={() => setAdjusting(null)}
-        title={`Count ${adjusting?.row.name ?? ''}`}
-        footer={
-          <Button
-            loading={adjust.isPending}
-            onClick={() =>
-              adjusting &&
-              adjust.mutate({
-                productId: adjusting.row.productId,
-                countedQuantity: Number(adjusting.counted),
-              })
-            }
-            disabled={!adjusting || adjusting.counted === '' || Number(adjusting.counted) < 0}
-          >
-            Apply count
-          </Button>
-        }
-      >
-        {adjusting && (
-          <div className="space-y-3">
-            <p className="text-sm text-neutral-600">
-              The system shows{' '}
-              <strong>
-                {formatQty(adjusting.row.onHand)} {adjusting.row.uom}
-              </strong>{' '}
-              in stock. Enter what you physically counted; the difference is recorded as an inventory
-              adjustment.
-            </p>
-            <Field label="Counted quantity">
-              {(id) => (
-                <Input
-                  id={id}
-                  type="number"
-                  min="0"
-                  step="any"
-                  autoFocus
-                  value={adjusting.counted}
-                  onChange={(e) => setAdjusting({ ...adjusting, counted: e.target.value })}
-                />
-              )}
-            </Field>
-          </div>
-        )}
-      </Modal>
-    </>
-  );
-}
-
-function TransfersTab() {
-  const { can } = useSession();
-  const [kind, setKind] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const { data, isLoading } = useQuery({
-    queryKey: ['inventory', 'transfers', kind],
-    queryFn: () => api.get<List<Transfer>>(`/inventory/transfers?limit=100${kind ? `&kind=${kind}` : ''}`),
-  });
-  const detail = useQuery({
-    queryKey: ['inventory', 'transfer', openId],
-    queryFn: () => api.get<TransferDetail>(`/inventory/transfers/${openId}`),
-    enabled: !!openId,
-  });
-  const act = useApiMutation(
-    ({ id, name }: { id: string; name: 'validate' | 'cancel' }) =>
-      api.post<TransferDetail>(`/inventory/transfers/${id}/${name}`),
-    {
-      invalidate,
-      success: (t) => `${t.number} ${t.status === 'done' ? 'validated' : t.status}`,
-      onSuccess: () => setOpenId(null),
-    },
-  );
-  const writable = can('inventory.write');
-
-  return (
-    <>
-      <div className="mb-4">
-        <Tabs
-          value={kind}
-          onChange={setKind}
+      <div className="mt-5">
+        <Pills
+          value={f.tab}
+          // Each tab has its own search.
+          onChange={(tab) => setFilters({ ...START, tab })}
           items={[
-            { value: '', label: 'All' },
-            { value: 'receipt', label: 'Receipts' },
-            { value: 'delivery', label: 'Deliveries' },
+            { value: 'stock', label: 'On the shelf' },
+            { value: 'transfers', label: 'In and out' },
+            { value: 'history', label: 'History' },
           ]}
         />
       </div>
-      {isLoading ? (
-        <PageLoader />
+      {f.tab === 'transfers' ? (
+        <TransfersTab f={f} setFilters={setFilters} />
+      ) : f.tab === 'history' ? (
+        <HistoryTab />
       ) : (
-        <DataTable
-          rows={data?.items ?? []}
-          onRowClick={(t) => setOpenId(t.id)}
-          empty={
-            <EmptyState
-              icon={<PackageCheck className="size-5" />}
-              title="No transfers"
-              text="Receipts and deliveries are created automatically when purchase and sales orders are confirmed."
-            />
-          }
-          columns={[
-            {
-              key: 'number',
-              header: 'Reference',
-              render: (t) => (
-                <span className="font-mono text-xs font-medium text-neutral-900">{t.number}</span>
-              ),
-            },
-            {
-              key: 'kind',
-              header: 'Type',
-              render: (t) => (
-                <Badge tone={t.kind === 'receipt' ? 'brand' : 'neutral'}>{KIND_LABELS[t.kind]}</Badge>
-              ),
-            },
-            { key: 'partner', header: 'Contact', render: (t) => t.partnerName ?? '-' },
-            { key: 'origin', header: 'Source', render: (t) => t.origin ?? '-' },
-            { key: 'date', header: 'Date', render: (t) => formatDate(t.doneAt ?? t.scheduledAt) },
-            { key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
-          ]}
-        />
+        <StockTab f={f} setFilters={setFilters} />
       )}
-      <Modal
-        open={!!openId}
-        onClose={() => setOpenId(null)}
-        title={detail.data ? `${KIND_LABELS[detail.data.kind]} ${detail.data.number}` : 'Transfer'}
-        footer={
-          detail.data &&
-          writable &&
-          detail.data.status === 'ready' && (
-            <>
-              <Button
-                variant="danger"
-                className="mr-auto"
-                loading={act.isPending && act.variables?.name === 'cancel'}
-                onClick={() => act.mutate({ id: detail.data!.id, name: 'cancel' })}
-              >
-                Cancel transfer
-              </Button>
-              <Button
-                loading={act.isPending && act.variables?.name === 'validate'}
-                onClick={() => act.mutate({ id: detail.data!.id, name: 'validate' })}
-              >
-                <PackageCheck className="size-4" /> Validate
-              </Button>
-            </>
-          )
-        }
-      >
-        {detail.isLoading || !detail.data ? (
-          <PageLoader />
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm text-neutral-600">
-              <StatusBadge status={detail.data.status} />{' '}
-              {detail.data.origin && <span>from {detail.data.origin}</span>}
-            </div>
-            <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-200">
-              {detail.data.moves.map((m) => (
-                <li key={m.id} className="flex items-center justify-between px-3 py-2 text-sm">
-                  <span className="text-neutral-800">{m.productName ?? m.description}</span>
-                  <span className="tabular-nums font-medium">{formatQty(m.quantity)}</span>
-                </li>
-              ))}
-            </ul>
-            {detail.data.status === 'ready' && (
-              <p className="text-xs text-neutral-500">
-                Validating moves the goods and updates stock on hand. It cannot be undone; create a return
-                instead.
-              </p>
-            )}
-          </div>
-        )}
-      </Modal>
+      {counting && <CountStock rows={stock} onClose={() => setCounting(false)} />}
     </>
   );
 }
 
-function HistoryTab() {
-  const { data, isLoading } = useQuery({
-    queryKey: ['inventory', 'moves'],
-    queryFn: () =>
-      api.get<
-        List<{
-          id: string;
-          productName: string;
-          description: string | null;
-          quantity: string;
-          doneAt: string;
-        }>
-      >('/inventory/moves?limit=100'),
-  });
-  if (isLoading) return <PageLoader />;
+const STOCK_COLS: Col<StockRow & { id: string }>[] = [
+  { key: 'name', head: 'Product', on: 'title', cell: (r) => <RowTitle small={r.sku}>{r.name}</RowTitle> },
+  {
+    key: 'available',
+    head: 'Left to sell',
+    cell: (r) => (
+      <span className="inline-flex items-center gap-3">
+        <Shelf row={r} />
+        <b className={cx('font-semibold tabular-nums', r.low && 'text-rose-700')}>
+          {Number(r.available) > 0 ? formatQty(r.available) : 'Sold out'}
+        </b>
+      </span>
+    ),
+  },
+  {
+    key: 'incoming',
+    head: 'On the way',
+    cell: (r) =>
+      Number(r.incoming) > 0 && (
+        <Badge tone="info">
+          <Truck className="size-3" aria-hidden />
+          {formatQty(r.incoming)} coming
+        </Badge>
+      ),
+  },
+  {
+    key: 'outgoing',
+    head: 'Promised',
+    cell: (r) =>
+      Number(r.outgoing) > 0 && (
+        <span className="text-sm text-neutral-700">{formatQty(r.outgoing)} promised</span>
+      ),
+  },
+  {
+    key: 'onHand',
+    head: 'On hand',
+    on: 'side',
+    right: true,
+    cell: (r) => (
+      <>
+        <b className="font-semibold">{formatQty(r.onHand)}</b>{' '}
+        <span className="text-sm text-neutral-600">{r.uom}</span>
+      </>
+    ),
+  },
+];
+
+function StockTab({ f, setFilters }: TabProps) {
+  const { data, error, refetch } = useStock();
+  if (!data) return error ? <Failed error={error} retry={refetch} /> : <PageLoader />;
+  if (!data.length)
+    return (
+      <div className="mt-5">
+        <EmptyState
+          icon={<Boxes className="size-5" />}
+          title="Nothing on the shelf yet"
+          text="Add a product and choose “Goods on stock”. Then Oboo counts how many you have."
+        />
+      </div>
+    );
+  const words = f.find.trim().toLowerCase();
+  const rows = data
+    .filter((r) => (!f.low || r.low) && (!words || `${r.name} ${r.sku ?? ''}`.toLowerCase().includes(words)))
+    .map((r) => ({ ...r, id: r.productId }));
   return (
-    <DataTable
-      rows={data?.items ?? []}
-      empty={<EmptyState title="No stock moves yet" />}
-      columns={[
-        { key: 'date', header: 'Date', render: (m) => formatDate(m.doneAt) },
-        {
-          key: 'product',
-          header: 'Product',
-          render: (m) => <span className="font-medium text-neutral-900">{m.productName}</span>,
-        },
-        { key: 'desc', header: 'Reference', render: (m) => m.description ?? '-' },
-        { key: 'qty', header: 'Quantity', align: 'right', render: (m) => formatQty(m.quantity) },
-      ]}
-    />
+    <>
+      <Tools>
+        <SearchBox value={f.find} onChange={(find) => setFilters({ find })} label="Search name or code" />
+        <Chip on={!!f.low} onClick={() => setFilters({ low: f.low ? '' : '1' })}>
+          Running low
+        </Chip>
+      </Tools>
+      {rows.length ? (
+        <Records rows={rows} cols={STOCK_COLS} to={(r) => pathOf('product', r.id)} />
+      ) : (
+        <NoMatch what="product" onClear={() => setFilters({ find: '', low: '' })} />
+      )}
+    </>
+  );
+}
+
+const TRANSFER_COLS: Col<Transfer>[] = [
+  {
+    key: 'partner',
+    head: 'Who',
+    on: 'title',
+    cell: (t) => (
+      <RowTitle small={[t.number, t.origin && `for ${t.origin}`].filter(Boolean).join(', ')}>
+        {t.partnerName ?? t.number}
+      </RowTitle>
+    ),
+  },
+  { key: 'progress', head: 'Progress', cell: (t) => <MiniSteps road={transferRoad(t)} /> },
+  { key: 'next', head: 'Follow-up', cell: (t) => t.next && <Due follow={t.next} /> },
+  {
+    key: 'date',
+    head: 'Day',
+    on: 'end',
+    cell: (t) => <span className="text-sm text-neutral-700">{formatDate(t.doneAt ?? t.scheduledAt)}</span>,
+  },
+  {
+    key: 'kind',
+    head: 'Kind',
+    on: 'side',
+    cell: (t) => (
+      <Badge tone={t.kind === 'receipt' ? 'info' : 'brand'}>
+        {t.kind === 'receipt' ? 'Coming in' : 'Going out'}
+      </Badge>
+    ),
+  },
+];
+
+function TransfersTab({ f, setFilters }: TabProps) {
+  const search = f.find.trim();
+  const query = new URLSearchParams({
+    limit: '100',
+    ...(f.kind && { kind: f.kind }),
+    ...(f.todo && { status: 'ready' }),
+    ...(search && { search }),
+  }).toString();
+  const { data, error, refetch } = useQuery({
+    queryKey: ['inventory', 'transfers', query],
+    queryFn: () => api.get<List<Transfer>>(`/inventory/transfers?${query}`),
+    placeholderData: keepPreviousData,
+  });
+  if (!data) return error ? <Failed error={error} retry={refetch} /> : <PageLoader />;
+  const filtered = !!(search || f.kind || f.todo);
+  if (!data.items.length && !filtered)
+    return (
+      <div className="mt-5">
+        <EmptyState
+          icon={<PackageCheck className="size-5" />}
+          title="Nothing came in or went out yet"
+          text="When you confirm an order, its delivery or receipt shows up here by itself."
+        />
+      </div>
+    );
+  return (
+    <>
+      <Tools>
+        <Pills
+          label="Kind"
+          value={f.kind}
+          onChange={(kind) => setFilters({ kind })}
+          items={[
+            { value: '', label: 'All' },
+            { value: 'receipt', label: 'Coming in' },
+            { value: 'delivery', label: 'Going out' },
+          ]}
+        />
+        <SearchBox
+          value={f.find}
+          onChange={(find) => setFilters({ find })}
+          label="Search number, order or name"
+        />
+        <Chip on={!!f.todo} onClick={() => setFilters({ todo: f.todo ? '' : '1' })}>
+          Still to do
+        </Chip>
+      </Tools>
+      {data.items.length ? (
+        <Records rows={data.items} cols={TRANSFER_COLS} to={(t) => pathOf('transfer', t.id)} />
+      ) : (
+        <NoMatch what="transfer" onClear={() => setFilters({ kind: '', todo: '', find: '' })} />
+      )}
+      {data.items.length === 100 && <Newest n={100} />}
+    </>
+  );
+}
+
+const Newest = ({ n }: { n: number }) => (
+  <p className="mt-4 text-center text-sm text-neutral-600">These are the newest {n}.</p>
+);
+
+function HistoryTab() {
+  const { data, error, refetch } = useMoves();
+  if (!data) return error ? <Failed error={error} retry={refetch} /> : <PageLoader />;
+  if (!data.length)
+    return (
+      <div className="mt-5">
+        <EmptyState
+          title="No goods moved yet"
+          text="Every delivery, receipt and count is written down here."
+        />
+      </div>
+    );
+  return (
+    <>
+      <ul className="mt-5 divide-y divide-neutral-100 rounded-2xl border border-neutral-200 bg-white px-4 sm:px-5">
+        {data.map((move) => (
+          <li key={move.id} className="flex items-center gap-4 py-3">
+            <span className="min-w-0 flex-1">
+              <RowTitle small={`${moveText(move)}, ${formatDate(move.doneAt)}`}>{move.productName}</RowTitle>
+            </span>
+            <MoveQty move={move} />
+          </li>
+        ))}
+      </ul>
+      {data.length === 100 && <Newest n={100} />}
+    </>
   );
 }

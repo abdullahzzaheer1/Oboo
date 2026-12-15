@@ -116,9 +116,15 @@ export const inventoryModule: ServerModule = {
             sourceLocationId: stockMoves.sourceLocationId,
             destLocationId: stockMoves.destLocationId,
             doneAt: stockMoves.doneAt,
+            // A count has no transfer.
+            transferId: stockPickings.id,
+            transferNumber: stockPickings.number,
+            partnerName: partners.name,
           })
           .from(stockMoves)
           .innerJoin(products, eq(products.id, stockMoves.productId))
+          .leftJoin(stockPickings, eq(stockPickings.id, stockMoves.pickingId))
+          .leftJoin(partners, eq(partners.id, stockPickings.partnerId))
           .where(and(...where))
           .orderBy(desc(stockMoves.doneAt))
           .limit(q.limit)

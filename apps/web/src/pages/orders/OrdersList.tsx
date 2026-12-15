@@ -1,144 +1,165 @@
-import { useQuery } from '@tanstack/react-query';
-import { Plus, Search, ShoppingCart, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Plus, ShoppingCart, Truck } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  Button,
-  DataTable,
-  EmptyState,
-  Input,
-  PageHeader,
-  PageLoader,
-  StatusBadge,
-  Tabs,
-  type Column,
-} from '../../components/ui';
+import { Band } from '../../components/screens/Band';
+import { Due, Face } from '../../components/screens/follow';
+import { MiniSteps } from '../../components/screens/Journey';
+import { Failed } from '../../components/screens/RecordPage';
+import { MoreToFind, Records, RowTitle } from '../../components/screens/Records';
+import { useOrderRoad } from '../../components/screens/steps';
+import { NoMatch, Pills, SearchBox, Tools } from '../../components/screens/tools';
+import { Button, EmptyState, PageLoader } from '../../components/ui';
 import { api } from '../../lib/api';
-import { formatDate, formatMoney } from '../../lib/format';
+import { formatDate, formatMoney, plural } from '../../lib/format';
+import { pathOf, useFilters } from '../../lib/records';
 import { useSession } from '../../lib/session';
-import type { List, OrderKind, OrderSummary } from '../../lib/types';
-
-export const ORDER_TEXT = {
-  sales: {
-    title: 'Sales',
-    subtitle: 'Quotations and sales orders',
-    new: 'New quotation',
-    draft: 'Quotation',
-    endpoint: '/sales/orders',
-    partner: 'Customer',
-  },
-  purchase: {
-    title: 'Purchase',
-    subtitle: 'Requests for quotation and purchase orders',
-    new: 'New RFQ',
-    draft: 'RFQ',
-    endpoint: '/purchase/orders',
-    partner: 'Vendor',
-  },
-} as const;
+import type { CountedList, OrderKind, OrderSummary } from '../../lib/types';
+import { ORDER_TEXT } from './text';
 
 export function OrdersList({ kind }: { kind: OrderKind }) {
   const text = ORDER_TEXT[kind];
+  const sales = kind === 'sales';
   const { can, has } = useSession();
   const navigate = useNavigate();
-  const [status, setStatus] = useState('');
-  const [search, setSearch] = useState('');
-  const params = new URLSearchParams({
+  const road = useOrderRoad(kind);
+  const [f, setFilters] = useFilters({ show: 'all', find: '' });
+  const search = f.find.trim();
+  const query = new URLSearchParams({
     limit: '100',
-    ...(status ? { status } : {}),
-    ...(search ? { search } : {}),
+    ...(f.show !== 'all' && { show: f.show }),
+    ...(search && { search }),
+  }).toString();
+  const { data, error, refetch } = useQuery({
+    queryKey: [kind, 'orders', query],
+    queryFn: () => api.get<CountedList<OrderSummary>>(`${text.endpoint}?${query}`),
+    placeholderData: keepPreviousData,
   });
-  const { data, isLoading } = useQuery({
-    queryKey: [kind, 'orders', status, search],
-    queryFn: () => api.get<List<OrderSummary>>(`${text.endpoint}?${params}`),
-  });
-
-  const columns: Column<OrderSummary>[] = [
-    {
-      key: 'number',
-      header: 'Number',
-      render: (o) => <span className="font-mono text-xs font-medium text-neutral-900">{o.number}</span>,
-    },
-    { key: 'partner', header: text.partner, render: (o) => o.partnerName },
-    { key: 'date', header: 'Date', render: (o) => formatDate(o.orderDate) },
-    { key: 'total', header: 'Total', align: 'right', render: (o) => formatMoney(o.amountTotal, o.currency) },
-    { key: 'status', header: 'Status', render: (o) => <StatusBadge status={o.status} /> },
-  ];
-  if (has('accounting'))
-    columns.push({
-      key: 'billing',
-      header: kind === 'sales' ? 'Invoicing' : 'Billing',
-      render: (o) => <StatusBadge status={(kind === 'sales' ? o.invoiceStatus : o.billStatus) ?? 'no'} />,
-    });
-  if (has('inventory'))
-    columns.push({
-      key: 'stock',
-      header: kind === 'sales' ? 'Delivery' : 'Receipt',
-      render: (o) => <StatusBadge status={(kind === 'sales' ? o.deliveryStatus : o.receiptStatus) ?? 'no'} />,
-    });
-
-  const tabs =
-    kind === 'sales'
+  if (!data) return error ? <Failed error={error} retry={refetch} /> : <PageLoader />;
+  const { items, counts } = data;
+  const pill = (value: string, label: string) => ({ value, label, count: counts[value] });
+  const pills = [
+    pill('all', 'All'),
+    sales ? pill('quotations', 'Quotations') : pill('requests', 'Requests'),
+    ...(has('inventory')
+      ? [sales ? pill('to_deliver', 'To deliver') : pill('to_receive', 'To receive')]
+      : []),
+    ...(has('accounting')
       ? [
-          { value: '', label: 'All' },
-          { value: 'quotations', label: 'Quotations' },
-          { value: 'confirmed', label: 'Sales orders' },
-          { value: 'cancelled', label: 'Cancelled' },
+          sales ? pill('to_invoice', 'To invoice') : pill('to_bill', 'To bill'),
+          pill('to_pay', sales ? 'To be paid' : 'To pay'),
         ]
-      : [
-          { value: '', label: 'All' },
-          { value: 'draft', label: 'RFQs' },
-          { value: 'confirmed', label: 'Purchase orders' },
-          { value: 'cancelled', label: 'Cancelled' },
-        ];
-
+      : []),
+  ];
   return (
     <>
-      <PageHeader
+      <Band
+        app={text.app}
         title={text.title}
-        subtitle={text.subtitle}
+        news={
+          counts.all
+            ? newsOf(sales, counts, has)
+            : sales
+              ? 'From quotation to paid.'
+              : 'From request to paid.'
+        }
         actions={
           can(`${kind}.write`) && (
-            <Button onClick={() => navigate(`/${kind}/new`)}>
-              <Plus className="size-4" /> {text.new}
+            <Button className="h-11" onClick={() => navigate(`/${kind}/new`)}>
+              <Plus className="size-4" aria-hidden />
+              {text.new}
             </Button>
           )
         }
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs value={status} onChange={setStatus} items={tabs} />
-          <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-            <Input
-              aria-label="Search orders"
-              placeholder={`Search number or ${text.partner.toLowerCase()}`}
-              className="pl-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+      />
+      {counts.all === 0 ? (
+        <div className="mt-5">
+          <EmptyState
+            icon={sales ? <ShoppingCart className="size-5" /> : <Truck className="size-5" />}
+            title={sales ? 'No quotations yet' : 'No requests yet'}
+            text={
+              sales
+                ? 'Make a quotation, send it, and confirm it when the customer says yes.'
+                : 'Ask a vendor for a price, and confirm the request to order.'
+            }
+          />
         </div>
-      </PageHeader>
-      {isLoading ? (
-        <PageLoader />
       ) : (
-        <DataTable
-          rows={data?.items ?? []}
-          columns={columns}
-          onRowClick={(o) => navigate(`/${kind}/${o.id}`)}
-          empty={
-            <EmptyState
-              icon={kind === 'sales' ? <ShoppingCart className="size-5" /> : <Truck className="size-5" />}
-              title={search || status ? 'Nothing matches' : `No ${text.draft.toLowerCase()}s yet`}
-              text={
-                kind === 'sales'
-                  ? 'Create a quotation, send it, and confirm it when the customer agrees.'
-                  : 'Create a request for quotation and confirm it to order from your vendor.'
-              }
+        <>
+          <Tools>
+            <Pills value={f.show} onChange={(show) => setFilters({ show })} items={pills} />
+            <SearchBox
+              value={f.find}
+              onChange={(find) => setFilters({ find })}
+              label={`Search number or ${text.role}`}
             />
-          }
-        />
+          </Tools>
+          {items.length ? (
+            <Records
+              rows={items}
+              to={(o) => pathOf(sales ? 'sale_order' : 'purchase_order', o.id)}
+              cols={[
+                {
+                  key: 'partner',
+                  head: text.partner,
+                  on: 'title',
+                  cell: (o) => (
+                    <RowTitle small={`${o.number}, ${formatDate(o.orderDate)}`}>{o.partnerName}</RowTitle>
+                  ),
+                },
+                { key: 'progress', head: 'Progress', cell: (o) => <MiniSteps road={road(o)} /> },
+                { key: 'next', head: 'Follow-up', cell: (o) => o.next && <Due follow={o.next} /> },
+                {
+                  key: 'total',
+                  head: 'Total',
+                  on: 'side',
+                  right: true,
+                  cell: (o) => <b className="font-semibold">{formatMoney(o.amountTotal, o.currency)}</b>,
+                },
+                { key: 'who', head: 'Who', on: 'end', cell: (o) => <Face name={o.createdByName} small /> },
+              ]}
+            />
+          ) : (
+            <NoMatch what="order" onClear={() => setFilters({ show: 'all', find: '' })} />
+          )}
+          <MoreToFind shown={items.length} total={counts[f.show] ?? counts.all} filtered={!!search} />
+        </>
       )}
     </>
+  );
+}
+
+/** What waits for the user, in one sentence. */
+function newsOf(
+  sales: boolean,
+  counts: Record<string, number>,
+  has: (app: 'inventory' | 'accounting') => boolean,
+): ReactNode {
+  const goods = has('inventory') ? (sales ? counts.to_deliver : counts.to_receive) : 0;
+  const papers = has('accounting') ? (sales ? counts.to_invoice : counts.to_bill) : 0;
+  const open = sales ? counts.quotations : counts.requests;
+  if (goods || papers)
+    return (
+      <>
+        {goods > 0 && (
+          <>
+            <b>{plural(goods, 'order')}</b> {sales ? 'to deliver' : 'on the way to you'}
+          </>
+        )}
+        {goods > 0 && papers > 0 && ' and '}
+        {papers > 0 && (
+          <>
+            <b>{goods ? papers : plural(papers, 'order')}</b> {sales ? 'to invoice' : 'to bill'}
+          </>
+        )}
+        .
+      </>
+    );
+  return open ? (
+    <>
+      <b>{plural(open, sales ? 'quotation' : 'request')}</b> waiting for an answer.
+    </>
+  ) : (
+    'Nothing is waiting for you.'
   );
 }

@@ -300,6 +300,43 @@ describe('what is waiting', () => {
     expect(await found('%')).toBe(0);
   });
 
+  it('stock moves say who the goods went to', async () => {
+    const moves = (await api.get(`/api/v1/inventory/moves?productId=${beans.id}`)).items;
+    const delivery = moves.find((m: { transferNumber: string | null }) =>
+      m.transferNumber?.startsWith('WH/OUT'),
+    );
+    expect(delivery).toMatchObject({ partnerName: 'Corner Cafe' });
+    expect((await api.get(`/api/v1/inventory/transfers/${delivery.transferId}`)).number).toBe(
+      delivery.transferNumber,
+    );
+    // The first count of the beans belongs to no transfer.
+    expect(moves.at(-1)).toMatchObject({ transferId: null, description: 'Inventory adjustment' });
+  });
+
+  it("documents without a date get the company's own day", async () => {
+    // These two places are 25 hours apart, so at least one of them is not on the server's day.
+    for (const timezone of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+      await api.put('/api/v1/company', { settings: { timezone } });
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date());
+      const line = [{ description: 'Delivery', quantity: 1, unitPrice: 5 }];
+      const sale = await api.post('/api/v1/sales/orders', { partnerId: customer.id, lines: line });
+      const purchase = await api.post('/api/v1/purchase/orders', { partnerId: vendor.id, lines: line });
+      const invoice = await api.post('/api/v1/accounting/invoices', {
+        kind: 'out_invoice',
+        partnerId: customer.id,
+        lines: line,
+      });
+      await api.post(`/api/v1/accounting/invoices/${invoice.id}/post`);
+      const paid = await api.post(`/api/v1/accounting/invoices/${invoice.id}/payments`, { amount: 5 });
+      expect([sale.orderDate, purchase.orderDate, invoice.invoiceDate, paid.payments[0].date]).toEqual([
+        today,
+        today,
+        today,
+        today,
+      ]);
+    }
+  });
+
   it('the stock list marks the same products as low as the home screen', async () => {
     await api.patch(`/api/v1/products/${beans.id}`, { lowStockLevel: 500 });
     const row = (await list('inventory/stock')).items.find(

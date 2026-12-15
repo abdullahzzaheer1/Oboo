@@ -29,6 +29,12 @@
 
 ## Endpoints
 
+### Lists
+
+- Every list of contacts, products, deals, orders and invoices gives each row `next`: the follow-up of that record that is due first (`{ id, kind, text, dueDate, dueIn, assigneeId, assigneeName }`, with `dueIn` in days and negative once it is late), or `null`.
+- The lists of contacts, products, orders and invoices also return `counts`, worked out for the whole company and not only for the rows returned. The screens use them for the numbers on their filter buttons and for the sentence at the top.
+- `show=` picks what a document is waiting for. The values are listed with each app below.
+
 The permission column shows the guard. Every endpoint except `/auth/*`, `/health` and `/ready` also needs a signed-in user with an active company, and the module must be installed.
 
 ### Auth and session
@@ -71,7 +77,7 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 
 | Method                      | Path                                                               | Permission                                                   |
 | --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| GET                         | `/contacts?search=&role=customer\|vendor&archived=&limit=&offset=` | `contacts.read`                                              |
+| GET                         | `/contacts?search=&role=customer\|vendor&archived=&limit=&offset=` | `contacts.read`. Search looks in name, email, phone and city |
 | GET / POST                  | `/contacts/:id`, `/contacts`                                       | read / `contacts.write`                                      |
 | PATCH                       | `/contacts/:id`                                                    | `contacts.write` (partial: only the fields sent are changed) |
 | DELETE                      | `/contacts/:id`                                                    | `contacts.write` (archives)                                  |
@@ -82,52 +88,67 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 
 ### CRM
 
-| Method             | Path                           | Permission    | Notes                                                          |
-| ------------------ | ------------------------------ | ------------- | -------------------------------------------------------------- |
-| GET / POST         | `/crm/stages`                  | read / write  |                                                                |
-| GET                | `/crm/leads`                   | `crm.read`    | Open and won leads for the board                               |
-| GET / POST / PATCH | `/crm/leads/:id`, `/crm/leads` | read / write  |                                                                |
-| POST               | `/crm/leads/:id/move`          | `crm.write`   | `{ stageId, position }`. Dropping in a won stage wins the lead |
-| POST               | `/crm/leads/:id/won` · `/lost` | `crm.write`   | `/lost` takes `{ reason? }`                                    |
-| GET                | `/crm/summary`                 | `crm.read`    | Open, won, pipeline, weighted                                  |
-| POST               | `/crm/leads/:id/quotation`     | `sales.write` | Needs Sales. Creates a quotation, and the customer if needed   |
+| Method             | Path                            | Permission    | Notes                                                                                 |
+| ------------------ | ------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| GET / POST         | `/crm/stages`                   | read / write  |                                                                                       |
+| GET                | `/crm/leads?status=&partnerId=` | `crm.read`    | Open and won leads. `status=open\|won\|lost\|all` picks others                        |
+| GET / POST / PATCH | `/crm/leads/:id`, `/crm/leads`  | read / write  |                                                                                       |
+| POST               | `/crm/leads/:id/move`           | `crm.write`   | `{ stageId, position }`. A won stage wins the lead. Moving a lost lead opens it again |
+| POST               | `/crm/leads/:id/won` · `/lost`  | `crm.write`   | `/lost` takes `{ reason? }`                                                           |
+| GET                | `/crm/summary`                  | `crm.read`    | Open, won, pipeline, weighted                                                         |
+| POST               | `/crm/leads/:id/quotation`      | `sales.write` | Needs Sales. Creates a quotation, and the customer if needed                          |
 
 ### Sales and purchase
 
 | Method     | Path                                                                         | Permission                         | Notes                                                                                                                                              |
 | ---------- | ---------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET        | `/sales/orders?status=quotations\|draft\|sent\|confirmed\|cancelled&search=` | `sales.read`                       |                                                                                                                                                    |
+| GET        | `/sales/orders?status=quotations\|draft\|sent\|confirmed\|cancelled&search=` | `sales.read`                       | `show=quotations\|to_deliver\|to_invoice\|to_pay`, `partnerId=`, `leadId=`. Each row has `amountPaid`                                              |
 | POST       | `/sales/orders`                                                              | `sales.write`                      | `{ partnerId, orderDate?, notes?, lines: [{ productId?, description?, quantity, unitPrice?, taxRate? }] }`. Price and tax default from the product |
 | GET / PUT  | `/sales/orders/:id`                                                          | read / write                       | PUT only while draft or sent                                                                                                                       |
 | POST       | `/sales/orders/:id/send` · `/confirm` · `/cancel`                            | `sales.write`                      | Confirm creates a delivery when Inventory is installed. Cancelling is refused once goods have been delivered                                       |
 | POST       | `/sales/orders/:id/invoice`                                                  | `sales.write`                      | Needs Accounting. Creates a draft invoice                                                                                                          |
-| GET / POST | `/purchase/orders`, `/purchase/orders/:id`                                   | `purchase.read` / `purchase.write` |                                                                                                                                                    |
+| GET / POST | `/purchase/orders`, `/purchase/orders/:id`                                   | `purchase.read` / `purchase.write` | The list takes `show=requests\|to_receive\|to_bill\|to_pay`                                                                                        |
 | POST       | `/purchase/orders/:id/confirm` · `/cancel`                                   | `purchase.write`                   | Confirm creates a receipt when Inventory is installed                                                                                              |
 | POST       | `/purchase/orders/:id/bill`                                                  | `purchase.write`                   | Needs Accounting. Creates a draft vendor bill                                                                                                      |
 
 ### Inventory
 
-| Method | Path                                                              | Permission        | Notes                                                                         |
-| ------ | ----------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
-| GET    | `/inventory/warehouses`                                           | `inventory.read`  | Warehouses and locations                                                      |
-| GET    | `/inventory/stock`                                                | `inventory.read`  | Per storable product: `onHand`, `incoming`, `outgoing`, `lowStockLevel`       |
-| GET    | `/inventory/transfers?kind=&status=` · `/inventory/transfers/:id` | `inventory.read`  |                                                                               |
-| POST   | `/inventory/transfers/:id/validate` · `/cancel`                   | `inventory.write` | Validate locks quants and refuses negative stock unless the company allows it |
-| POST   | `/inventory/adjustments`                                          | `inventory.write` | `{ productId, countedQuantity, locationId? }`                                 |
-| GET    | `/inventory/moves?productId=`                                     | `inventory.read`  | Done moves (history)                                                          |
+| Method | Path                                                                      | Permission        | Notes                                                                                 |
+| ------ | ------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| GET    | `/inventory/warehouses`                                                   | `inventory.read`  | Warehouses and locations                                                              |
+| GET    | `/inventory/stock`                                                        | `inventory.read`  | Per storable product: `onHand`, `incoming`, `outgoing`, `lowStockLevel`               |
+| GET    | `/inventory/transfers?kind=&status=&search=` · `/inventory/transfers/:id` | `inventory.read`  | Search looks in the number, the order and the contact                                 |
+| POST   | `/inventory/transfers/:id/validate` · `/cancel`                           | `inventory.write` | Validate locks quants and refuses negative stock unless the company allows it         |
+| POST   | `/inventory/adjustments`                                                  | `inventory.write` | `{ productId, countedQuantity, locationId? }`                                         |
+| GET    | `/inventory/moves?productId=`                                             | `inventory.read`  | Done moves, newest first, with `transferNumber` and `partnerName` (empty for a count) |
 
 ### Accounting
 
-| Method | Path                                                        | Permission         | Notes                                                                              |
-| ------ | ----------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| GET    | `/accounting/accounts` · `/accounting/journals`             | `accounting.read`  |                                                                                    |
-| GET    | `/accounting/invoices?kind=out_invoice\|in_invoice&status=` | `accounting.read`  |                                                                                    |
-| POST   | `/accounting/invoices`                                      | `accounting.write` | `{ kind, partnerId, invoiceDate?, dueDate?, reference?, lines[] }` creates a draft |
-| GET    | `/accounting/invoices/:id`                                  | `accounting.read`  | Includes lines and payments                                                        |
-| POST   | `/accounting/invoices/:id/post`                             | `accounting.write` | Assigns the number and writes the journal entry                                    |
-| POST   | `/accounting/invoices/:id/payments`                         | `accounting.write` | `{ amount, date?, method: bank\|cash }`. Overpayment is refused                    |
-| GET    | `/accounting/entries?limit=`                                | `accounting.read`  | Entries with their lines                                                           |
-| GET    | `/accounting/trial-balance`                                 | `accounting.read`  | Per-account debit, credit and balance; `balanced`                                  |
+| Method | Path                                                        | Permission         | Notes                                                                                                                                                    |
+| ------ | ----------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/accounting/accounts` · `/accounting/journals`             | `accounting.read`  |                                                                                                                                                          |
+| GET    | `/accounting/invoices?kind=out_invoice\|in_invoice&status=` | `accounting.read`  | `show=drafts\|to_pay\|late\|paid`, `search=`, `partnerId=`. Each row has `dueIn` in days                                                                 |
+| POST   | `/accounting/invoices`                                      | `accounting.write` | `{ kind, partnerId, invoiceDate?, dueDate?, reference?, lines[] }` creates a draft. Without a date it is today in the company's time zone, as for orders |
+| GET    | `/accounting/invoices/:id`                                  | `accounting.read`  | Includes lines and payments                                                                                                                              |
+| POST   | `/accounting/invoices/:id/post`                             | `accounting.write` | Assigns the number and writes the journal entry                                                                                                          |
+| POST   | `/accounting/invoices/:id/payments`                         | `accounting.write` | `{ amount, date?, method: bank\|cash }`. Overpayment is refused                                                                                          |
+| GET    | `/accounting/entries?limit=`                                | `accounting.read`  | Entries with their lines                                                                                                                                 |
+| GET    | `/accounting/trial-balance`                                 | `accounting.read`  | Per-account debit, credit and balance; `balanced`                                                                                                        |
+
+### Notes and follow-ups
+
+They hang on any record: `:entity` is one of `contact`, `product`, `lead`, `sale_order`, `purchase_order`, `transfer` and `invoice`. Reading needs the read permission of the app the record belongs to, writing its write permission, and that app must be installed. A record of another company is a 404.
+
+| Method | Path                                | Permission | Notes                                                                                                                                                          |
+| ------ | ----------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/records/:entity/:id/notes?limit=` | read       | `{ today, planned[], past[], more }`. `past` mixes notes, finished follow-ups and the activity log of the record, newest first                                 |
+| POST   | `/records/:entity/:id/notes`        | write      | `{ text }`, up to 5000 characters. Kept as plain text                                                                                                          |
+| DELETE | `/notes/:id`                        | write      | Only the person who wrote the note                                                                                                                             |
+| POST   | `/records/:entity/:id/follow-ups`   | write      | `{ kind: call\|email\|meeting\|todo, text, dueDate, assigneeId? }`. Without `assigneeId` it is for you. The assignee must be able to read the record           |
+| PATCH  | `/follow-ups/:id`                   | write      | The same fields, partial. A follow-up that is done can't be changed                                                                                            |
+| POST   | `/follow-ups/:id/done` · `/undo`    | write      | The person it is for only needs read permission                                                                                                                |
+| DELETE | `/follow-ups/:id`                   | write      | Not once it is done: then it stays in the history                                                                                                              |
+| GET    | `/follow-ups?limit=`                | none       | `{ now, total, items[] }`: what the signed-in person still has to do, the late ones first, from the apps they can read. `now` counts what is due today or late |
 
 ### Operations
 

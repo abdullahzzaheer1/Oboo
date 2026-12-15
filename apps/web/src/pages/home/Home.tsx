@@ -36,7 +36,7 @@ export function Home() {
   const fresh = !!data && isNewCompany(data);
 
   return (
-    <div className="home -mt-3 space-y-6">
+    <div className="home space-y-6">
       <section className="hm-sky" data-time={time}>
         <div className="hm-hello">
           <p className="hm-day">

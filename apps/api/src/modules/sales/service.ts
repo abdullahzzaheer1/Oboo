@@ -22,6 +22,7 @@ import {
   tenantSettings,
   totalsOf,
 } from '../../core/helpers';
+import { companyToday } from '../../core/records';
 import type { TenantCtx } from '../../core/tenancy';
 
 export async function lockSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
@@ -104,7 +105,7 @@ export async function createSaleOrder(
       number,
       partnerId: input.partnerId,
       leadId: input.leadId ?? null,
-      orderDate: input.orderDate,
+      orderDate: input.orderDate ?? (await companyToday(tx, ctx)),
       notes: input.notes,
       currency: settings.currency ?? 'USD',
       createdBy: ctx.userId,

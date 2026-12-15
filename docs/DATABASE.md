@@ -139,13 +139,22 @@ Posting rules:
 - Vendor bill: Dr Purchases and Dr Tax receivable / Cr Payable.
 - Payment: Dr Bank / Cr Receivable, or the reverse for vendors.
 
+### Notes and follow-ups
+
+| Table        | Purpose                                                                                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notes`      | A note on any record: `entity` (contact, product, lead, sale_order, purchase_order, transfer, invoice), `entity_id`, `text`, `created_by`                                           |
+| `follow_ups` | Something to do for a record: `entity`, `entity_id`, `kind` (call, email, meeting, todo), `text`, `due_date` (a day in the company's calendar), `assignee_id`, `done_at`, `done_by` |
+
+`entity_id` has no foreign key, because it points into seven tables. The API checks that the record exists in the same company before it writes, and records of these types are never deleted: contacts and products are archived, documents are cancelled. The history of a record is put together when it is read, from these two tables and `audit_logs`.
+
 ## Row-level security
 
 From `0001_security_and_integrity.sql`:
 
 - `oboo_app` is a `NOLOGIN` role, granted to the connecting user. The API switches to it with `SET LOCAL ROLE` in every tenant transaction.
 - `oboo_current_tenant()` reads `current_setting('app.tenant_id', true)`.
-- `oboo_apply_tenant_rls()` loops over every table with a `tenant_id` column (except `sessions`). For each, it enables RLS, creates a `tenant_isolation` policy (`USING` and `WITH CHECK` `tenant_id = oboo_current_tenant()`) and grants DML to `oboo_app`. **Call it again in any migration that adds a tenant table.** RLS isn't _forced_: the migration owner (the connecting user) bypasses it, which is why every tenant query must run inside `inTenant()`, where the role is switched to `oboo_app`.
+- `oboo_apply_tenant_rls()` loops over every table with a `tenant_id` column (except `sessions`). For each, it enables RLS, creates a `tenant_isolation` policy (`USING` and `WITH CHECK` `tenant_id = oboo_current_tenant()`) and grants DML to `oboo_app`. **Call it again in any migration that adds a tenant table.** Since `0003_notes_and_follow_ups.sql` it only touches tables that have no `tenant_isolation` policy yet, so calling it again no longer widens the rules of `memberships` and `audit_logs`. RLS isn't _forced_: the migration owner (the connecting user) bypasses it, which is why every tenant query must run inside `inTenant()`, where the role is switched to `oboo_app`.
 - Special cases:
   - `tenants`: the app role can see only its own row and update only name, industry, settings and setup flags, not the plan or status;
   - `users`: visible only for members of the current tenant, and `password_hash` isn't selectable;

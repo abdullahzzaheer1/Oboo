@@ -1,25 +1,18 @@
 import { MODULE_MAP } from '@oboo/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Building, ChevronDown, LayoutGrid, LogOut, Settings } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '../lib/api';
 import { appForPath, appPath } from '../lib/apps';
+import { useOutsideClose } from '../lib/hooks';
 import { useSession, type Me } from '../lib/session';
 import { AppIcon } from './AppIcon';
 import { LogoMark } from './Logo';
+import { MyFollowUps } from './screens/MyFollowUps';
+import '../pages/landing/brush.css';
+import './screens/screens.css';
 import { cx } from './ui';
-
-function useOutsideClose(open: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && close();
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, [open, close]);
-  return ref;
-}
 
 function AppSwitcher() {
   const { me } = useSession();
@@ -132,26 +125,27 @@ export function AppShell() {
   const current = appForPath(pathname);
   const { me } = useSession();
   return (
-    <div className="min-h-screen bg-white">
+    <div className="screens min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
           <AppSwitcher />
           <Link to="/" className="flex items-center gap-2 pr-2" aria-label="Home">
             <LogoMark className="size-7" />
           </Link>
-          <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm">
+          <nav className="flex min-w-0 flex-1 items-center text-sm">
             {current ? (
-              <span className="font-semibold text-neutral-900">{MODULE_MAP[current].name}</span>
+              <span className="truncate font-semibold text-neutral-900">{MODULE_MAP[current].name}</span>
             ) : (
-              <NavLink to="/" end className="font-semibold text-neutral-900">
+              <NavLink to="/" end className="truncate font-semibold text-neutral-900">
                 {me?.tenant?.name ?? 'Home'}
               </NavLink>
             )}
           </nav>
+          <MyFollowUps />
           <UserMenu />
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 pb-10 pt-5">
         <Outlet />
       </main>
     </div>

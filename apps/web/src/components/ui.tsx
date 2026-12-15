@@ -120,9 +120,9 @@ export function Checkbox({
   );
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+export function Card({ className, id, children }: { className?: string; id?: string; children: ReactNode }) {
   return (
-    <div className={cx('rounded-xl border border-neutral-200 bg-white shadow-card', className)}>
+    <div id={id} className={cx('rounded-xl border border-neutral-200 bg-white shadow-card', className)}>
       {children}
     </div>
   );
@@ -154,33 +154,6 @@ export function Badge({
       {children}
     </span>
   );
-}
-
-const STATUS: Record<string, [string, Tone]> = {
-  draft: ['Draft', 'neutral'],
-  sent: ['Sent', 'info'],
-  confirmed: ['Confirmed', 'success'],
-  cancelled: ['Cancelled', 'danger'],
-  ready: ['Ready', 'info'],
-  done: ['Done', 'success'],
-  posted: ['Posted', 'success'],
-  open: ['Open', 'info'],
-  won: ['Won', 'success'],
-  lost: ['Lost', 'danger'],
-  not_paid: ['Not paid', 'warning'],
-  partial: ['Partially paid', 'warning'],
-  paid: ['Paid', 'success'],
-  pending: ['Pending', 'warning'],
-  to_invoice: ['To invoice', 'warning'],
-  invoiced: ['Invoiced', 'success'],
-  to_bill: ['To bill', 'warning'],
-  billed: ['Billed', 'success'],
-  no: ['-', 'neutral'],
-};
-
-export function StatusBadge({ status }: { status: string }) {
-  const [label, tone] = STATUS[status] ?? [status, 'neutral'];
-  return <Badge tone={tone}>{label}</Badge>;
 }
 
 export function Spinner({ className }: { className?: string }) {
@@ -397,15 +370,5 @@ export function Modal({
       </div>
     </div>,
     document.body,
-  );
-}
-
-export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
-  return (
-    <Card className="p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tabular-nums text-neutral-900">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-neutral-500">{hint}</p>}
-    </Card>
   );
 }

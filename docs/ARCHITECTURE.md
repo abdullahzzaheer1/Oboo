@@ -96,7 +96,7 @@ Each rule lives where it can't be bypassed:
 - Drag and drop uses dnd-kit with pointer and keyboard sensors:
   - the home launcher: personal order;
   - Settings: company default order;
-  - the CRM kanban.
+  - the CRM board (also by touch, with a short hold).
 - Design tokens live in [`apps/web/src/index.css`](../apps/web/src/index.css):
   - the orange brand scale (white text only on `brand-600` or darker);
   - neutral grays;
@@ -111,6 +111,15 @@ Each rule lives where it can't be bypassed:
   - The API decides what a user may see, in [`core/dashboard.ts`](../apps/api/src/core/dashboard.ts). A card without data isn't drawn, and the card next to it takes the space.
   - The rule for "running low" is in one place, `lowStock` in the inventory service.
   - What each app icon does when it moves is in `components/icon-motion.css`. The sign-up page uses the same file.
+- The screens of the apps share their parts in [`components/screens/`](../apps/web/src/components/screens/RecordPage.tsx), styled by `screens.css` in the same drawn look as the home screen.
+  - Every app has a coloured band with its own drawing (`Band`, `scenes.tsx`) and one sentence about what needs attention.
+  - A contact, product, deal, order, transfer or invoice opens on its own page (`RecordPage`), with its details on the left and its notes and follow-ups on the right. On a phone a bar at the top shows the next follow-up and leads down to them.
+  - The steps of a document are a road (`Journey`): a van for a sale, a truck for a purchase, a scooter for a deal and a coin for an invoice, which stops part of the way when part is paid. Which steps are done comes from `packages/shared/src/steps.ts`, the same rules the API uses to count what is waiting.
+  - Filters, search, sorting and the board or list choice live in the address (`useFilters`). The Back link and the browser's Back button return to the same list.
+  - Lists become cards on a phone. Lines of orders and invoices too.
+  - The CRM board keeps the place of cards that a filter hides, and computes the place the server expects in the whole column. On a phone a swipe scrolls the board and holding a card picks it up. The arrow keys move a picked-up card between stages and up and down.
+  - "Follow-ups" in the top bar (`MyFollowUps`) lists what the signed-in person has to do, late first.
+  - A role that may only read gets no buttons and no forms, and is sent back to the list from an address like `/sales/new`.
 - Guests who open `/` see the public homepage in [`pages/landing/`](../apps/web/src/pages/landing/Landing.tsx). Signed-in users get their home screen at the same address, and don't download the homepage.
   - The app list and the starting sets come from `packages/shared`, so the homepage can't promise an app that the catalog marks as planned.
   - The drawings are plain SVG files in `landing/art/`. The scripts in `landing/motion/films.ts` and `belt.ts` move their parts by class name. There is no animation library and no video file.

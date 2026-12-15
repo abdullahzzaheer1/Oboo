@@ -6,7 +6,7 @@ import { crmLeads, crmStages, partners, users } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
 import { badRequest, notFound } from '../../core/errors';
 import { assertPartner, audit, changedFields, parseId, parsePatch } from '../../core/helpers';
-import { withNextFollowUp } from '../../core/records';
+import { assertColleague, withNextFollowUp } from '../../core/records';
 import { inTenant, type TenantCtx } from '../../core/tenancy';
 import type { ServerModule } from '../types';
 
@@ -161,6 +161,7 @@ export const crmModule: ServerModule = {
       const input = leadSchema.parse(req.body);
       const lead = await inTenant(req, async (tx, ctx) => {
         if (input.partnerId) await assertPartner(tx, ctx, input.partnerId);
+        if (input.ownerId) await assertColleague(tx, ctx, 'lead', input.ownerId);
         const stage = input.stageId
           ? await getStage(tx, ctx, input.stageId)
           : (
@@ -203,8 +204,12 @@ export const crmModule: ServerModule = {
       const id = parseId(req);
       const input = parsePatch(leadSchema.omit({ stageId: true }), req.body);
       return inTenant(req, async (tx, ctx) => {
-        if (input.partnerId) await assertPartner(tx, ctx, input.partnerId);
         const before = await getLead(tx, ctx, id);
+        // A customer or owner who left since then may stay. A new one has to exist.
+        if (input.partnerId && input.partnerId !== before.partnerId)
+          await assertPartner(tx, ctx, input.partnerId);
+        if (input.ownerId && input.ownerId !== before.ownerId)
+          await assertColleague(tx, ctx, 'lead', input.ownerId);
         const { expectedRevenue, ...rest } = input;
         await tx
           .update(crmLeads)

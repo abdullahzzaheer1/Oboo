@@ -98,8 +98,6 @@ async function journalByCode(tx: Tx, ctx: TenantCtx, code: string) {
   return journal;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-
 interface EntryLine {
   accountId: string;
   partnerId: string | null;
@@ -189,7 +187,7 @@ export async function createInvoice(
       tenantId: ctx.tenantId,
       kind: input.kind,
       partnerId: input.partnerId,
-      invoiceDate: input.invoiceDate ?? today(),
+      invoiceDate: input.invoiceDate ?? (await companyToday(tx, ctx)),
       dueDate: input.dueDate ?? null,
       reference: input.reference ?? null,
       currency: settings.currency ?? 'USD',
@@ -352,7 +350,7 @@ export async function registerPayment(
   if (amount > residual) throw badRequest(`Amount exceeds the amount due (${fromCents(residual)})`);
 
   const inbound = invoice.kind === 'out_invoice';
-  const date = input.date ?? today();
+  const date = input.date ?? (await companyToday(tx, ctx));
   const journal = await journalByCode(tx, ctx, input.method === 'cash' ? 'CSH' : 'BNK');
   const liquidity = await accountByRole(tx, ctx, input.method === 'cash' ? 'cash' : 'bank');
   const counterpart = await accountByRole(tx, ctx, inbound ? 'receivable' : 'payable');

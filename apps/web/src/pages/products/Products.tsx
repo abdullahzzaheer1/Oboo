@@ -1,309 +1,149 @@
-import { useQuery } from '@tanstack/react-query';
-import { Archive, Package, Plus, Search } from 'lucide-react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Package, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import {
-  Badge,
-  Button,
-  DataTable,
-  EmptyState,
-  Field,
-  Input,
-  Modal,
-  PageHeader,
-  PageLoader,
-  Select,
-} from '../../components/ui';
+import { Link } from 'react-router';
+import { Band } from '../../components/screens/Band';
+import { Due, inkOf } from '../../components/screens/follow';
+import { useDraft } from '../../components/screens/form';
+import { Failed } from '../../components/screens/RecordPage';
+import { MoreToFind } from '../../components/screens/Records';
+import { NoMatch, SearchBox, Tools } from '../../components/screens/tools';
+import { Button, EmptyState, Modal, PageLoader } from '../../components/ui';
 import { api } from '../../lib/api';
-import { formatMoney, formatQty } from '../../lib/format';
+import { formatMoney, formatQty, plural } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
+import { pathOf, useFilters } from '../../lib/records';
 import { useSession } from '../../lib/session';
-import type { List, Product } from '../../lib/types';
-
-interface Form {
-  name: string;
-  sku: string;
-  type: Product['type'];
-  salePrice: string;
-  cost: string;
-  taxRate: string;
-  uom: string;
-  lowStockLevel: string;
-}
-
-const empty: Form = {
-  name: '',
-  sku: '',
-  type: 'storable',
-  salePrice: '0',
-  cost: '0',
-  taxRate: '0',
-  uom: 'Units',
-  lowStockLevel: '',
-};
-const TYPE_LABELS: Record<Product['type'], string> = {
-  storable: 'Stocked',
-  consumable: 'Consumable',
-  service: 'Service',
-};
+import type { CountedList, Product } from '../../lib/types';
+import { KIND_TEXT, newProduct, productBody, ProductFields } from './product';
 
 export function Products() {
   const { can, has, currency } = useSession();
-  const [search, setSearch] = useState('');
-  const [editing, setEditing] = useState<{ id: string | null; form: Form } | null>(null);
-  const { data, isLoading } = useQuery({
-    queryKey: ['products', search],
-    queryFn: () =>
-      api.get<List<Product>>(`/products?limit=200${search ? `&search=${encodeURIComponent(search)}` : ''}`),
-  });
   const writable = can('products.write');
-  const payload = (f: Form) => ({
-    ...f,
-    salePrice: Number(f.salePrice),
-    cost: Number(f.cost),
-    taxRate: Number(f.taxRate),
-    lowStockLevel: f.lowStockLevel === '' ? null : Number(f.lowStockLevel),
+  const [f, setFilters] = useFilters({ find: '' });
+  const [adding, setAdding] = useState(false);
+  const search = f.find.trim();
+  const { data, error, refetch } = useQuery({
+    queryKey: ['products', 'list', search],
+    queryFn: () =>
+      api.get<CountedList<Product, { total: number }>>(
+        `/products?${new URLSearchParams({ limit: '200', ...(search && { search }) })}`,
+      ),
+    placeholderData: keepPreviousData,
   });
-
-  const save = useApiMutation(
-    ({ id, form }: { id: string | null; form: Form }) =>
-      id ? api.patch(`/products/${id}`, payload(form)) : api.post('/products', payload(form)),
-    { invalidate: [['products']], success: 'Product saved', onSuccess: () => setEditing(null) },
-  );
-  const archive = useApiMutation((id: string) => api.delete(`/products/${id}`), {
-    invalidate: [['products']],
-    success: 'Product archived',
-    onSuccess: () => setEditing(null),
-  });
-  const set = (patch: Partial<Form>) =>
-    editing && setEditing({ ...editing, form: { ...editing.form, ...patch } });
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (editing) save.mutate(editing);
-  };
-
+  if (!data) return error ? <Failed error={error} retry={refetch} /> : <PageLoader />;
+  const { items, counts } = data;
   return (
     <>
-      <PageHeader
+      <Band
+        app="products"
         title="Products"
-        subtitle="What you sell and buy"
+        news={
+          counts.total
+            ? `${plural(counts.total, 'product')} with a price.`
+            : 'Everything you sell and buy, with its price.'
+        }
         actions={
           writable && (
-            <Button onClick={() => setEditing({ id: null, form: empty })}>
-              <Plus className="size-4" /> New product
+            <Button className="h-11" onClick={() => setAdding(true)}>
+              <Plus className="size-4" aria-hidden />
+              New product
             </Button>
           )
         }
-      >
-        <div className="relative max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-          <Input
-            aria-label="Search products"
-            placeholder="Search name or SKU"
-            className="pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+      />
+      {counts.total === 0 ? (
+        <div className="mt-5">
+          <EmptyState
+            icon={<Package className="size-5" />}
+            title="No products yet"
+            text="Add the goods and services you sell or buy. Orders and invoices take the price from here."
           />
         </div>
-      </PageHeader>
-
-      {isLoading ? (
-        <PageLoader />
       ) : (
-        <DataTable
-          rows={data?.items ?? []}
-          onRowClick={(p) =>
-            setEditing({
-              id: p.id,
-              form: {
-                name: p.name,
-                sku: p.sku ?? '',
-                type: p.type,
-                salePrice: p.salePrice,
-                cost: p.cost,
-                taxRate: String(Number(p.taxRate)),
-                uom: p.uom,
-                lowStockLevel: p.lowStockLevel === null ? '' : String(Number(p.lowStockLevel)),
-              },
-            })
-          }
-          empty={
-            <EmptyState
-              icon={<Package className="size-5" />}
-              title={search ? 'No matches' : 'No products yet'}
-              text="Add the goods and services you sell or buy."
-            />
-          }
-          columns={[
-            {
-              key: 'name',
-              header: 'Product',
-              render: (p) => <span className="font-medium text-neutral-900">{p.name}</span>,
-            },
-            {
-              key: 'sku',
-              header: 'SKU',
-              render: (p) => <span className="font-mono text-xs">{p.sku ?? '-'}</span>,
-            },
-            {
-              key: 'type',
-              header: 'Type',
-              render: (p) => (
-                <Badge tone={p.type === 'storable' ? 'brand' : 'neutral'}>{TYPE_LABELS[p.type]}</Badge>
-              ),
-            },
-            {
-              key: 'price',
-              header: 'Sale price',
-              align: 'right',
-              render: (p) => formatMoney(p.salePrice, currency),
-            },
-            { key: 'cost', header: 'Cost', align: 'right', render: (p) => formatMoney(p.cost, currency) },
-            ...(has('inventory')
-              ? [
-                  {
-                    key: 'onHand',
-                    header: 'On hand',
-                    align: 'right' as const,
-                    render: (p: Product) => (p.type === 'storable' ? `${formatQty(p.onHand)} ${p.uom}` : '-'),
-                  },
-                ]
-              : []),
-          ]}
-        />
+        <>
+          <Tools>
+            <SearchBox value={f.find} onChange={(find) => setFilters({ find })} label="Search name or code" />
+          </Tools>
+          {items.length ? (
+            <ul className="sc-goods">
+              {items.map((p) => (
+                <li key={p.id}>
+                  <Link to={pathOf('product', p.id)}>
+                    <span style={{ background: inkOf(p.name) }} aria-hidden>
+                      {[...p.name][0].toUpperCase()}
+                    </span>
+                    <b className="font-medium [overflow-wrap:anywhere]">{p.name}</b>
+                    <span className="text-sm text-neutral-600 [overflow-wrap:anywhere]">
+                      {p.sku ?? KIND_TEXT[p.type]}
+                    </span>
+                    <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-1">
+                      <b className="text-lg font-semibold tabular-nums">
+                        {formatMoney(p.salePrice, currency)}
+                      </b>
+                      {has('inventory') && p.type === 'storable' && (
+                        <span
+                          className={
+                            Number(p.onHand) > 0
+                              ? 'text-sm text-neutral-700'
+                              : 'text-sm font-medium text-rose-700'
+                          }
+                        >
+                          {Number(p.onHand) > 0 ? `${formatQty(p.onHand)} on hand` : 'None on hand'}
+                        </span>
+                      )}
+                    </span>
+                    {p.next && (
+                      <span className="pt-2">
+                        <Due follow={p.next} />
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <NoMatch what="product" onClear={() => setFilters({ find: '' })} />
+          )}
+          <MoreToFind shown={items.length} total={counts.total} filtered={!!search} />
+        </>
       )}
-
-      <Modal
-        open={!!editing}
-        onClose={() => setEditing(null)}
-        title={editing?.id ? 'Edit product' : 'New product'}
-        footer={
-          <>
-            {editing?.id && writable && (
-              <Button
-                variant="danger"
-                className="mr-auto"
-                loading={archive.isPending}
-                onClick={() => archive.mutate(editing.id!)}
-              >
-                <Archive className="size-4" /> Archive
-              </Button>
-            )}
-            <Button variant="secondary" onClick={() => setEditing(null)}>
-              Cancel
-            </Button>
-            {writable && (
-              <Button type="submit" form="product-form" loading={save.isPending}>
-                Save
-              </Button>
-            )}
-          </>
-        }
-      >
-        {editing && (
-          <form id="product-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <fieldset disabled={!writable} className="contents">
-              <Field label="Name" className="sm:col-span-2">
-                {(id) => (
-                  <Input
-                    id={id}
-                    required
-                    autoFocus
-                    value={editing.form.name}
-                    onChange={(e) => set({ name: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label="SKU / internal reference">
-                {(id) => (
-                  <Input id={id} value={editing.form.sku} onChange={(e) => set({ sku: e.target.value })} />
-                )}
-              </Field>
-              <Field
-                label="Type"
-                hint={editing.form.type === 'storable' ? 'Inventory tracks quantities on hand' : undefined}
-              >
-                {(id) => (
-                  <Select
-                    id={id}
-                    value={editing.form.type}
-                    onChange={(e) => set({ type: e.target.value as Product['type'] })}
-                  >
-                    <option value="storable">Stocked product</option>
-                    <option value="consumable">Consumable</option>
-                    <option value="service">Service</option>
-                  </Select>
-                )}
-              </Field>
-              <Field label={`Sale price (${currency})`}>
-                {(id) => (
-                  <Input
-                    id={id}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={editing.form.salePrice}
-                    onChange={(e) => set({ salePrice: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label={`Cost (${currency})`}>
-                {(id) => (
-                  <Input
-                    id={id}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={editing.form.cost}
-                    onChange={(e) => set({ cost: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label="Tax rate (%)">
-                {(id) => (
-                  <Input
-                    id={id}
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="any"
-                    value={editing.form.taxRate}
-                    onChange={(e) => set({ taxRate: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label="Unit of measure">
-                {(id) => (
-                  <Input
-                    id={id}
-                    required
-                    value={editing.form.uom}
-                    onChange={(e) => set({ uom: e.target.value })}
-                  />
-                )}
-              </Field>
-              {has('inventory') && editing.form.type === 'storable' && (
-                <Field
-                  label="Low stock level"
-                  hint="Your home screen warns you when this many are left. Leave it empty to be warned only when it runs out."
-                  className="sm:col-span-2"
-                >
-                  {(id) => (
-                    <Input
-                      id={id}
-                      type="number"
-                      min="0"
-                      step="any"
-                      placeholder="For example 10"
-                      value={editing.form.lowStockLevel}
-                      onChange={(e) => set({ lowStockLevel: e.target.value })}
-                    />
-                  )}
-                </Field>
-              )}
-            </fieldset>
-          </form>
-        )}
-      </Modal>
+      {adding && <NewProduct onClose={() => setAdding(false)} />}
     </>
+  );
+}
+
+function NewProduct({ onClose }: { onClose: () => void }) {
+  const { values, set } = useDraft(newProduct);
+  const create = useApiMutation(() => api.post<Product>('/products', productBody(values)), {
+    invalidate: [['products'], ['inventory'], ['dashboard']],
+    success: (product) => `${product.name} added`,
+    onSuccess: onClose,
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    create.mutate(undefined);
+  };
+  return (
+    <Modal
+      open
+      wide
+      onClose={onClose}
+      title="New product"
+      footer={
+        <>
+          <Button variant="secondary" className="h-11" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form="new-product" className="h-11" loading={create.isPending}>
+            Add product
+          </Button>
+        </>
+      }
+    >
+      <form id="new-product" onSubmit={submit}>
+        <ProductFields values={values} set={set} isNew />
+      </form>
+    </Modal>
   );
 }

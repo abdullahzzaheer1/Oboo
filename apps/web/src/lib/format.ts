@@ -37,6 +37,21 @@ export function formatDate(value: string | Date | null | undefined): string {
   return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
+/** "12 Dec" for a day close by. */
+export const shortDate = (value: string | Date) =>
+  new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(
+    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Date(`${value}T00:00:00`)
+      : new Date(value),
+  );
+
+/** Today as "2026-12-31", in the user's own time zone. */
+export const localToday = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+
+/** Add days to a "2026-12-31" date. */
+export const addDays = (isoDate: string, days: number) =>
+  new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
 export function timeAgo(value: string | Date): string {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });

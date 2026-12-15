@@ -1,11 +1,57 @@
 /** Shapes returned by the Oboo API (numeric columns arrive as strings to keep exact precision). */
-import type { ModuleKey, ModuleManifest } from '@oboo/shared';
+import type { FollowUpKind, ModuleKey, ModuleManifest, RecordType } from '@oboo/shared';
 
 export interface List<T> {
   items: T[];
 }
+/** A list that also counts every record, not only the ones it returns. */
+export interface CountedList<T, C = Record<string, number>> extends List<T> {
+  counts: C;
+}
 
-export interface Contact {
+export interface FollowUp {
+  id: string;
+  entity: RecordType;
+  entityId: string;
+  kind: FollowUpKind;
+  text: string;
+  dueDate: string;
+  /** Days until it is due, in the company's calendar. Below zero it is late. */
+  dueIn: number;
+  assigneeId: string | null;
+  assigneeName: string | null;
+}
+
+/** Rows of a list carry the follow-up that is due first. */
+interface HasNext {
+  next?: FollowUp | null;
+}
+
+export interface PastItem {
+  id: string;
+  type: 'note' | 'follow_up' | 'change';
+  text: string;
+  kind: FollowUpKind | null;
+  userId: string | null;
+  userName: string | null;
+  at: string;
+}
+
+export interface RecordNotes {
+  today: string;
+  planned: FollowUp[];
+  past: PastItem[];
+  more: boolean;
+}
+
+export interface MyFollowUps {
+  /** Late or due today. */
+  now: number;
+  total: number;
+  items: (FollowUp & { title: string })[];
+}
+
+export interface Contact extends HasNext {
   id: string;
   kind: 'person' | 'company';
   name: string;
@@ -22,7 +68,7 @@ export interface Contact {
   active: boolean;
 }
 
-export interface Product {
+export interface Product extends HasNext {
   id: string;
   sku: string | null;
   name: string;
@@ -43,7 +89,7 @@ export interface Stage {
   isWon: boolean;
 }
 
-export interface Lead {
+export interface Lead extends HasNext {
   id: string;
   title: string;
   partnerId: string | null;
@@ -66,7 +112,7 @@ export interface Lead {
 
 export type OrderKind = 'sales' | 'purchase';
 
-export interface OrderSummary {
+export interface OrderSummary extends HasNext {
   id: string;
   number: string;
   partnerId: string;
@@ -74,6 +120,10 @@ export interface OrderSummary {
   status: 'draft' | 'sent' | 'confirmed' | 'cancelled';
   orderDate: string;
   amountTotal: string;
+  amountPaid: string;
+  confirmedAt: string | null;
+  createdById?: string | null;
+  createdByName: string | null;
   currency: string;
   invoiceStatus?: string;
   deliveryStatus?: string;
@@ -95,18 +145,24 @@ export interface Order extends OrderSummary {
   amountUntaxed: string;
   amountTax: string;
   notes: string | null;
+  createdBy: string | null;
+  leadId?: string | null;
+  leadTitle?: string | null;
   lines: DocLine[];
-  pickings: { id: string; number: string; status: string; kind: string }[];
+  pickings: { id: string; number: string; status: string; kind: string; doneAt: string | null }[];
   invoices: {
     id: string;
     number: string | null;
     status: string;
     paymentStatus: string;
     amountTotal: string;
+    amountPaid: string;
+    invoiceDate: string;
+    paidOn: string | null;
   }[];
 }
 
-export interface Transfer {
+export interface Transfer extends HasNext {
   id: string;
   number: string;
   kind: 'receipt' | 'delivery' | 'internal' | 'adjustment';
@@ -118,6 +174,8 @@ export interface Transfer {
 }
 
 export interface TransferDetail extends Transfer {
+  saleOrderId: string | null;
+  purchaseOrderId: string | null;
   moves: { id: string; productName?: string; description: string | null; quantity: string; status: string }[];
 }
 
@@ -126,12 +184,16 @@ export interface StockRow {
   name: string;
   sku: string | null;
   uom: string;
+  lowStockLevel: string | null;
   onHand: string;
   incoming: string;
   outgoing: string;
+  /** On hand, minus what is promised to customers. */
+  available: string;
+  low: boolean;
 }
 
-export interface InvoiceSummary {
+export interface InvoiceSummary extends HasNext {
   id: string;
   number: string | null;
   kind: 'out_invoice' | 'in_invoice';
@@ -143,6 +205,8 @@ export interface InvoiceSummary {
   amountTotal: string;
   amountPaid: string;
   currency: string;
+  /** Days until it is due. Below zero it is late. */
+  dueIn: number | null;
 }
 
 export interface Invoice extends InvoiceSummary {
@@ -150,6 +214,8 @@ export interface Invoice extends InvoiceSummary {
   amountUntaxed: string;
   amountTax: string;
   reference: string | null;
+  createdBy: string | null;
+  createdByName: string | null;
   saleOrderId: string | null;
   purchaseOrderId: string | null;
   lines: DocLine[];

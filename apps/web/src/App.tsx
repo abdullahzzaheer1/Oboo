@@ -16,14 +16,18 @@ const InvoiceDetail = page(() => import('./pages/accounting/InvoiceDetail'), 'In
 const Landing = page(() => import('./pages/landing/Landing'), 'Landing');
 const Login = page(() => import('./pages/start/Login'), 'Login');
 const Start = page(() => import('./pages/start/Start'), 'Start');
+const ContactPage = page(() => import('./pages/contacts/ContactPage'), 'ContactPage');
 const Contacts = page(() => import('./pages/contacts/Contacts'), 'Contacts');
-const Pipeline = page(() => import('./pages/crm/Pipeline'), 'Pipeline');
+const Crm = page(() => import('./pages/crm/Crm'), 'Crm');
+const DealPage = page(() => import('./pages/crm/DealPage'), 'DealPage');
 const Inventory = page(() => import('./pages/inventory/Inventory'), 'Inventory');
 const OrderDetail = page(() => import('./pages/orders/OrderDetail'), 'OrderDetail');
 const OrdersList = page(() => import('./pages/orders/OrdersList'), 'OrdersList');
 const PlannedApp = page(() => import('./pages/PlannedApp'), 'PlannedApp');
+const ProductPage = page(() => import('./pages/products/ProductPage'), 'ProductPage');
 const Products = page(() => import('./pages/products/Products'), 'Products');
 const Settings = page(() => import('./pages/settings/Settings'), 'Settings');
+const TransferPage = page(() => import('./pages/inventory/TransferPage'), 'TransferPage');
 
 function RequireSession() {
   const { me, loading } = useSession();
@@ -62,6 +66,24 @@ function ModuleGate({ module, children }: { module: ModuleKey; children: ReactNo
   );
 }
 
+/** The pages of the apps. A company without the app sees how to get it instead. */
+const APP_PAGES: [module: ModuleKey, path: string, element: ReactNode][] = [
+  ['contacts', '/contacts', <Contacts />],
+  ['contacts', '/contacts/:id', <ContactPage />],
+  ['products', '/products', <Products />],
+  ['products', '/products/:id', <ProductPage />],
+  ['crm', '/crm', <Crm />],
+  ['crm', '/crm/:id', <DealPage />],
+  ['sales', '/sales', <OrdersList kind="sales" />],
+  ['sales', '/sales/:id', <OrderDetail kind="sales" />],
+  ['purchase', '/purchase', <OrdersList kind="purchase" />],
+  ['purchase', '/purchase/:id', <OrderDetail kind="purchase" />],
+  ['inventory', '/inventory', <Inventory />],
+  ['inventory', '/inventory/transfers/:id', <TransferPage />],
+  ['accounting', '/accounting', <Accounting />],
+  ['accounting', '/accounting/invoices/:id', <InvoiceDetail />],
+];
+
 export function App() {
   return (
     <Suspense fallback={<PageLoader />}>
@@ -80,86 +102,18 @@ export function App() {
           <Route path="/setup" element={<Start />} />
           <Route element={<AppShell />}>
             <Route index element={<Home />} />
-            <Route
-              path="/contacts"
-              element={
-                <ModuleGate module="contacts">
-                  <Contacts />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/products"
-              element={
-                <ModuleGate module="products">
-                  <Products />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/crm"
-              element={
-                <ModuleGate module="crm">
-                  <Pipeline />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/sales"
-              element={
-                <ModuleGate module="sales">
-                  <OrdersList kind="sales" />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/sales/:id"
-              element={
-                <ModuleGate module="sales">
-                  <OrderDetail kind="sales" />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/purchase"
-              element={
-                <ModuleGate module="purchase">
-                  <OrdersList kind="purchase" />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/purchase/:id"
-              element={
-                <ModuleGate module="purchase">
-                  <OrderDetail kind="purchase" />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/inventory"
-              element={
-                <ModuleGate module="inventory">
-                  <Inventory />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/accounting"
-              element={
-                <ModuleGate module="accounting">
-                  <Accounting />
-                </ModuleGate>
-              }
-            />
-            <Route
-              path="/accounting/invoices/:id"
-              element={
-                <ModuleGate module="accounting">
-                  <InvoiceDetail />
-                </ModuleGate>
-              }
-            />
+            {APP_PAGES.map(([module, path, element]) => (
+              <Route
+                key={path}
+                path={path}
+                // The key gives every app a page of its own, also when two apps share one component.
+                element={
+                  <ModuleGate key={path} module={module}>
+                    {element}
+                  </ModuleGate>
+                }
+              />
+            ))}
             <Route path="/apps/:key" element={<PlannedApp />} />
             <Route path="/settings" element={<Settings />} />
           </Route>

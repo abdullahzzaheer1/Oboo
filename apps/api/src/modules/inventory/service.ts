@@ -316,7 +316,7 @@ export async function adjustStock(
       action: 'adjust',
       entity: 'product',
       entityId: product.id,
-      summary: `Stock of ${product.name} set to ${input.countedQuantity} (${diff > 0 ? '+' : ''}${fromMilli(diff)})`,
+      summary: `Stock of ${product.name} set to ${input.countedQuantity} (${diff > 0 ? '+' : ''}${diff / 1000})`,
     });
   }
   return { productId: product.id, locationId: location.id, quantity: fromMilli(current + diff) };

@@ -141,8 +141,8 @@ export async function withNextFollowUp<T extends { id: string }>(
   return items.map((item) => ({ ...item, next: byRecord.get(item.id) ?? null }));
 }
 
-/** Only people who can open the record can be asked to do something for it. */
-async function assertAssignee(tx: Tx, ctx: TenantCtx, entity: RecordType, userId: string) {
+/** Only people who can open a record can own it, or be asked to do something for it. */
+export async function assertColleague(tx: Tx, ctx: TenantCtx, entity: RecordType, userId: string) {
   const [member] = await tx
     .select({ permissions: roles.permissions })
     .from(memberships)
@@ -316,7 +316,7 @@ export async function planFollowUp(
   input: FollowUpInput,
 ) {
   const assigneeId = input.assigneeId ?? ctx.userId;
-  if (assigneeId !== ctx.userId) await assertAssignee(tx, ctx, entity, assigneeId);
+  if (assigneeId !== ctx.userId) await assertColleague(tx, ctx, entity, assigneeId);
   const [row] = await tx
     .insert(followUps)
     .values({ ...input, assigneeId, tenantId: ctx.tenantId, entity, entityId, createdBy: ctx.userId })
@@ -344,7 +344,7 @@ export async function changeFollowUp(
 ) {
   if (row.doneAt) throw conflict('This follow-up is already done');
   if (input.assigneeId && input.assigneeId !== row.assigneeId)
-    await assertAssignee(tx, ctx, row.entity, input.assigneeId);
+    await assertColleague(tx, ctx, row.entity, input.assigneeId);
   if (Object.keys(input).length)
     await tx
       .update(followUps)

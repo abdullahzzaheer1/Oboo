@@ -204,6 +204,9 @@ describe('working through follow-ups', () => {
     // Someone from another company can't be asked to do it.
     const stranger = { ...good, assigneeId: other.me.user.id };
     expect((await api.request('POST', `${url}/follow-ups`, stranger)).status).toBe(400);
+    const owned = { title: 'x', ownerId: other.me.user.id };
+    expect((await api.request('POST', `${V1}/crm/leads`, owned)).status).toBe(400);
+    expect((await api.request('PATCH', `${V1}/crm/leads/${ids.lead}`, owned)).status).toBe(400);
   });
 
   it('limits a long history and says that there is more', async () => {
