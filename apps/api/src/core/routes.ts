@@ -8,21 +8,18 @@ import {
   preferencesSchema,
   resolveSelection,
   setupSchema,
-  userCreateSchema,
   userRoleSchema,
 } from '@oboo/shared';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { auditLogs, memberships, roles, tenantModules, tenants, users } from '../db/schema';
+import { auditLogs, invitations, memberships, roles, tenantModules, tenants, users } from '../db/schema';
 import { buildMe } from './auth/me';
-import { hashPassword } from './auth/password';
 import { requireAuth, requirePermission, requireTenant } from './auth/guards';
 import { dashboard } from './dashboard';
-import { badRequest, conflict, forbidden, notFound } from './errors';
+import { badRequest, notFound } from './errors';
 import { audit } from './helpers';
 import { installedModules, installModules, uninstallModule } from './modules-service';
-import { sampleCompany } from './sample/service';
 import { inTenant } from './tenancy';
 
 export async function coreRoutes(app: FastifyInstance) {
@@ -140,14 +137,16 @@ export async function coreRoutes(app: FastifyInstance) {
 
   // ---------- users & roles ----------
 
+  /** The people of the company, and the invitations still waiting for an answer. */
   app.get('/users', async (req) =>
-    inTenant(req, async (tx, ctx) => ({
-      items: await tx
+    inTenant(req, async (tx, ctx) => {
+      const items = await tx
         .select({
           id: users.id,
           name: users.name,
           email: users.email,
           lastLoginAt: users.lastLoginAt,
+          twoFactorAt: users.twoFactorAt,
           status: memberships.status,
           role: roles.key,
           roleName: roles.name,
@@ -156,8 +155,39 @@ export async function coreRoutes(app: FastifyInstance) {
         .innerJoin(users, eq(users.id, memberships.userId))
         .innerJoin(roles, eq(roles.id, memberships.roleId))
         .where(eq(memberships.tenantId, ctx.tenantId))
-        .orderBy(asc(users.name)),
-    })),
+        .orderBy(asc(users.name));
+      const invites = await tx
+        .select({
+          id: invitations.id,
+          name: invitations.name,
+          email: invitations.email,
+          role: roles.key,
+          roleName: roles.name,
+          sent: invitations.sent,
+          createdAt: invitations.createdAt,
+          updatedAt: invitations.updatedAt,
+          expiresAt: invitations.expiresAt,
+        })
+        .from(invitations)
+        .innerJoin(roles, eq(roles.id, invitations.roleId))
+        .where(
+          and(
+            eq(invitations.tenantId, ctx.tenantId),
+            isNull(invitations.acceptedAt),
+            isNull(invitations.cancelledAt),
+          ),
+        )
+        .orderBy(desc(invitations.createdAt));
+      const [tenant] = await tx
+        .select({ requireTwoFactor: tenants.requireTwoFactor })
+        .from(tenants)
+        .where(eq(tenants.id, ctx.tenantId));
+      return {
+        items: items.map(({ twoFactorAt, ...u }) => ({ ...u, twoFactor: !!twoFactorAt })),
+        invites: invites.map((i) => ({ ...i, expired: i.expiresAt <= new Date() })),
+        requireTwoFactor: tenant.requireTwoFactor,
+      };
+    }),
   );
 
   app.get('/roles', async (req) =>
@@ -169,53 +199,6 @@ export async function coreRoutes(app: FastifyInstance) {
         .orderBy(asc(roles.createdAt)),
     })),
   );
-
-  /**
-   * Add a user to this company. Identities are global, so this is a platform operation on the
-   * privileged connection, explicitly scoped to the caller's tenant. In production this should
-   * send an invitation email instead of setting an initial password (see roadmap).
-   */
-  app.post('/users', { preHandler: requirePermission('users.manage') }, async (req, reply) => {
-    const input = userCreateSchema.parse(req.body);
-    const tenantId = req.auth!.tenantId!;
-    if (await sampleCompany(app.db, tenantId))
-      throw forbidden('The sample shop is only for you. Add people to your own company instead.');
-    const passwordHash = await hashPassword(input.password, app.config.scryptCost);
-    const user = await app.db.transaction(async (tx) => {
-      const [role] = await tx
-        .select()
-        .from(roles)
-        .where(and(eq(roles.tenantId, tenantId), eq(roles.key, input.role)));
-      if (!role) throw badRequest('Unknown role');
-      let [existing] = await tx
-        .select({ id: users.id })
-        .from(users)
-        .where(sql`lower(${users.email}) = ${input.email}`);
-      if (existing) {
-        const [member] = await tx
-          .select({ id: memberships.id })
-          .from(memberships)
-          .where(and(eq(memberships.tenantId, tenantId), eq(memberships.userId, existing.id)));
-        if (member) throw conflict('This person is already a member of the company');
-      } else {
-        [existing] = await tx
-          .insert(users)
-          .values({ email: input.email, name: input.name, passwordHash })
-          .returning({ id: users.id });
-      }
-      await tx.insert(memberships).values({ tenantId, userId: existing.id, roleId: role.id });
-      await tx.insert(auditLogs).values({
-        tenantId,
-        userId: req.auth!.userId,
-        action: 'create',
-        entity: 'user',
-        entityId: existing.id,
-        summary: `${input.name} added as ${role.name}`,
-      });
-      return { id: existing.id, name: input.name, email: input.email, role: role.key };
-    });
-    return reply.status(201).send(user);
-  });
 
   app.put('/users/:id/role', { preHandler: requirePermission('users.manage') }, async (req) => {
     const { id } = z.object({ id: z.uuid() }).parse(req.params);

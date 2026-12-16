@@ -15,10 +15,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ASSIGNABLE_ROLES, MODULE_MAP, type ModuleKey } from '@oboo/shared';
+import { MODULE_MAP, type ModuleKey } from '@oboo/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { GripVertical, Plus, UserPlus } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { GripVertical, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppIcon } from '../../components/AppIcon';
 import { SampleSettings } from '../../components/sample/Sample';
 import { useToast } from '../../components/toast';
@@ -43,9 +43,11 @@ import { formatDate, timeAgo } from '../../lib/format';
 import { useApiMutation } from '../../lib/hooks';
 import { Link } from 'react-router';
 import { useSession, type Me } from '../../lib/session';
-import type { Activity, CatalogModule, List, Member } from '../../lib/types';
+import type { Activity, CatalogModule, List } from '../../lib/types';
+import { AccountTab } from './Account';
+import { UsersTab } from './People';
 
-type Tab = 'apps' | 'users' | 'company' | 'activity';
+type Tab = 'apps' | 'users' | 'account' | 'company' | 'activity';
 
 export function Settings() {
   const { can } = useSession();
@@ -53,11 +55,13 @@ export function Settings() {
     [
       { value: 'apps', label: 'Apps', allowed: can('modules.manage') },
       { value: 'users', label: 'Users', allowed: true },
+      { value: 'account', label: 'My account', allowed: true },
       { value: 'company', label: 'Company', allowed: can('settings.manage') },
       { value: 'activity', label: 'Activity log', allowed: can('settings.manage') },
     ] as const
   ).filter((t) => t.allowed);
-  const [tab, setTab] = useState<Tab>(items[0].value);
+  const asked = new URLSearchParams(window.location.search).get('tab');
+  const [tab, setTab] = useState<Tab>(items.find((t) => t.value === asked)?.value ?? items[0].value);
   return (
     <>
       <PageHeader title="Settings" subtitle="Apps, people and company preferences">
@@ -65,6 +69,7 @@ export function Settings() {
       </PageHeader>
       {tab === 'apps' && <AppsTab />}
       {tab === 'users' && <UsersTab />}
+      {tab === 'account' && <AccountTab />}
       {tab === 'company' && <CompanyTab />}
       {tab === 'activity' && <ActivityTab />}
     </>
@@ -281,158 +286,6 @@ function AppsTab() {
 }
 
 // ---------------------------------------------------------------- users
-
-const ROLE_LABELS: Record<string, string> = {
-  owner: 'Owner',
-  admin: 'Administrator',
-  manager: 'Manager',
-  user: 'User',
-  viewer: 'Viewer',
-};
-
-function UsersTab() {
-  const { me, can } = useSession();
-  const { data, isLoading } = useQuery({
-    queryKey: ['users'],
-    queryFn: () => api.get<List<Member>>('/users'),
-  });
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', role: 'user', password: '' });
-  const manage = can('users.manage');
-  const create = useApiMutation((body: typeof form) => api.post('/users', body), {
-    invalidate: [['users']],
-    success: 'User added',
-    onSuccess: () => {
-      setOpen(false);
-      setForm({ name: '', email: '', role: 'user', password: '' });
-    },
-  });
-  const changeRole = useApiMutation(
-    ({ id, role }: { id: string; role: string }) => api.put(`/users/${id}/role`, { role }),
-    { invalidate: [['users']], success: 'Role updated' },
-  );
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    create.mutate(form);
-  };
-  if (isLoading) return <PageLoader />;
-
-  return (
-    <>
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-neutral-500">{data?.items.length} people in this company</p>
-        {manage && (
-          <Button onClick={() => setOpen(true)}>
-            <UserPlus className="size-4" /> Add user
-          </Button>
-        )}
-      </div>
-      <DataTable
-        rows={data?.items ?? []}
-        columns={[
-          {
-            key: 'name',
-            header: 'Name',
-            render: (u) => <span className="font-medium text-neutral-900">{u.name}</span>,
-          },
-          { key: 'email', header: 'Email', render: (u) => u.email },
-          {
-            key: 'role',
-            header: 'Role',
-            render: (u) =>
-              manage && u.role !== 'owner' && u.id !== me?.user.id ? (
-                <Select
-                  aria-label={`Role of ${u.name}`}
-                  value={u.role}
-                  className="h-8 w-40"
-                  onChange={(e) => changeRole.mutate({ id: u.id, role: e.target.value })}
-                >
-                  {ASSIGNABLE_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {ROLE_LABELS[r] ?? r}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <Badge tone={u.role === 'owner' ? 'brand' : 'neutral'}>{u.roleName}</Badge>
-              ),
-          },
-          {
-            key: 'login',
-            header: 'Last sign-in',
-            render: (u) => (u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'Never'),
-          },
-        ]}
-      />
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Add a user"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" form="user-form" loading={create.isPending}>
-              Add user
-            </Button>
-          </>
-        }
-      >
-        <form id="user-form" onSubmit={submit} className="space-y-4">
-          <Field label="Full name">
-            {(id) => (
-              <Input
-                id={id}
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label="Email">
-            {(id) => (
-              <Input
-                id={id}
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label="Role">
-            {(id) => (
-              <Select id={id} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                {ASSIGNABLE_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {ROLE_LABELS[r] ?? r}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field
-            label="Temporary password"
-            hint="At least 10 characters. Share it privately; email invitations come in a later phase."
-          >
-            {(id) => (
-              <Input
-                id={id}
-                type="password"
-                autoComplete="new-password"
-                minLength={10}
-                required
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-              />
-            )}
-          </Field>
-        </form>
-      </Modal>
-    </>
-  );
-}
 
 // ---------------------------------------------------------------- company
 

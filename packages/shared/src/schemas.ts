@@ -171,14 +171,56 @@ export const paymentSchema = z.object({
   method: z.enum(['bank', 'cash']).default('bank'),
 });
 
-export const userCreateSchema = z.object({
-  name: text(120).min(1),
+/** Inviting someone into the company. They choose their own password when they accept. */
+export const inviteSchema = z.object({
+  name: text(120).min(1, 'Name is required'),
   email: emailSchema,
   role: z.enum(ASSIGNABLE_ROLES),
-  password: passwordSchema,
 });
 
 export const userRoleSchema = z.object({ role: z.enum(ASSIGNABLE_ROLES) });
+
+// ---------- sign-in safety: reset links, invitations and 2-step sign-in ----------
+
+/** The secret part of a reset or invite link, or of the ticket between password and code. */
+const linkToken = z.string().trim().min(20, 'This link is not complete').max(200);
+
+/** Letters and digits of backup codes: no 0, 1, i, l or o, which are easy to mix up. */
+export const BACKUP_CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+/**
+ * A 6-digit code from an authenticator app, or an 8-character backup code such as "k7rq-2mxd".
+ * Spaces and dashes are ignored and letters may be capitals.
+ */
+export const twoFactorCodeSchema = z
+  .string()
+  .max(40)
+  .transform((v) => v.replace(/[\s-]/g, '').toLowerCase())
+  .pipe(
+    z.union([z.string().regex(/^\d{6}$/), z.string().regex(new RegExp(`^[${BACKUP_CODE_ALPHABET}]{8}$`))], {
+      error: 'Type the 6-digit code from your app, or a backup code',
+    }),
+  );
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+export const resetPasswordSchema = z.object({ token: linkToken, password: passwordSchema });
+export const acceptInviteSchema = z.object({
+  token: linkToken,
+  name: text(120).min(1, 'Your name is required'),
+  password: passwordSchema,
+});
+export const joinInviteSchema = z.object({ token: linkToken });
+export const loginCodeSchema = z.object({ ticket: linkToken, code: twoFactorCodeSchema });
+export const passwordChangeSchema = z.object({
+  current: z.string().min(1, 'Type your current password').max(200),
+  password: passwordSchema,
+});
+export const twoFactorConfirmSchema = z.object({ code: twoFactorCodeSchema });
+export const twoFactorOffSchema = z.object({
+  password: z.string().min(1, 'Type your password').max(200),
+  code: twoFactorCodeSchema,
+});
+export const requireTwoFactorSchema = z.object({ required: z.boolean() });
 
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

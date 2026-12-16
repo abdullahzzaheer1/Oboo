@@ -23,6 +23,13 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   SCRYPT_COST: z.coerce.number().int().min(1024).default(32768),
+  /** Where the web app lives, for links in emails. Never taken from a request, which anyone can fake. */
+  APP_URL: z.url().optional(),
+  /** 32 random bytes, base64. Locks 2-step keys in the database. Required in production. */
+  SECRET_KEY: z.string().optional(),
+  /** smtp://user:password@host:587 (or smtps://...). Without it, emails go to the Mailbox page in development. */
+  SMTP_URL: z.string().optional(),
+  MAIL_FROM: z.string().default('Oboo <no-reply@oboo.local>'),
 });
 
 export type Config = ReturnType<typeof loadConfig>;
@@ -47,5 +54,12 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     authRateLimit: e.AUTH_RATE_LIMIT,
     logLevel: e.LOG_LEVEL,
     scryptCost: e.SCRYPT_COST,
+    appUrl: (e.APP_URL ?? (e.WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173')).replace(
+      /\/+$/,
+      '',
+    ),
+    secretKey: e.SECRET_KEY ?? null,
+    smtpUrl: e.SMTP_URL || null,
+    mailFrom: e.MAIL_FROM,
   };
 }

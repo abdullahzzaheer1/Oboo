@@ -11,6 +11,7 @@ import {
   resolveSelection,
   taxCents,
   toCents,
+  twoFactorCodeSchema,
   withDependencies,
 } from '../src';
 
@@ -91,5 +92,15 @@ describe('countries', () => {
     expect(countryOfTimeZone('America/Los_Angeles')).toBe('US');
     expect(countryOfTimeZone('Europe/London')).toBe('GB');
     expect(countryOfTimeZone('UTC')).toBeUndefined();
+  });
+});
+
+describe('2-step codes', () => {
+  it('accepts app codes and backup codes typed loosely, and nothing else', () => {
+    expect(twoFactorCodeSchema.parse(' 123 456 ')).toBe('123456');
+    expect(twoFactorCodeSchema.parse('K7RQ-2MXD')).toBe('k7rq2mxd');
+    for (const bad of ['12345', '1234567', 'k7rq-2mx0', 'abcd-efgi', '']) {
+      expect(twoFactorCodeSchema.safeParse(bad).success).toBe(false);
+    }
   });
 });

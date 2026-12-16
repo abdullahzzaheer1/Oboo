@@ -56,3 +56,29 @@ export async function login(app: FastifyInstance, email: string, password = PASS
   await api.post('/api/v1/auth/login', { email, password });
   return api;
 }
+
+/**
+ * Puts someone in the company the way people really join: the owner invites them and they accept
+ * with PASSWORD, or, if they already use Oboo, sign in and join. Returns them signed in.
+ */
+export async function addMember(
+  app: FastifyInstance,
+  owner: InjectClient,
+  person: { name: string; email: string; role: string },
+) {
+  const { link } = await owner.ok<{ link: string }>('POST', '/api/v1/invitations', person);
+  const token = link.split('#')[1];
+  const api = new InjectClient(app);
+  const accepted = await api.request('POST', '/api/v1/auth/invite/accept', {
+    token,
+    name: person.name,
+    password: PASSWORD,
+  });
+  if (accepted.status === 409) {
+    await api.ok('POST', '/api/v1/auth/login', { email: person.email, password: PASSWORD });
+    await api.ok('POST', '/api/v1/auth/invite/join', { token });
+  } else if (accepted.status !== 201) {
+    throw new Error(`accept -> ${accepted.status}: ${JSON.stringify(accepted.body)}`);
+  }
+  return api;
+}

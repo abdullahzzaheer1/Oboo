@@ -4,6 +4,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
@@ -42,6 +43,8 @@ export const tenants = pgTable(
     status: text('status').notNull().default('active'),
     setupCompleted: boolean('setup_completed').notNull().default(false),
     settings: jsonb('settings').$type<TenantSettings>().notNull().default({}),
+    /** Everyone in the company must use 2-step sign-in. Only the owner changes it. */
+    requireTwoFactor: boolean('require_two_factor').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -66,6 +69,19 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     isActive: boolean('is_active').notNull().default(true),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true }),
+    /**
+     * The 2-step key, locked with the server key (see core/auth/secrets). Set while 2-step is being
+     * turned on; it counts only once twoFactorAt is set.
+     */
+    twoFactorSecret: text('two_factor_secret'),
+    /** When 2-step sign-in was turned on. Null while it is off. */
+    twoFactorAt: timestamp('two_factor_at', { withTimezone: true }),
+    /** The newest 30-second step a code was used for, so no code works twice. */
+    twoFactorStep: bigint('two_factor_step', { mode: 'number' }),
+    /** Wrong codes in a row, and until when codes are refused after too many. */
+    twoFactorFailures: integer('two_factor_failures').notNull().default(0),
+    twoFactorLockedUntil: timestamp('two_factor_locked_until', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

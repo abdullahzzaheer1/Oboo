@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, login, signup } from './helpers';
 
 let ctx: Awaited<ReturnType<typeof createTestApp>>;
 let owner: Awaited<ReturnType<typeof signup>>;
@@ -7,18 +7,8 @@ let owner: Awaited<ReturnType<typeof signup>>;
 beforeAll(async () => {
   ctx = await createTestApp();
   owner = await signup(ctx.app, { modules: ['sales', 'accounting'] });
-  await owner.api.post('/api/v1/users', {
-    name: 'Vera Viewer',
-    email: 'viewer@test.local',
-    role: 'viewer',
-    password: PASSWORD,
-  });
-  await owner.api.post('/api/v1/users', {
-    name: 'Uma User',
-    email: 'user@test.local',
-    role: 'user',
-    password: PASSWORD,
-  });
+  await addMember(ctx.app, owner.api, { name: 'Vera Viewer', email: 'viewer@test.local', role: 'viewer' });
+  await addMember(ctx.app, owner.api, { name: 'Uma User', email: 'user@test.local', role: 'user' });
 });
 afterAll(() => ctx.close());
 
@@ -42,11 +32,10 @@ describe('role-based access control (enforced server-side)', () => {
     expect((await user.request('POST', `/api/v1/accounting/invoices/${invoice.id}/post`)).status).toBe(403);
     expect(
       (
-        await user.request('POST', '/api/v1/users', {
+        await user.request('POST', '/api/v1/invitations', {
           name: 'X',
           email: 'x@test.local',
           role: 'admin',
-          password: PASSWORD,
         })
       ).status,
     ).toBe(403);
@@ -68,12 +57,7 @@ describe('role-based access control (enforced server-side)', () => {
 
   it('a user in two companies only sees the active one, and can switch', async () => {
     const other = await signup(ctx.app, { company: 'Second Co' });
-    await other.api.post('/api/v1/users', {
-      name: 'Uma User',
-      email: 'user@test.local',
-      role: 'viewer',
-      password: 'ignored-existing-user',
-    });
+    await addMember(ctx.app, other.api, { name: 'Uma User', email: 'user@test.local', role: 'viewer' });
     const user = await login(ctx.app, 'user@test.local');
     const me = await user.get('/api/v1/auth/me');
     expect(me.companies).toHaveLength(2);

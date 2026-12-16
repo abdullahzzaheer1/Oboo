@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, login, signup } from './helpers';
 
 let ctx: Awaited<ReturnType<typeof createTestApp>>;
 let owner: Awaited<ReturnType<typeof signup>>['api'];
@@ -76,7 +76,7 @@ beforeAll(async () => {
     ['Uma User', 'user'],
     ['Vera Viewer', 'viewer'],
   ])
-    await owner.post('/api/v1/users', { name, email: `${role}@crm.test`, role, password: PASSWORD });
+    await addMember(ctx.app, owner, { name, email: `${role}@crm.test`, role });
 });
 afterAll(() => ctx.close());
 

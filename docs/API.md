@@ -39,31 +39,46 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 
 ### Auth and session
 
-| Method | Path                   | Notes                                                                                                  |
-| ------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| POST   | `/auth/signup`         | `{ companyName, name, email, password }` creates the tenant, the owner, system roles and the core apps |
-| POST   | `/auth/login`          | `{ email, password, tenantSlug? }`. Opens a real company first, never the sample company               |
-| POST   | `/auth/logout`         |                                                                                                        |
-| GET    | `/auth/me`             | User, active tenant, role, permissions, installed modules, preferences, companies, sample              |
-| POST   | `/auth/switch-company` | `{ tenantId }`. Must be a member. 409 for a sample company that is still being filled                  |
+| Method | Path                   | Notes                                                                                                                                                            |
+| ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/auth/signup`         | `{ companyName, name, email, password }` creates the tenant, the owner, system roles and the core apps                                                           |
+| POST   | `/auth/login`          | `{ email, password, tenantSlug? }`. Opens a real company first, never the sample company. With 2-step on, it answers `{ twoFactor: { ticket } }` and no session  |
+| POST   | `/auth/login/code`     | `{ ticket, code }`: the 6-digit code or a backup code. The ticket lasts 5 minutes and works once (401 `ticket_expired`). 5 wrong codes lock for 15 minutes (429) |
+| POST   | `/auth/forgot`         | `{ email }`. Always `{ ok: true }`. Emails a link to `/reset#<token>` that works once for 30 minutes; 3 an hour at most                                          |
+| POST   | `/auth/reset/check`    | `{ token }` → `{ email }`, or 410 `link_expired`                                                                                                                 |
+| POST   | `/auth/reset`          | `{ token, password }`. Signs out every device, then signs in (or asks for the 2-step code)                                                                       |
+| POST   | `/auth/invite/check`   | `{ token }` → `{ company, inviter, name, email, role, hasAccount, signedInAs }`, or 410                                                                          |
+| POST   | `/auth/invite/accept`  | `{ token, name, password }` for a new person. 409 `has_account` when the email has an account                                                                    |
+| POST   | `/auth/invite/join`    | `{ token }`, signed in as the invited email (else 403 `wrong_account`)                                                                                           |
+| POST   | `/auth/logout`         |                                                                                                                                                                  |
+| GET    | `/auth/me`             | User, active tenant, role, permissions, installed modules, preferences, companies, sample                                                                        |
+| POST   | `/auth/switch-company` | `{ tenantId }`. Must be a member. 409 for a sample company that is still being filled                                                                            |
 
 ### Platform
 
-| Method    | Path                      | Permission                            | Notes                                                                                     |
-| --------- | ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| GET       | `/modules`                | none                                  | Catalog with `installed` and `position`                                                   |
-| POST      | `/setup`                  | `modules.manage`                      | `{ industry, modules[], company: { name, settings } }` finishes the setup                 |
-| POST      | `/modules/:key/install`   | `modules.manage`                      | Returns `{ added[], me }`                                                                 |
-| POST      | `/modules/:key/uninstall` | `modules.manage`                      | 409 with `details.dependents` if other apps need it                                       |
-| PUT       | `/modules/order`          | `modules.manage`                      | `{ modules[] }`: company default launcher order                                           |
-| PUT       | `/me/preferences`         | none                                  | `{ appOrder[] }`: personal launcher order                                                 |
-| GET / PUT | `/company`                | read: none · write: `settings.manage` | Name and settings (currency, country, timezone, fiscalYearStartMonth, allowNegativeStock) |
-| GET       | `/users`                  | none                                  | Members of the company                                                                    |
-| POST      | `/users`                  | `users.manage`                        | `{ name, email, role, password }`                                                         |
-| PUT       | `/users/:id/role`         | `users.manage`                        | You can't change your own role or the owner's                                             |
-| GET       | `/roles`                  | none                                  |                                                                                           |
-| GET       | `/dashboard`              | none                                  | The home screen's figures, see below                                                      |
-| GET       | `/audit-logs?limit=`      | `settings.manage`                     |                                                                                           |
+| Method    | Path                                              | Permission                            | Notes                                                                                                                           |
+| --------- | ------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| GET       | `/modules`                                        | none                                  | Catalog with `installed` and `position`                                                                                         |
+| POST      | `/setup`                                          | `modules.manage`                      | `{ industry, modules[], company: { name, settings } }` finishes the setup                                                       |
+| POST      | `/modules/:key/install`                           | `modules.manage`                      | Returns `{ added[], me }`                                                                                                       |
+| POST      | `/modules/:key/uninstall`                         | `modules.manage`                      | 409 with `details.dependents` if other apps need it                                                                             |
+| PUT       | `/modules/order`                                  | `modules.manage`                      | `{ modules[] }`: company default launcher order                                                                                 |
+| PUT       | `/me/preferences`                                 | none                                  | `{ appOrder[] }`: personal launcher order                                                                                       |
+| GET / PUT | `/company`                                        | read: none · write: `settings.manage` | Name and settings (currency, country, timezone, fiscalYearStartMonth, allowNegativeStock)                                       |
+| GET       | `/users`                                          | none                                  | `{ items, invites, requireTwoFactor }`: members (with `twoFactor`), invitations waiting                                         |
+| POST      | `/invitations`                                    | `users.manage`                        | `{ name, email, role }` → `{ id, link, emailSent }`. The link `/join#<token>` works 7 days                                      |
+| POST      | `/invitations/:id/resend` · `/link`               | `users.manage`                        | A new link, emailed or returned to copy. The older link stops working                                                           |
+| DELETE    | `/invitations/:id`                                | `users.manage`                        | Cancels it                                                                                                                      |
+| PUT       | `/company/two-factor`                             | the owner                             | `{ required }`. The owner must have 2-step on first. Then members without it get 403 `two_factor_required` until they set it up |
+| GET       | `/account`                                        | signed in                             | Name, email, when the password changed, 2-step state and backup codes left, signed-in devices                                   |
+| POST      | `/account/password`                               | signed in                             | `{ current, password }`. Other devices are signed out                                                                           |
+| POST      | `/account/sign-out-others`                        | signed in                             | → `{ signedOut }`                                                                                                               |
+| POST      | `/account/two-factor/start` · `/confirm` · `/off` | signed in                             | Start gives `{ key, url }` for the app; confirm `{ code }` gives 10 backup codes once; off needs `{ password, code }`           |
+| GET       | `/dev/mailbox`                                    | none                                  | Only in development without `SMTP_URL`: the emails Oboo would have sent                                                         |
+| PUT       | `/users/:id/role`                                 | `users.manage`                        | You can't change your own role or the owner's                                                                                   |
+| GET       | `/roles`                                          | none                                  |                                                                                                                                 |
+| GET       | `/dashboard`                                      | none                                  | The home screen's figures, see below                                                                                            |
+| GET       | `/audit-logs?limit=`                              | `settings.manage`                     |                                                                                                                                 |
 
 `GET /dashboard` returns only what your role and the installed apps allow. Days and months are counted in the company's time zone, and totals are in the company's currency.
 
@@ -88,7 +103,7 @@ The state is `{ id, name, originId, originName, steps[{ key, label }], done, rea
 
 - Each step makes its records through the app's own routes, with a session of the person that lives only for that step. Then the times of what it made move back to the day it happened in the story, from 12 months ago to today. Posted journal entries keep their times: their dates come from the invoices and payments.
 - `POST /sample` again: a ready or busy sample is returned as it is; one that stopped halfway is removed and opened afresh. A step that fails removes the sample (500 `sample_failed`), and nothing else is changed.
-- In the sample company, `/auth/me` has `tenant.sample: { originId, originName }`, and `POST /users` and `POST /sample` are refused. `/auth/me` always has `sample`: your sample's state, or null. `companies[].sample` marks it, and a sample still being filled isn't listed.
+- In the sample company, `/auth/me` has `tenant.sample: { originId, originName }`, and `POST /invitations` and `POST /sample` are refused. `/auth/me` always has `sample`: your sample's state, or null. `companies[].sample` marks it, and a sample still being filled isn't listed.
 
 ### Contacts and products
 

@@ -57,6 +57,13 @@
       "when": 1797438706064,
       "tag": "0007_website",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797442575465,
+      "tag": "0008_login_security",
+      "breakpoints": true
     }
   ]
 }

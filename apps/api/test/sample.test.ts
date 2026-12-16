@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { queryRows } from '../src/db/client';
 import { writeStory } from '../src/core/sample/story';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, login, signup } from './helpers';
 
 let ctx: Awaited<ReturnType<typeof createTestApp>>;
 let owner: Awaited<ReturnType<typeof signup>>;
@@ -40,12 +40,7 @@ beforeAll(async () => {
   // The real company has some work of its own, which the sample must never touch.
   await owner.api.post('/api/v1/contacts', { name: 'A real customer' });
   for (const role of ['viewer', 'user', 'manager', 'admin'])
-    await owner.api.post('/api/v1/users', {
-      name: `A ${role}`,
-      email: `${role}@sample.test`,
-      role,
-      password: PASSWORD,
-    });
+    await addMember(ctx.app, owner.api, { name: `A ${role}`, email: `${role}@sample.test`, role });
   state = await fill(owner.api);
 }, FILL);
 afterAll(() => ctx.close());
@@ -197,11 +192,10 @@ describe('the sample company', () => {
 
     const api = await login(ctx.app, owner.email);
     await api.post('/api/v1/auth/switch-company', { tenantId: state.id });
-    const add = await api.request('POST', '/api/v1/users', {
+    const add = await api.request('POST', '/api/v1/invitations', {
       name: 'Friend',
       email: 'friend@sample.test',
       role: 'user',
-      password: PASSWORD,
     });
     expect(add.status).toBe(403);
     expect((await api.request('POST', '/api/v1/sample')).status).toBe(409);

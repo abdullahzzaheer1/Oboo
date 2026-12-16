@@ -2,7 +2,7 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { queryRows } from '../src/db/client';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, login, signup } from './helpers';
 
 type Owner = Awaited<ReturnType<typeof signup>>;
 type Api = Owner['api'];
@@ -237,11 +237,10 @@ describe('who sees what', () => {
   });
 
   it('gives a role only the figures and activity of the apps it can read', async () => {
-    await owner.api.post('/api/v1/users', {
+    await addMember(ctx.app, owner.api, {
       name: 'Will Warehouse',
       email: 'warehouse@test.local',
       role: 'viewer',
-      password: PASSWORD,
     });
     const tenantId = owner.me.tenant.id;
     await run(sql`insert into roles (tenant_id, key, name, permissions)

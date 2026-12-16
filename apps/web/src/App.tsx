@@ -31,6 +31,11 @@ const Products = page(() => import('./pages/products/Products'), 'Products');
 const Settings = page(() => import('./pages/settings/Settings'), 'Settings');
 const TransferPage = page(() => import('./pages/inventory/TransferPage'), 'TransferPage');
 const Website = page(() => import('./pages/website/Website'), 'Website');
+const ForgotPage = page(() => import('./pages/start/Access'), 'ForgotPage');
+const ResetPage = page(() => import('./pages/start/Access'), 'ResetPage');
+const JoinPage = page(() => import('./pages/start/Access'), 'JoinPage');
+const Mailbox = page(() => import('./pages/start/Mailbox'), 'Mailbox');
+const TwoFactorRequired = page(() => import('./pages/start/TwoFactorRequired'), 'TwoFactorRequired');
 const PageEditor = page(() => import('./pages/website/PageEditor'), 'PageEditor');
 const PublicSite = page(() => import('./pages/website/PublicSite'), 'PublicSite');
 
@@ -42,6 +47,8 @@ function RequireSession() {
   if (!me) return pathname === '/' ? <Landing /> : <Navigate to="/login" replace />;
   if (me.tenant && !me.tenant.setupCompleted && pathname !== '/setup')
     return <Navigate to="/setup" replace />;
+  // The company asks for 2-step sign-in: nothing else opens until it is on.
+  if (me.twoFactorSetupRequired) return <TwoFactorRequired />;
   return <Outlet />;
 }
 
@@ -105,6 +112,18 @@ export function App() {
             </GuestOnly>
           }
         />
+        <Route
+          path="/forgot"
+          element={
+            <GuestOnly>
+              <ForgotPage />
+            </GuestOnly>
+          }
+        />
+        {/* Links from emails open signed in or not: they say what to do in each case. */}
+        <Route path="/reset" element={<ResetPage />} />
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="/mailbox" element={<Mailbox />} />
         {/* Company websites are open to everyone, signed in or not. */}
         <Route path="/site/:address" element={<PublicSite />} />
         <Route path="/site/:address/:page" element={<PublicSite />} />

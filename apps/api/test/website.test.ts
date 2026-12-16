@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { InjectClient } from '../src/lib/inject-client';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, signup } from './helpers';
 
 let app: FastifyInstance;
 let close: () => Promise<void>;
@@ -152,13 +152,11 @@ describe('Website app', () => {
       (await other.api.request('PATCH', `${V1}/website/pages/${pages[0].id}`, { title: 'Mine now' })).status,
     ).toBe(404);
 
-    await owner.api.post(`${V1}/users`, {
+    const viewer = await addMember(app, owner.api, {
       name: 'Vera Viewer',
       email: 'site-viewer@test.local',
       role: 'viewer',
-      password: PASSWORD,
     });
-    const viewer = await login(app, 'site-viewer@test.local');
     expect((await viewer.request('GET', `${V1}/website`)).status).toBe(200);
     expect((await viewer.request('PATCH', `${V1}/website`, { published: false })).status).toBe(403);
   });

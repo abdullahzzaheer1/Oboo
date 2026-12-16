@@ -20,6 +20,8 @@ export interface AuthContext {
   roleKey: string | null;
   permissions: string[];
   modules: Set<string>;
+  /** The company asks everyone for 2-step sign-in and this person has not turned it on yet. */
+  twoFactorMissing: boolean;
 }
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -51,6 +53,7 @@ export async function authenticate(req: FastifyRequest) {
       userId: users.id,
       email: users.email,
       name: users.name,
+      twoFactorAt: users.twoFactorAt,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
@@ -74,11 +77,16 @@ export async function authenticate(req: FastifyRequest) {
     roleKey: null,
     permissions: [],
     modules: new Set(),
+    twoFactorMissing: false,
   };
 
   if (session.tenantId) {
     const [member] = await db
-      .select({ roleKey: roles.key, permissions: roles.permissions })
+      .select({
+        roleKey: roles.key,
+        permissions: roles.permissions,
+        requireTwoFactor: tenants.requireTwoFactor,
+      })
       .from(memberships)
       .innerJoin(roles, eq(roles.id, memberships.roleId))
       .innerJoin(tenants, eq(tenants.id, memberships.tenantId))
@@ -100,6 +108,7 @@ export async function authenticate(req: FastifyRequest) {
       auth.roleKey = member.roleKey;
       auth.permissions = member.permissions;
       auth.modules = new Set(installed.map((m) => m.key));
+      auth.twoFactorMissing = member.requireTwoFactor && !session.twoFactorAt;
     }
   }
   req.auth = auth;
@@ -116,6 +125,9 @@ export async function requireAuth(req: FastifyRequest) {
 export async function requireTenant(req: FastifyRequest) {
   if (!req.auth) throw unauthorized();
   if (!req.auth.tenantId) throw forbidden('Select a company first', 'no_tenant');
+  if (req.auth.twoFactorMissing) {
+    throw forbidden('Your company asks everyone to turn on 2-step sign-in first', 'two_factor_required');
+  }
 }
 
 export function requireModules(keys: readonly ModuleKey[]) {

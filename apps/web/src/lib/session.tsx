@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { api, ApiError } from './api';
 
 export interface Me {
-  user: { id: string; email: string; name: string };
+  user: { id: string; email: string; name: string; twoFactor: boolean };
   tenant: {
     id: string;
     name: string;
@@ -21,6 +21,8 @@ export interface Me {
     };
     /** Set in a sample company: the real company it was opened from. */
     sample: { originId: string; originName: string } | null;
+    /** Everyone in this company must use 2-step sign-in. */
+    requireTwoFactor: boolean;
   } | null;
   role: { key: string; name: string } | null;
   permissions: string[];
@@ -29,7 +31,14 @@ export interface Me {
   companies: { id: string; name: string; slug: string; sample: boolean }[];
   /** The sample company this person opened, if there is one. */
   sample: SampleState | null;
+  /** The company asks for 2-step sign-in and this person has not turned it on yet. */
+  twoFactorSetupRequired: boolean;
 }
+
+/** Signing in answers with the session, or asks for the code of the authenticator app first. */
+export type SignIn = Me | { twoFactor: { ticket: string } };
+export const needsCode = (r: SignIn): r is { twoFactor: { ticket: string } } =>
+  'twoFactor' in r && !('user' in r);
 
 interface Session {
   me: Me | null;

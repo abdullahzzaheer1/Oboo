@@ -42,22 +42,26 @@ When you need autoscaling and zero-downtime rollouts across many tenants: Deploy
 
 ## Configuration
 
-| Variable           | Default                                                      | Notes                                                                                                                           |
-| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`     | `pglite://./.data/oboo`                                      | `postgres://user:pass@host:5432/db` in production. The server warns if PGlite is used in production                             |
-| `DB_APP_ROLE`      | `oboo_app`                                                   | The RLS role the API switches to. It's created by migration 0001 and granted to the connecting user                             |
-| `DB_POOL_MAX`      | `10`                                                         | Per API instance                                                                                                                |
-| `AUTO_MIGRATE`     | on in dev, off in production                                 |                                                                                                                                 |
-| `NODE_ENV`         | `development`                                                | `production` turns on secure cookies and turns off auto-migrate by default. Unexpected errors never expose details, in any mode |
-| `HOST` / `PORT`    | `127.0.0.1` in development, `0.0.0.0` in production / `3000` | Development listens on loopback only                                                                                            |
-| `COOKIE_SECURE`    | true in production                                           |                                                                                                                                 |
-| `TRUST_PROXY`      | `false`                                                      | Set it to `true` behind nginx or a load balancer, so rate limits see the real client IP                                         |
-| `WEB_ORIGIN`       | unset                                                        | Only for a cross-origin web app (enables CORS for that origin)                                                                  |
-| `SESSION_TTL_DAYS` | `14`                                                         |                                                                                                                                 |
-| `AUTH_RATE_LIMIT`  | `10`                                                         | Login and signup attempts per minute per IP                                                                                     |
-| `LOG_LEVEL`        | `info`                                                       | Structured JSON logs (pino)                                                                                                     |
+| Variable           | Default                                                      | Notes                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`     | `pglite://./.data/oboo`                                      | `postgres://user:pass@host:5432/db` in production. The server warns if PGlite is used in production                                                                    |
+| `DB_APP_ROLE`      | `oboo_app`                                                   | The RLS role the API switches to. It's created by migration 0001 and granted to the connecting user                                                                    |
+| `DB_POOL_MAX`      | `10`                                                         | Per API instance                                                                                                                                                       |
+| `AUTO_MIGRATE`     | on in dev, off in production                                 |                                                                                                                                                                        |
+| `NODE_ENV`         | `development`                                                | `production` turns on secure cookies and turns off auto-migrate by default. Unexpected errors never expose details, in any mode                                        |
+| `HOST` / `PORT`    | `127.0.0.1` in development, `0.0.0.0` in production / `3000` | Development listens on loopback only                                                                                                                                   |
+| `COOKIE_SECURE`    | true in production                                           |                                                                                                                                                                        |
+| `TRUST_PROXY`      | `false`                                                      | Set it to `true` behind nginx or a load balancer, so rate limits see the real client IP                                                                                |
+| `WEB_ORIGIN`       | unset                                                        | Only for a cross-origin web app (enables CORS for that origin)                                                                                                         |
+| `SESSION_TTL_DAYS` | `14`                                                         |                                                                                                                                                                        |
+| `AUTH_RATE_LIMIT`  | `10`                                                         | Login and signup attempts per minute per IP                                                                                                                            |
+| `LOG_LEVEL`        | `info`                                                       | Structured JSON logs (pino)                                                                                                                                            |
+| `APP_URL`          | the first `WEB_ORIGIN`, else `http://localhost:5173`         | The address people open Oboo at. Links in emails (new password, invitations) are built from it, never from request headers                                             |
+| `SECRET_KEY`       | made in `.data/secret.key` in development                    | **Required in production.** 32 random bytes in base64 (`openssl rand -base64 32`). Locks the keys of 2-step sign-in. Keep it safe: without it, 2-step can't be checked |
+| `SMTP_URL`         | unset                                                        | `smtps://user:pass@host:465`. Without it, development keeps emails in the test Mailbox at `/mailbox`, and production sends none (it logs a warning)                    |
+| `MAIL_FROM`        | `Oboo <no-reply@oboo.local>`                                 | The sender of emails                                                                                                                                                   |
 
-Secrets (`DATABASE_URL`, the database password) belong in the platform's secret store or a root-only `.env`. Never put them in the repository or in images.
+Secrets (`DATABASE_URL`, the database password, `SECRET_KEY`, `SMTP_URL`) belong in the platform's secret store or a root-only `.env`. Never put them in the repository or in images.
 
 ### Database privileges (recommended for production)
 

@@ -38,6 +38,10 @@ services:
       # Browsers accept Secure cookies on http://localhost; any other host needs HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (openssl rand -base64 32)}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-Oboo <no-reply@oboo.local>}
 
   web:
     build:

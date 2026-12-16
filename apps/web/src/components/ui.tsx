@@ -205,7 +205,8 @@ export function Tabs<T extends string>({
   items: { value: T; label: string; count?: number }[];
 }) {
   return (
-    <div role="tablist" className="flex gap-1 border-b border-neutral-200">
+    // On a small phone the tabs scroll sideways instead of making the page wider.
+    <div role="tablist" className="flex max-w-full gap-1 overflow-x-auto border-b border-neutral-200">
       {items.map((item) => (
         <button
           key={item.value}
@@ -213,7 +214,7 @@ export function Tabs<T extends string>({
           aria-selected={value === item.value}
           onClick={() => onChange(item.value)}
           className={cx(
-            '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+            '-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
             value === item.value
               ? 'border-brand-600 text-brand-800'
               : 'border-transparent text-neutral-500 hover:text-neutral-800',

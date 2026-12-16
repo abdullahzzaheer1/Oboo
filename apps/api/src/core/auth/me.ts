@@ -5,10 +5,11 @@ import { findSample, sampleState } from '../sample/service';
 
 /** The session payload the web app boots from: who am I, which company, what can I use. */
 export async function buildMe(db: Db, userId: string, tenantId: string | null) {
-  const [user] = await db
-    .select({ id: users.id, email: users.email, name: users.name })
+  const [account] = await db
+    .select({ id: users.id, email: users.email, name: users.name, twoFactorAt: users.twoFactorAt })
     .from(users)
     .where(eq(users.id, userId));
+  const user = { id: account.id, email: account.email, name: account.name, twoFactor: !!account.twoFactorAt };
 
   const rows = await db
     .select({
@@ -43,6 +44,7 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
       preferences: {},
       companies,
       sample,
+      twoFactorSetupRequired: false,
     };
 
   const [row] = await db
@@ -55,6 +57,7 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
         plan: tenants.plan,
         setupCompleted: tenants.setupCompleted,
         settings: tenants.settings,
+        requireTwoFactor: tenants.requireTwoFactor,
       },
       roleKey: roles.key,
       roleName: roles.name,
@@ -76,6 +79,7 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
       preferences: {},
       companies,
       sample,
+      twoFactorSetupRequired: false,
     };
 
   const installed = await db
@@ -99,5 +103,7 @@ export async function buildMe(db: Db, userId: string, tenantId: string | null) {
     preferences: row.preferences,
     companies,
     sample,
+    /** The company asks everyone for 2-step sign-in: until it is on, only the setup page opens. */
+    twoFactorSetupRequired: row.tenant.requireTwoFactor && !user.twoFactor,
   };
 }

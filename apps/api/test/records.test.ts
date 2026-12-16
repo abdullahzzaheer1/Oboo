@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/events';
 import { withTenant } from '../src/core/tenancy';
 import { queryRows } from '../src/db/client';
-import { createTestApp, login, PASSWORD, signup } from './helpers';
+import { addMember, createTestApp, login, signup } from './helpers';
 
 type Api = Awaited<ReturnType<typeof signup>>['api'];
 interface Plan {
@@ -50,21 +50,9 @@ beforeAll(async () => {
     modules: ['crm', 'sales', 'inventory', 'purchase', 'accounting'],
   });
   api = owner.api;
-  viewerId = (
-    await api.post(`${V1}/users`, {
-      name: 'Vera Viewer',
-      email: 'vera@test.local',
-      role: 'viewer',
-      password: PASSWORD,
-    })
-  ).id;
-  await api.post(`${V1}/users`, {
-    name: 'Uma User',
-    email: 'uma@test.local',
-    role: 'user',
-    password: PASSWORD,
-  });
-  viewer = await login(ctx.app, 'vera@test.local');
+  viewer = await addMember(ctx.app, api, { name: 'Vera Viewer', email: 'vera@test.local', role: 'viewer' });
+  viewerId = (await viewer.get(`${V1}/auth/me`)).user.id;
+  await addMember(ctx.app, api, { name: 'Uma User', email: 'uma@test.local', role: 'user' });
 
   // One record of every kind.
   const cafe = await api.post(`${V1}/contacts`, { name: 'Corner Cafe', isVendor: true });

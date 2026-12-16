@@ -14,10 +14,15 @@ import {
   requireTenant,
   type AuthContext,
 } from './core/auth/guards';
+import { accountRoutes } from './core/account';
 import { authRoutes } from './core/auth/routes';
+import { resolveSecretKey } from './core/auth/secrets';
 import { errorHandler } from './core/errors';
 import { EventBus } from './core/events';
 import { recordRoutes } from './core/record-routes';
+import { invitationRoutes } from './core/invitations';
+import { mailboxRoutes } from './core/mailbox';
+import { mailMode } from './core/mail';
 import { coreRoutes } from './core/routes';
 import { sampleRoutes } from './core/sample/routes';
 import { serverModules } from './modules';
@@ -28,6 +33,8 @@ declare module 'fastify' {
     db: Db;
     config: Config;
     bus: EventBus;
+    /** Locks 2-step keys in the database; see core/auth/secrets. */
+    secretKey: Buffer;
   }
   interface FastifyRequest {
     auth: AuthContext | null;
@@ -56,6 +63,7 @@ export async function buildApp({
   app.decorate('db', database.db);
   app.decorate('config', config);
   app.decorate('bus', new EventBus());
+  app.decorate('secretKey', resolveSecretKey(config));
   app.decorateRequest('auth', null);
 
   await app.register(cookie);
@@ -77,7 +85,10 @@ export async function buildApp({
   });
 
   await app.register(authRoutes, { prefix: '/api/v1/auth' });
+  await app.register(accountRoutes, { prefix: '/api/v1' });
   await app.register(coreRoutes, { prefix: '/api/v1' });
+  await app.register(invitationRoutes, { prefix: '/api/v1' });
+  if (mailMode(config) === 'mailbox') await app.register(mailboxRoutes, { prefix: '/api/v1' });
   await app.register(recordRoutes, { prefix: '/api/v1' });
   await app.register(sampleRoutes, { prefix: '/api/v1' });
   // Company websites, for visitors who are not signed in.

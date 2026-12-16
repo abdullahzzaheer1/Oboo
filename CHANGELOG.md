@@ -70,7 +70,18 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - A message sent through the contact form becomes a new deal in the CRM with "Website" as its source, or a contact when the company has no CRM. A hidden trap field stops simple robots, and one address can send 5 messages in 10 minutes.
   - Links can only go to a page of the site, a place on the page, a web address, an email or a phone number, so no script can hide in a button.
 
+- **Safer sign-in** (Settings → Users and the new My account tab):
+  - **Forgot password:** "Forgot your password?" on the sign-in page emails a link that works once, for 30 minutes. It says the same for any address, so nobody learns who has an account. Choosing a new password signs out every other device.
+  - **Invitations instead of passwords typed for someone:** invite a person by name, email and role. They get an email with a link that works 7 days and choose their own password, or join with the account they have. Waiting invitations show in the list with Copy link (for WhatsApp), Send again and Cancel.
+  - **2-step sign-in** with an authenticator app (Google Authenticator, Microsoft Authenticator, 2FAS…): scan a QR code, type the code, keep 10 backup codes. After the password, the app's code is asked. Five wrong codes wait 15 minutes. Turning it off needs the password and a code.
+  - **The owner can ask everyone to use 2-step.** People without it see one screen to set it up before the apps open.
+  - **My account:** change your password, see the devices you are signed in on, and sign out everywhere else.
+  - Emails go through an email service (`SMTP_URL`). Until one is set, development keeps them in a test Mailbox at `/mailbox`.
+
 ### Changed
+
+- Adding a person with a temporary password is gone: people are invited by email and choose their own password. `POST /users` is replaced by `POST /invitations`.
+- In production, `SECRET_KEY` is now required (see DEPLOYMENT.md).
 
 - Pictures from `https://` addresses may now show in the web app (the page's content security policy allows them), for the picture block of the Website app.
 
