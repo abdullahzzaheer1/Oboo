@@ -14,5 +14,6 @@ export default defineConfig({
     },
   },
   // 'hidden': maps are generated for error tracking but not referenced from the shipped bundle.
-  build: { sourcemap: 'hidden' },
+  // The AI chat (ElevenLabs) is one big chunk, loaded only when someone opens it.
+  build: { sourcemap: 'hidden', chunkSizeWarningLimit: 700 },
 });

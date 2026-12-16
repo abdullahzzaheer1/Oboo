@@ -61,6 +61,8 @@ When you need autoscaling and zero-downtime rollouts across many tenants: Deploy
 | `SMTP_URL`         | unset                                                        | `smtps://user:pass@host:465`. Without it, development keeps emails in the test Mailbox at `/mailbox`, and production sends none (it logs a warning)                    |
 | `MAIL_FROM`        | `Oboo <no-reply@oboo.local>`                                 | The sender of emails                                                                                                                                                   |
 
+The web app takes two optional build settings for the AI voice agents (see `apps/web/.env.example`): `VITE_ELEVENLABS_SITE_AGENT_ID` and `VITE_ELEVENLABS_APP_AGENT_ID`. Pass them with `docker build --build-arg`. They are not secret, but add your domain to each agent's allowlist on ElevenLabs, or the agents won't answer.
+
 Secrets (`DATABASE_URL`, the database password, `SECRET_KEY`, `SMTP_URL`) belong in the platform's secret store or a root-only `.env`. Never put them in the repository or in images.
 
 ### Database privileges (recommended for production)

@@ -23,6 +23,7 @@ import { useBrushStrokes } from './motion/hooks';
 import { PeopleSection } from './PeopleSection';
 import { PictureIcons } from './PictureIcons';
 import { SaleScene } from './SaleScene';
+import { VoiceGuide } from './VoiceGuide';
 import './landing.css';
 
 const QUOTE_LINES: DriftLine[] = [
@@ -308,6 +309,7 @@ export function Landing() {
       </main>
 
       <Footer signup={signup} onAllApps={() => setListOpen(true)} onBusiness={setBusiness} />
+      <VoiceGuide signup={signup} />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { auditLogs, invitations, memberships, roles, tenantModules, tenants, users } from '../db/schema';
 import { buildMe } from './auth/me';
 import { requireAuth, requirePermission, requireTenant } from './auth/guards';
+import { assistantSummary } from './assistant';
 import { dashboard } from './dashboard';
 import { badRequest, notFound } from './errors';
 import { audit } from './helpers';
@@ -233,6 +234,14 @@ export async function coreRoutes(app: FastifyInstance) {
     const { modules, permissions } = req.auth!;
     return inTenant(req, (tx, ctx) =>
       dashboard(tx, ctx, (app) => modules.has(app) && hasPermission(permissions, `${app}.read`)),
+    );
+  });
+
+  // What the in-app AI helper may know: the same figures as the home screen, and a few more.
+  app.get('/assistant/summary', async (req) => {
+    const { modules, permissions } = req.auth!;
+    return inTenant(req, (tx, ctx) =>
+      assistantSummary(tx, ctx, (app) => modules.has(app) && hasPermission(permissions, `${app}.read`)),
     );
   });
 

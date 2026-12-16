@@ -6,6 +6,7 @@ import { appForPath, appPath } from '../lib/apps';
 import { useOutsideClose } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { AppIcon } from './AppIcon';
+import { AppHelper } from './assistant/AppHelper';
 import { LogoMark } from './Logo';
 import { SampleStrip, useSwitchCompany } from './sample/Sample';
 import { MyFollowUps } from './screens/MyFollowUps';
@@ -147,6 +148,7 @@ export function AppShell() {
               </NavLink>
             )}
           </nav>
+          <AppHelper />
           <MyFollowUps />
           <UserMenu />
         </div>

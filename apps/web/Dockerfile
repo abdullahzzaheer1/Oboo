@@ -12,6 +12,9 @@ RUN npm ci --workspace @oboo/web --include-workspace-root
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/web apps/web
+# Optional AI voice agents: docker build --build-arg VITE_ELEVENLABS_APP_AGENT_ID=agent_... (see .env.example).
+ARG VITE_ELEVENLABS_SITE_AGENT_ID=""
+ARG VITE_ELEVENLABS_APP_AGENT_ID=""
 RUN npm run build -w @oboo/web && find apps/web/dist -name '*.map' -delete
 
 FROM nginx:1.29-alpine AS runtime

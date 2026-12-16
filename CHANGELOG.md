@@ -96,6 +96,11 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - **Point of Sale:** tap products into the sale, choose cash or card and take the payment. Prices and tax come from the products, the goods leave stock at once, and selling more than is on hand is refused. The day's sales and takings by cash and card are on the same screen.
   - **Point of Sale and Accounting work together:** with both installed, each counter sale becomes a posted invoice (the sale number is its reference), paid in cash or by bank for a card. Sales without a customer go to a "Walk-in customer" contact.
 
+- **Two AI voice agents, run by ElevenLabs** (optional: they show only when their agent ids are set when the web app is built):
+  - **"Talk to Oboo" on the homepage:** visitors type or speak a question about Oboo and get a short answer by voice or text. When they want to start, it opens the sign-up page. It knows only what its prompt says about Oboo, never any company's data.
+  - **"Ask Oboo" in the top bar:** asks about the company, such as "aaj ki sale?" or "which products are running low?", in English or Roman Urdu. It reads `GET /assistant/summary`, which holds only what the person's role may read, and it can open an app's page. It never changes anything.
+  - Typing uses a text-only conversation; the microphone button starts a spoken one, which can be muted or stopped. The audio worklets are served by Oboo itself, so the page still allows only its own scripts.
+
 ### Changed
 
 - Adding a person with a temporary password is gone: people are invited by email and choose their own password. `POST /users` is replaced by `POST /invitations`.

@@ -79,6 +79,7 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 | PUT       | `/users/:id/role`                                 | `users.manage`                        | You can't change your own role or the owner's                                                                                   |
 | GET       | `/roles`                                          | none                                  |                                                                                                                                 |
 | GET       | `/dashboard`                                      | none                                  | The home screen's figures, see below                                                                                            |
+| GET       | `/assistant/summary`                              | none                                  | What the in-app AI helper may know, see below                                                                                   |
 | GET       | `/audit-logs?limit=`                              | `settings.manage`                     |                                                                                                                                 |
 
 `GET /dashboard` returns only what your role and the installed apps allow. Days and months are counted in the company's time zone, and totals are in the company's currency.
@@ -89,6 +90,16 @@ The permission column shows the guard. Every endpoint except `/auth/*`, `/health
 - `lowStock`: `{ count, items[6] }`, the emptiest first. `available` is on hand minus what is promised to customers.
 - `deals`: with CRM, `{ count, lateCount, total, openCount, openTotal, items[5] }`. The open deals that should close within 7 days, the late ones included, ordered by closing date. `dueIn` is in days.
 - `recent`: the last five things that happened in the apps you can read.
+
+`GET /assistant/summary` is what the in-app AI helper ("Ask Oboo") reads before it answers. It holds figures only, no email addresses, phone numbers or notes, and like `/dashboard` only the apps your role can read; the others are `null`.
+
+- `today`, `currency`, `company`, `user`, and `appsInstalled` (the installed apps you can read).
+- `waitingPerApp`: the same figures as `apps` above.
+- `sales`: `{ today, last7Days, thisMonth }`, each `{ amount, orders }`.
+- `unpaidInvoices`: `{ count, total, lateCount, lateTotal, top[5] }`, each `{ number, customer, left, dueInDays }`.
+- `lowStock`: `{ count, top[5] }`, each `{ product, available, unit, lowStockLevel, incoming }`.
+- `openDeals`: `{ count, expectedTotal, closingThisWeek, late }`.
+- `helpdesk`: `{ new, open, urgent }`. `manufacturing`: `{ ordersWaiting }`. `pointOfSale`: `{ salesToday, totalToday, cash, card }`, by the company's clock.
 
 ### Sample company
 
