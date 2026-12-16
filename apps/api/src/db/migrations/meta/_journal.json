@@ -64,6 +64,13 @@
       "when": 1797442575465,
       "tag": "0008_login_security",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797445976346,
+      "tag": "0009_sales_documents",
+      "breakpoints": true
     }
   ]
 }

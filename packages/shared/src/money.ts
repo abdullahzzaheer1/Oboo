@@ -26,16 +26,36 @@ export function fromMilli(milli: number): string {
   return (Math.round(milli) / 1000).toFixed(3);
 }
 
-/** quantity x unit price, rounded half away from zero to the cent. */
-export function lineSubtotalCents(quantity: Numeric, unitPrice: Numeric): number {
-  const product = toMilli(quantity) * toCents(unitPrice);
-  return Math.sign(product) * Math.round(Math.abs(product) / 1000);
+/** A percentage in hundredths of a percent: 12.5% is 1250. */
+const basisPoints = (rate: Numeric) => Math.round(Number(rate ?? 0) * 100);
+
+/** Half away from zero, on whole numbers that may be too big for a float. */
+function divideRounded(value: bigint, by: bigint): number {
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  const rounded = (abs * 2n + by) / (by * 2n);
+  return Number(negative ? -rounded : rounded);
+}
+
+/**
+ * quantity x unit price, less the line's discount (a percentage), rounded half away from zero to
+ * the cent once, at the end. Worked in big integers, so large orders cannot lose a cent.
+ */
+export function lineSubtotalCents(quantity: Numeric, unitPrice: Numeric, discount: Numeric = 0): number {
+  const off = basisPoints(discount);
+  if (off < 0 || off > 10000) throw new Error(`Invalid discount: ${String(discount)}`);
+  const product = BigInt(toMilli(quantity)) * BigInt(toCents(unitPrice)) * BigInt(10000 - off);
+  return divideRounded(product, 10_000_000n);
+}
+
+/** What the discount took off a line, in cents (the full price minus what is charged). */
+export function lineDiscountCents(quantity: Numeric, unitPrice: Numeric, discount: Numeric): number {
+  return lineSubtotalCents(quantity, unitPrice) - lineSubtotalCents(quantity, unitPrice, discount);
 }
 
 /** Tax for one line (taxes are rounded per line). `rate` is a percentage, e.g. 15 for 15%. */
 export function taxCents(subtotalCents: number, rate: Numeric): number {
-  const basisPoints = Math.round(Number(rate ?? 0) * 100);
-  const product = subtotalCents * basisPoints;
+  const product = subtotalCents * basisPoints(rate);
   return Math.sign(product) * Math.round(Math.abs(product) / 10000);
 }
 

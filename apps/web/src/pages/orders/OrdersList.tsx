@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Plus, ShoppingCart, Truck } from 'lucide-react';
+import { Plus, ShoppingCart, Tags, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Band } from '../../components/screens/Band';
@@ -64,12 +64,20 @@ export function OrdersList({ kind }: { kind: OrderKind }) {
               : 'From request to paid.'
         }
         actions={
-          can(`${kind}.write`) && (
-            <Button className="h-11" onClick={() => navigate(`/${kind}/new`)}>
-              <Plus className="size-4" aria-hidden />
-              {text.new}
-            </Button>
-          )
+          <>
+            {sales && (
+              <Button variant="secondary" className="h-11" onClick={() => navigate('/sales/prices')}>
+                <Tags className="size-4" aria-hidden />
+                Price lists
+              </Button>
+            )}
+            {can(`${kind}.write`) && (
+              <Button className="h-11" onClick={() => navigate(`/${kind}/new`)}>
+                <Plus className="size-4" aria-hidden />
+                {text.new}
+              </Button>
+            )}
+          </>
         }
       />
       {counts.all === 0 ? (

@@ -9,7 +9,7 @@ import {
   type DraftLine,
 } from '../../components/LinesEditor';
 import { PartnerSelect, usePartners } from '../../components/PartnerSelect';
-import { AreaField } from '../../components/screens/form';
+import { AreaField, SelectField } from '../../components/screens/form';
 import { FormPage } from '../../components/screens/RecordPage';
 import { Button } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -17,10 +17,13 @@ import { useApiMutation } from '../../lib/hooks';
 import { listPath } from '../../lib/records';
 import { useSession } from '../../lib/session';
 import type { Order, OrderKind } from '../../lib/types';
+import { usePriceLists } from '../contacts/contact';
 import { changedBy, ORDER_TEXT } from './text';
 
 interface Draft {
   partnerId: string;
+  /** Sales: the price list, '' for normal prices. */
+  priceListId: string;
   notes: string;
   lines: DraftLine[];
 }
@@ -41,7 +44,7 @@ export function NewOrder({ kind }: { kind: OrderKind }) {
     <OrderForm
       kind={kind}
       title={text.new}
-      start={{ partnerId: '', notes: '', lines: [newLine()] }}
+      start={{ partnerId: '', priceListId: '', notes: '', lines: [newLine()] }}
       busy={save.isPending}
       onSave={(body) => save.mutate(body)}
       onClose={() => navigate(listPath(`/${kind}`))}
@@ -68,7 +71,15 @@ export function EditOrder({ kind, order, onClose }: { kind: OrderKind; order: Or
       title={order.number}
       partnerName={order.partnerName}
       currency={order.currency}
-      start={{ partnerId: order.partnerId, notes: order.notes ?? '', lines: linesFromDoc(order.lines) }}
+      keptList={
+        order.priceListId ? { id: order.priceListId, name: order.priceListName ?? 'Old prices' } : null
+      }
+      start={{
+        partnerId: order.partnerId,
+        priceListId: order.priceListId ?? '',
+        notes: order.notes ?? '',
+        lines: linesFromDoc(order.lines),
+      }}
       busy={save.isPending}
       onSave={(body) => save.mutate(body)}
       onClose={onClose}
@@ -81,6 +92,7 @@ function OrderForm({
   title,
   partnerName,
   currency,
+  keptList,
   start,
   busy,
   onSave,
@@ -90,6 +102,8 @@ function OrderForm({
   title: string;
   partnerName?: string;
   currency?: string;
+  /** The price list a saved quotation already uses, even if it was removed since. */
+  keptList?: { id: string; name: string } | null;
   start: Draft;
   busy: boolean;
   onSave: (body: object) => void;
@@ -99,10 +113,27 @@ function OrderForm({
   const session = useSession();
   const partners = usePartners();
   const [draft, setDraft] = useState(start);
+  const sales = kind === 'sales';
+  const lists = usePriceLists().data?.items ?? [];
+  const list = lists.find((l) => l.id === draft.priceListId) ?? null;
+  const choosePartner = (partnerId: string) => {
+    const own = partners.data?.items.find((p) => p.id === partnerId)?.priceListId;
+    // Each customer brings their own prices, or the normal ones.
+    setDraft({
+      ...draft,
+      partnerId,
+      priceListId: sales && own && lists.some((l) => l.id === own) ? own : '',
+    });
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (draft.partnerId)
-      onSave({ partnerId: draft.partnerId, notes: draft.notes, lines: linesPayload(draft.lines) });
+      onSave({
+        partnerId: draft.partnerId,
+        ...(sales && { priceListId: draft.priceListId || null }),
+        notes: draft.notes,
+        lines: linesPayload(draft.lines),
+      });
   };
   return (
     <FormPage app={text.app} back={`/${kind}`} backText={text.title} title={title}>
@@ -114,8 +145,28 @@ function OrderForm({
           empty={`Choose a ${text.role}`}
           value={draft.partnerId}
           name={partnerName}
-          onChange={(partnerId) => setDraft({ ...draft, partnerId })}
+          onChange={choosePartner}
         />
+        {sales && (lists.length > 0 || keptList) && (
+          <SelectField
+            label="Prices"
+            className="max-w-md"
+            hint="Prices of products you pick come from this list."
+            value={draft.priceListId}
+            onChange={(priceListId) => setDraft({ ...draft, priceListId })}
+          >
+            <option value="">Normal prices</option>
+            {lists.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+                {Number(l.discount) > 0 ? ` (${Number(l.discount)}% off)` : ''}
+              </option>
+            ))}
+            {keptList && !lists.some((l) => l.id === keptList.id) && (
+              <option value={keptList.id}>{keptList.name}</option>
+            )}
+          </SelectField>
+        )}
         {partners.data && !partners.data.items.length && (
           <p className="text-sm text-neutral-700">
             You have no contacts yet.{' '}
@@ -128,8 +179,9 @@ function OrderForm({
         <LinesEditor
           lines={draft.lines}
           onChange={(lines) => setDraft({ ...draft, lines })}
-          priceField={kind === 'sales' ? 'salePrice' : 'cost'}
+          priceField={sales ? 'salePrice' : 'cost'}
           currency={currency ?? session.currency}
+          priceList={list}
         />
         <AreaField
           label={kind === 'sales' ? 'Words for the customer' : 'Words for the vendor'}

@@ -64,6 +64,7 @@ export interface Contact extends HasNext {
   taxId: string | null;
   isCustomer: boolean;
   isVendor: boolean;
+  priceListId: string | null;
   notes: string | null;
   active: boolean;
 }
@@ -175,7 +176,21 @@ export interface DocLine {
   quantity: string;
   unitPrice: string;
   taxRate: string;
+  discount: string;
   subtotal: string;
+}
+
+export interface PriceList {
+  id: string;
+  name: string;
+  discount: string;
+  items: {
+    id: string;
+    productId: string;
+    productName: string;
+    minQuantity: string;
+    price: string;
+  }[];
 }
 
 export interface Order extends OrderSummary {
@@ -183,6 +198,8 @@ export interface Order extends OrderSummary {
   amountTax: string;
   notes: string | null;
   createdBy: string | null;
+  priceListId?: string | null;
+  priceListName?: string | null;
   leadId?: string | null;
   leadTitle?: string | null;
   lines: DocLine[];

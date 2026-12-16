@@ -1,9 +1,10 @@
 import { contactSchema } from '@oboo/shared';
 import { and, asc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-import { partners } from '../../db/schema';
+import type { Tx } from '../../db/client';
+import { partners, priceLists } from '../../db/schema';
 import { requirePermission } from '../../core/auth/guards';
-import { notFound } from '../../core/errors';
+import { badRequest, notFound } from '../../core/errors';
 import {
   audit,
   changedFields,
@@ -14,8 +15,18 @@ import {
   queryBool,
 } from '../../core/helpers';
 import { withNextFollowUp } from '../../core/records';
-import { inTenant } from '../../core/tenancy';
+import { inTenant, type TenantCtx } from '../../core/tenancy';
 import type { ServerModule } from '../types';
+
+/** A customer's price list must be one the company still uses. */
+async function assertPriceList(tx: Tx, ctx: TenantCtx, id: string | null | undefined) {
+  if (!id) return;
+  const [list] = await tx
+    .select({ id: priceLists.id })
+    .from(priceLists)
+    .where(and(eq(priceLists.tenantId, ctx.tenantId), eq(priceLists.id, id), eq(priceLists.active, true)));
+  if (!list) throw badRequest('That price list does not exist any more');
+}
 
 const contactQuery = listQuery.extend({
   role: z.enum(['customer', 'vendor']).optional(),
@@ -75,6 +86,7 @@ export const contactsModule: ServerModule = {
     app.post('/contacts', { preHandler: requirePermission('contacts.write') }, async (req, reply) => {
       const input = contactSchema.parse(req.body);
       const contact = await inTenant(req, async (tx, ctx) => {
+        await assertPriceList(tx, ctx, input.priceListId);
         const [row] = await tx
           .insert(partners)
           .values({ ...input, tenantId: ctx.tenantId, createdBy: ctx.userId })
@@ -97,6 +109,7 @@ export const contactsModule: ServerModule = {
         const mine = and(eq(partners.tenantId, ctx.tenantId), eq(partners.id, id));
         const [before] = await tx.select().from(partners).where(mine);
         if (!before) throw notFound('Contact');
+        if (input.priceListId !== before.priceListId) await assertPriceList(tx, ctx, input.priceListId);
         const [row] = await tx.update(partners).set(input).where(mine).returning();
         const changes = changedFields(before, row, input);
         if (Object.keys(changes).length)

@@ -1,7 +1,21 @@
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { AreaField, SelectField, TextField } from '../../components/screens/form';
 import { Badge, Checkbox } from '../../components/ui';
-import type { Contact } from '../../lib/types';
+import { api } from '../../lib/api';
+import { useSession } from '../../lib/session';
+import type { Contact, PriceList } from '../../lib/types';
+
+/** The company's price lists, for the pickers on contacts and quotations. */
+export function usePriceLists() {
+  const { has, can } = useSession();
+  return useQuery({
+    queryKey: ['sales', 'price-lists'],
+    queryFn: () => api.get<{ items: PriceList[] }>('/sales/price-lists'),
+    enabled: has('sales') && can('sales.read'),
+    staleTime: 60_000,
+  });
+}
 
 export type ContactForm = {
   [K in Exclude<keyof Contact, 'id' | 'active' | 'next'>]: NonNullable<Contact[K]>;
@@ -19,6 +33,7 @@ export const newContact: ContactForm = {
   taxId: '',
   isCustomer: true,
   isVendor: false,
+  priceListId: '',
   notes: '',
 };
 
@@ -46,6 +61,7 @@ export function ContactFields({
   set: (patch: Partial<ContactForm>) => void;
   isNew?: boolean;
 }) {
+  const lists = usePriceLists().data?.items ?? [];
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <TextField
@@ -104,6 +120,20 @@ export function ContactFields({
         />
       </div>
       <TextField label="Tax ID" maxLength={40} value={values.taxId} onChange={(taxId) => set({ taxId })} />
+      {values.isCustomer && (lists.length > 0 || values.priceListId) && (
+        <SelectField
+          label="Prices for this customer"
+          value={values.priceListId}
+          onChange={(priceListId) => set({ priceListId })}
+        >
+          <option value="">Normal prices</option>
+          {lists.map((list) => (
+            <option key={list.id} value={list.id}>
+              {list.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       <AreaField
         label="Good to know"
         className="sm:col-span-2"

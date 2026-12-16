@@ -3,7 +3,7 @@
  * so a reset or an invitation link can be opened. On a server that sends real email this page has nothing.
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Inbox, Trash2 } from 'lucide-react';
+import { Inbox, Paperclip, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, EmptyState, PageLoader } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
@@ -14,6 +14,7 @@ interface Email {
   toAddress: string;
   subject: string;
   text: string;
+  attachments: { filename: string; contentType: string; size: number }[];
   createdAt: string;
 }
 
@@ -84,7 +85,7 @@ export function Mailbox() {
         <EmptyState
           icon={<Inbox className="size-5" />}
           title="No emails yet"
-          text="Ask for a new password or invite someone."
+          text="Ask for a new password, invite someone, or email a quotation."
         />
       ) : (
         <ul className="space-y-3">
@@ -100,11 +101,27 @@ export function Mailbox() {
                   <p className="font-medium text-neutral-900">{m.subject}</p>
                   <p className="text-xs text-neutral-500">
                     To {m.toAddress} · {timeAgo(m.createdAt)}
+                    {m.attachments.length > 0 && ` · ${m.attachments.length} attached`}
                   </p>
                 </button>
                 {open === m.id && (
                   <div className="mt-3 border-t border-neutral-100 pt-3">
                     <Linked text={m.text} />
+                    {m.attachments.map((file, n) => (
+                      <a
+                        key={file.filename}
+                        href={`/api/v1/dev/mailbox/${m.id}/files/${n}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 text-sm font-medium text-brand-900 hover:bg-brand-100"
+                      >
+                        <Paperclip className="size-4" aria-hidden />
+                        {file.filename}
+                        <span className="text-xs font-normal text-brand-800">
+                          {Math.max(1, Math.round(file.size / 1024))} KB
+                        </span>
+                      </a>
+                    ))}
                   </div>
                 )}
               </Card>

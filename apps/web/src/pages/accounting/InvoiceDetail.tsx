@@ -3,7 +3,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { DocLines, LinesEditor, linesPayload, newLine, type DraftLine } from '../../components/LinesEditor';
-import { PartnerSelect } from '../../components/PartnerSelect';
+import { Mail } from 'lucide-react';
+import { PartnerSelect, usePartners } from '../../components/PartnerSelect';
+import { PdfLink, SendByEmail } from '../../components/SendDocument';
 import { MoneyField, SelectField, TextField } from '../../components/screens/form';
 import {
   Failed,
@@ -127,9 +129,11 @@ function SavedInvoice({ id }: { id: string }) {
 }
 
 function InvoiceView({ invoice }: { invoice: Invoice }) {
-  const { can, has } = useSession();
+  const { can, has, me } = useSession();
   const queryClient = useQueryClient();
   const [paying, setPaying] = useState(false);
+  const [emailing, setEmailing] = useState(false);
+  const partners = usePartners();
   const show = (next: Invoice) => queryClient.setQueryData(['accounting', 'invoice', invoice.id], next);
   const post = useApiMutation(() => api.post<Invoice>(`/accounting/invoices/${invoice.id}/post`), {
     invalidate: CHANGED,
@@ -201,7 +205,22 @@ function InvoiceView({ invoice }: { invoice: Invoice }) {
         ))
       }
     >
-      <Section title="What is in it">
+      <Section
+        title="What is in it"
+        side={
+          sale && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <PdfLink path={`/accounting/invoices/${invoice.id}/pdf`} />
+              {writable && invoice.status === 'posted' && (
+                <Button variant="secondary" className="h-11" onClick={() => setEmailing(true)}>
+                  <Mail className="size-4" aria-hidden />
+                  Send by email
+                </Button>
+              )}
+            </div>
+          )
+        }
+      >
         <DocLines doc={invoice} />
       </Section>
       {invoice.payments.length > 0 && (
@@ -241,6 +260,22 @@ function InvoiceView({ invoice }: { invoice: Invoice }) {
         </Section>
       )}
       {paying && <Pay invoice={invoice} left={left} onPaid={show} onClose={() => setPaying(false)} />}
+      {emailing && invoice.number && (
+        <SendByEmail<Invoice>
+          open
+          onClose={() => setEmailing(false)}
+          path={`/accounting/invoices/${invoice.id}/email`}
+          title={`Send ${invoice.number} by email`}
+          fileName={`Invoice ${invoice.number.replace(/[^\w .-]+/g, '-')}.pdf`}
+          invalidate={CHANGED}
+          onSent={show}
+          defaults={{
+            to: partners.data?.items.find((p) => p.id === invoice.partnerId)?.email ?? '',
+            subject: `Invoice ${invoice.number} from ${me?.tenant?.name ?? ''}`.trim(),
+            message: `Hello ${invoice.partnerName},\n\nPlease find invoice ${invoice.number} for ${money(invoice.amountTotal)} attached${invoice.dueDate ? `. Please pay by ${formatDate(invoice.dueDate)}` : ''}.\n\nKind regards,\n${me?.user.name ?? ''}\n${me?.tenant?.name ?? ''}`,
+          }}
+        />
+      )}
     </RecordPage>
   );
 }

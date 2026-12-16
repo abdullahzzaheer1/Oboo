@@ -53,9 +53,9 @@ Phases follow business dependencies: foundation, then the commercial flow, then 
 
 - activities and reminders;
 - duplicate detection;
-- price lists and discounts;
-- PDF quotations and sending them by email;
 - an online quote-signature portal.
+
+**Done in change 8:** line discounts, price lists (a percentage and fixed prices from a quantity), PDF quotations and invoices, and sending them by email with the PDF attached.
 
 ## Phase 3: Inventory and Purchase (done, MVP)
 

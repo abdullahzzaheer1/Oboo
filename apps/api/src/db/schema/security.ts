@@ -6,7 +6,17 @@
  * database keeps its SHA-256 fingerprint, so a copy of the database cannot be used to sign in.
  */
 import { sql } from 'drizzle-orm';
-import { foreignKey, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, pk, updatedAt } from './_columns';
 import { roles, tenantId, users } from './platform';
 
@@ -114,5 +124,10 @@ export const outboxEmails = pgTable('outbox_emails', {
   subject: text('subject').notNull(),
   text: text('text').notNull(),
   html: text('html').notNull(),
+  /** Attached files, kept so the Mailbox page can open them: name, type, size and base64 data. */
+  attachments: jsonb('attachments')
+    .$type<{ filename: string; contentType: string; size: number; data: string }[]>()
+    .notNull()
+    .default([]),
   createdAt: createdAt(),
 });

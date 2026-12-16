@@ -25,6 +25,7 @@ const CrmReports = page(() => import('./pages/crm/Reports'), 'CrmReports');
 const Inventory = page(() => import('./pages/inventory/Inventory'), 'Inventory');
 const OrderDetail = page(() => import('./pages/orders/OrderDetail'), 'OrderDetail');
 const OrdersList = page(() => import('./pages/orders/OrdersList'), 'OrdersList');
+const PriceLists = page(() => import('./pages/orders/PriceLists'), 'PriceLists');
 const PlannedApp = page(() => import('./pages/PlannedApp'), 'PlannedApp');
 const ProductPage = page(() => import('./pages/products/ProductPage'), 'ProductPage');
 const Products = page(() => import('./pages/products/Products'), 'Products');
@@ -89,6 +90,7 @@ const APP_PAGES: [module: ModuleKey, path: string, element: ReactNode][] = [
   ['crm', '/crm/reports', <CrmReports />],
   ['crm', '/crm/:id', <DealPage />],
   ['sales', '/sales', <OrdersList kind="sales" />],
+  ['sales', '/sales/prices', <PriceLists />],
   ['sales', '/sales/:id', <OrderDetail kind="sales" />],
   ['purchase', '/purchase', <OrdersList kind="purchase" />],
   ['purchase', '/purchase/:id', <OrderDetail kind="purchase" />],

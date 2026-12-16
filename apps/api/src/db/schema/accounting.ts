@@ -136,6 +136,7 @@ export const invoiceLines = pgTable(
     quantity: quantity('quantity'),
     unitPrice: money('unit_price'),
     taxRate: percent('tax_rate'),
+    discount: percent('discount'),
     subtotal: money('subtotal'),
     sequence: integer('sequence').notNull().default(10),
   },
@@ -157,6 +158,7 @@ export const invoiceLines = pgTable(
       foreignColumns: [accounts.tenantId, accounts.id],
     }),
     check('invoice_lines_qty_ck', sql`quantity > 0`),
+    check('invoice_lines_discount_ck', sql`discount >= 0 and discount <= 100`),
   ],
 );
 

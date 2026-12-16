@@ -7,6 +7,8 @@ import { likePattern, listQuery, paidOnInvoices, parseId } from '../../core/help
 import { withNextFollowUp } from '../../core/records';
 import { inTenant } from '../../core/tenancy';
 import type { ServerModule } from '../types';
+import { orderDocumentRoutes } from './documents';
+import { priceListRoutes } from './prices';
 import {
   cancelSaleOrder,
   confirmSaleOrder,
@@ -119,5 +121,8 @@ export const salesModule: ServerModule = {
     app.post('/sales/orders/:id/cancel', { preHandler: requirePermission('sales.write') }, async (req) =>
       inTenant(req, (tx, ctx) => cancelSaleOrder(tx, ctx, parseId(req))),
     );
+
+    orderDocumentRoutes(app);
+    priceListRoutes(app);
   },
 };

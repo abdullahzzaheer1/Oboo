@@ -37,6 +37,19 @@ export class InjectClient {
     return { status: res.statusCode, body: json };
   }
 
+  /** A GET whose answer is a file, such as a PDF: the status, headers and bytes as they came. */
+  async file(url: string) {
+    const res = await this.app.inject({
+      method: 'GET',
+      url,
+      headers: {
+        ...(this.bearer ? { authorization: `Bearer ${this.bearer}` } : {}),
+        ...(this.cookie ? { cookie: this.cookie } : {}),
+      },
+    });
+    return { status: res.statusCode, headers: res.headers, bytes: res.rawPayload };
+  }
+
   /** Like request() but throws unless the response is 2xx. */
   async ok<T = any>(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',

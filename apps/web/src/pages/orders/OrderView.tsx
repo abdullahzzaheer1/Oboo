@@ -1,9 +1,11 @@
 import { fromCents, toCents } from '@oboo/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, Pencil, Receipt, X } from 'lucide-react';
+import { Check, Mail, Pencil, Receipt, Send, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { DocLines } from '../../components/LinesEditor';
+import { usePartners } from '../../components/PartnerSelect';
+import { PdfLink, SendByEmail } from '../../components/SendDocument';
 import {
   Ask,
   NextButton,
@@ -26,10 +28,12 @@ import { changedBy, ORDER_TEXT } from './text';
 export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Order; onEdit: () => void }) {
   const text = ORDER_TEXT[kind];
   const sales = kind === 'sales';
-  const { can, has } = useSession();
+  const { can, has, me } = useSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState(false);
+  const [emailing, setEmailing] = useState(false);
+  const partners = usePartners();
   const road = useOrderRoad(kind)(order);
   const writable = can(`${kind}.write`);
 
@@ -78,6 +82,20 @@ export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Ord
   const left = formatMoney(fromCents(toCents(order.amountTotal) - toCents(order.amountPaid)), order.currency);
 
   const doing = (name: string) => action.isPending && action.variables === name;
+  const quotation = ['draft', 'sent'].includes(order.status);
+  const paper = quotation ? 'Quotation' : 'Sales order';
+  const mailable = sales && writable && order.status !== 'cancelled';
+  const emailButton = (primary: boolean) =>
+    primary ? (
+      <NextButton disabled={busy} onClick={() => setEmailing(true)}>
+        Send by email
+      </NextButton>
+    ) : (
+      <Button variant="secondary" className="h-11" disabled={busy} onClick={() => setEmailing(true)}>
+        <Mail className="size-4" aria-hidden />
+        Send by email
+      </Button>
+    );
   const confirm = (label: string) =>
     writable && (
       <NextButton loading={doing('confirm')} disabled={busy} onClick={() => action.mutate('confirm')}>
@@ -96,7 +114,7 @@ export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Ord
     switch (road.stops.find((stop) => !stop.done)?.key) {
       case 'sent':
         return [
-          'Send it to the customer, then mark it as sent.',
+          'Email it to the customer with its PDF. Gave it by hand? Mark it as sent.',
           writable && (
             <>
               <Button
@@ -109,9 +127,25 @@ export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Ord
                 <Check className="size-4" aria-hidden />
                 Confirm order
               </Button>
-              <NextButton loading={doing('send')} disabled={busy} onClick={() => action.mutate('send')}>
-                Mark as sent
-              </NextButton>
+              {sales ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    className="h-11"
+                    loading={doing('send')}
+                    disabled={busy}
+                    onClick={() => action.mutate('send')}
+                  >
+                    <Send className="size-4" aria-hidden />
+                    Mark as sent
+                  </Button>
+                  {emailButton(true)}
+                </>
+              ) : (
+                <NextButton loading={doing('send')} disabled={busy} onClick={() => action.mutate('send')}>
+                  Mark as sent
+                </NextButton>
+              )}
             </>
           ),
         ];
@@ -209,14 +243,23 @@ export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Ord
       <Section
         title="What is in it"
         side={
-          editable && (
-            <Button variant="secondary" className="h-11" onClick={onEdit}>
-              <Pencil className="size-4" aria-hidden />
-              Change
-            </Button>
-          )
+          <div className="flex flex-wrap justify-end gap-2">
+            {sales && <PdfLink path={`${text.endpoint}/${order.id}/pdf`} />}
+            {mailable && order.status !== 'draft' && emailButton(false)}
+            {editable && (
+              <Button variant="secondary" className="h-11" onClick={onEdit}>
+                <Pencil className="size-4" aria-hidden />
+                Change
+              </Button>
+            )}
+          </div>
         }
       >
+        {order.priceListName && (
+          <p className="mb-2 text-sm text-neutral-600">
+            Prices from <b className="font-medium text-neutral-800">{order.priceListName}</b>
+          </p>
+        )}
         <DocLines doc={order} />
         {order.notes && (
           <p className="mt-4 whitespace-pre-line border-t border-neutral-100 pt-4 text-neutral-700 [overflow-wrap:anywhere]">
@@ -225,6 +268,22 @@ export function OrderView({ kind, order, onEdit }: { kind: OrderKind; order: Ord
         )}
       </Section>
       <OrderPapers kind={kind} order={order} />
+      {emailing && (
+        <SendByEmail<Order>
+          open
+          onClose={() => setEmailing(false)}
+          path={`${text.endpoint}/${order.id}/email`}
+          title={`Send ${order.number} by email`}
+          fileName={`${paper} ${order.number}.pdf`}
+          invalidate={changedBy(kind)}
+          onSent={(o) => queryClient.setQueryData([kind, 'order', order.id], o)}
+          defaults={{
+            to: partners.data?.items.find((p) => p.id === order.partnerId)?.email ?? '',
+            subject: `${paper} ${order.number} from ${me?.tenant?.name ?? ''}`.trim(),
+            message: `Hello ${order.partnerName},\n\nPlease find our ${paper.toLowerCase()} ${order.number} for ${formatMoney(order.amountTotal, order.currency)} attached.\n\nKind regards,\n${me?.user.name ?? ''}\n${me?.tenant?.name ?? ''}`,
+          }}
+        />
+      )}
       {cancelling && (
         <Ask
           title={`Cancel ${order.number}?`}

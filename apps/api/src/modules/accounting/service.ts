@@ -207,6 +207,7 @@ export async function createInvoice(
       quantity: String(l.quantity),
       unitPrice: String(l.unitPrice),
       taxRate: String(l.taxRate),
+      discount: String(l.discount),
       subtotal: fromCents(l.subtotalCents),
       sequence: l.sequence,
     })),
@@ -228,6 +229,7 @@ export function orderLinesToPriced(
     quantity: string;
     unitPrice: string;
     taxRate: string;
+    discount: string;
     subtotal: string;
     sequence: number;
   }[],
@@ -241,6 +243,7 @@ export function orderLinesToPriced(
       quantity: Number(l.quantity),
       unitPrice: Number(l.unitPrice),
       taxRate: Number(l.taxRate),
+      discount: Number(l.discount),
       subtotalCents,
       taxCents: taxCents(subtotalCents, l.taxRate),
       sequence: l.sequence,

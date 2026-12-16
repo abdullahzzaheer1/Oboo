@@ -5,6 +5,7 @@ import {
   crmLeads,
   invoices,
   partners,
+  priceLists,
   saleOrderLines,
   saleOrders,
   stockPickings,
@@ -24,6 +25,17 @@ import {
 } from '../../core/helpers';
 import { companyToday } from '../../core/records';
 import type { TenantCtx } from '../../core/tenancy';
+import { loadPriceList, partnerPriceListId } from './prices';
+
+/**
+ * The price list a quotation uses: the one it chooses, none when it says null, and the customer's
+ * own when it says nothing.
+ */
+async function chosenPriceList(tx: Tx, ctx: TenantCtx, input: OrderInput) {
+  const id =
+    input.priceListId === undefined ? await partnerPriceListId(tx, ctx, input.partnerId) : input.priceListId;
+  return id ? loadPriceList(tx, ctx, id) : null;
+}
 
 export async function lockSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
   const [order] = await tx
@@ -37,10 +49,16 @@ export async function lockSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
 
 export async function getSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
   const [order] = await tx
-    .select({ order: saleOrders, partnerName: partners.name, createdByName: users.name })
+    .select({
+      order: saleOrders,
+      partnerName: partners.name,
+      createdByName: users.name,
+      priceListName: priceLists.name,
+    })
     .from(saleOrders)
     .innerJoin(partners, eq(partners.id, saleOrders.partnerId))
     .leftJoin(users, eq(users.id, saleOrders.createdBy))
+    .leftJoin(priceLists, eq(priceLists.id, saleOrders.priceListId))
     .where(and(eq(saleOrders.tenantId, ctx.tenantId), eq(saleOrders.id, id)));
   if (!order) throw notFound('Sale order');
   const lines = await tx
@@ -81,6 +99,7 @@ export async function getSaleOrder(tx: Tx, ctx: TenantCtx, id: string) {
     ...order.order,
     partnerName: order.partnerName,
     createdByName: order.createdByName,
+    priceListName: order.priceListName,
     leadTitle: lead?.title ?? null,
     amountPaid: sumPaid(linkedInvoices),
     lines,
@@ -95,7 +114,8 @@ export async function createSaleOrder(
   input: OrderInput & { leadId?: string | null },
 ) {
   await assertPartner(tx, ctx, input.partnerId);
-  const priced = await priceLines(tx, ctx, input.lines, 'salePrice');
+  const list = await chosenPriceList(tx, ctx, input);
+  const priced = await priceLines(tx, ctx, input.lines, 'salePrice', list);
   const settings = await tenantSettings(tx, ctx);
   const number = await nextNumber(tx, ctx, 'sale.order', 'S');
   const [order] = await tx
@@ -105,6 +125,7 @@ export async function createSaleOrder(
       number,
       partnerId: input.partnerId,
       leadId: input.leadId ?? null,
+      priceListId: list?.id ?? null,
       orderDate: input.orderDate ?? (await companyToday(tx, ctx)),
       notes: input.notes,
       currency: settings.currency ?? 'USD',
@@ -129,7 +150,12 @@ export async function updateSaleOrder(tx: Tx, ctx: TenantCtx, id: string, input:
   const order = await lockSaleOrder(tx, ctx, id);
   if (!['draft', 'sent'].includes(order.status)) throw conflict('Only quotations can be edited');
   await assertPartner(tx, ctx, input.partnerId);
-  const priced = await priceLines(tx, ctx, input.lines, 'salePrice');
+  // A quotation that keeps its price list may keep it even after the list was archived.
+  const list =
+    input.priceListId && input.priceListId === order.priceListId
+      ? await loadPriceList(tx, ctx, input.priceListId).catch(() => null)
+      : await chosenPriceList(tx, ctx, input);
+  const priced = await priceLines(tx, ctx, input.lines, 'salePrice', list);
   await tx
     .delete(saleOrderLines)
     .where(and(eq(saleOrderLines.tenantId, ctx.tenantId), eq(saleOrderLines.orderId, id)));
@@ -140,6 +166,8 @@ export async function updateSaleOrder(tx: Tx, ctx: TenantCtx, id: string, input:
     .update(saleOrders)
     .set({
       partnerId: input.partnerId,
+      priceListId:
+        input.priceListId && input.priceListId === order.priceListId ? order.priceListId : (list?.id ?? null),
       notes: input.notes,
       orderDate: input.orderDate ?? order.orderDate,
       ...totalsOf(priced),

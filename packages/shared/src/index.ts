@@ -3,6 +3,7 @@ export * from './countries';
 export * from './crm';
 export * from './money';
 export * from './permissions';
+export * from './pricing';
 export * from './records';
 export * from './sample';
 export * from './steps';

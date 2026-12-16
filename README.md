@@ -12,6 +12,7 @@ Oboo is an original, clean-room implementation inspired by the workflows of ERP 
 - **Home screen.** Sales by day and month, unpaid invoices, products running low and recent activity, limited to what each role may see.
 - **Personal launcher.** Each user can rearrange the apps on their home screen. Admins set the company default order in Settings.
 - **Lead to cash:** CRM board (drag cards between stages, also by touch and keyboard) → quotation → sales order → delivery → invoice → payment. Every document shows its steps as a road, and one button for the next step.
+- **Quotations and invoices as PDF, sent by email.** Line discounts and price lists (a percentage off, fixed prices from a quantity) for chosen customers.
 - **A CRM that fits the business:** the owner picks a ready CRM (shop, factory, wholesale, services, real estate, restaurant or a general one) and drags stages, deal fields, tags, sources and lost reasons until it fits. CRM reports, and deals closing this week on Home.
 - **Notes and follow-ups on every record.** Calls, emails, meetings and to-dos with a day and a person. "Follow-ups" in the top bar shows what is due today and what is late.
 - **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
@@ -96,8 +97,9 @@ These are tracked in the roadmap. In summary:
   - no credit notes, multi-currency or bank reconciliation.
 - Amounts have two decimals, so currencies that use three (such as the Kuwaiti dinar) are rounded to two.
 - Purchase orders can't be edited after they are saved. Cancel the draft and create a new one.
-- Emails are sent only for password resets and invitations, through an SMTP service set in `SMTP_URL`. Without it, development keeps them in a test Mailbox at `/mailbox`.
-- There's no file storage or background job queue yet. Quotations and invoices can't be emailed or printed as PDF yet. Website pictures are links to pictures on the web, not uploads.
+- Emails (password resets, invitations, quotations and invoices) go through an SMTP service set in `SMTP_URL`. Without it, development keeps them in a test Mailbox at `/mailbox`. They are sent while you wait, as there's no background job queue yet.
+- The PDFs use the built-in PDF font, which knows Western European letters only: names in other scripts, such as Urdu or Arabic, print as "?". Purchase orders have no PDF yet.
+- There's no file storage yet. Website pictures are links to pictures on the web, not uploads.
 - Apps still to come: HR, Projects, Helpdesk, Manufacturing and Point of Sale. The website has no online shop checkout yet.
 - A single warehouse is seeded. Multi-warehouse routes, lots and serials are planned.
 - The name "Oboo" hasn't been trademark-cleared. See [Commercialization](docs/COMMERCIALIZATION.md).

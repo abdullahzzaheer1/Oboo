@@ -1,4 +1,12 @@
-import { fromCents, lineSubtotalCents, taxCents, toCents, type OrderLineInput } from '@oboo/shared';
+import {
+  fromCents,
+  lineSubtotalCents,
+  listPrice,
+  taxCents,
+  toCents,
+  type OrderLineInput,
+  type PriceListRule,
+} from '@oboo/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -149,17 +157,23 @@ export interface PricedLine {
   quantity: number;
   unitPrice: number;
   taxRate: number;
+  /** A percentage off the line, already taken out of subtotalCents. */
+  discount: number;
   subtotalCents: number;
   taxCents: number;
   sequence: number;
 }
 
-/** Fill defaults from products (price, tax, description) and compute exact line amounts. */
+/**
+ * Fill defaults from products (price, tax, description) and compute exact line amounts. With a
+ * price list, a line that leaves its price or discount out gets them from the list.
+ */
 export async function priceLines(
   tx: Tx,
   ctx: TenantCtx,
   lines: OrderLineInput[],
   priceField: 'salePrice' | 'cost',
+  list?: PriceListRule | null,
 ): Promise<PricedLine[]> {
   const ids = [...new Set(lines.map((l) => l.productId).filter((v): v is string => !!v))];
   const found = ids.length
@@ -173,9 +187,11 @@ export async function priceLines(
   return lines.map((line, i) => {
     const product = line.productId ? byId.get(line.productId) : undefined;
     if (line.productId && !product) throw badRequest(`Line ${i + 1}: product not found`);
-    const unitPrice = line.unitPrice ?? Number(product?.[priceField] ?? 0);
+    const listed = listPrice(list, product?.id, line.quantity, product?.[priceField] ?? 0);
+    const unitPrice = line.unitPrice ?? listed.unitPrice;
     const taxRate = line.taxRate ?? Number(product?.taxRate ?? 0);
-    const subtotal = lineSubtotalCents(line.quantity, unitPrice);
+    const discount = line.discount ?? (line.unitPrice === undefined ? listed.discount : 0);
+    const subtotal = lineSubtotalCents(line.quantity, unitPrice, discount);
     return {
       productId: product?.id ?? null,
       productType: product?.type ?? null,
@@ -183,6 +199,7 @@ export async function priceLines(
       quantity: line.quantity,
       unitPrice,
       taxRate,
+      discount,
       subtotalCents: subtotal,
       taxCents: taxCents(subtotal, taxRate),
       sequence: (i + 1) * 10,
@@ -206,6 +223,7 @@ export const lineRow = (l: PricedLine) => ({
   quantity: String(l.quantity),
   unitPrice: String(l.unitPrice),
   taxRate: String(l.taxRate),
+  discount: String(l.discount),
   subtotal: fromCents(l.subtotalCents),
   sequence: l.sequence,
 });

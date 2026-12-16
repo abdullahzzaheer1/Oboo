@@ -8,11 +8,20 @@ import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config';
 import { outboxEmails } from '../db/schema';
 
+export interface Attachment {
+  filename: string;
+  contentType: string;
+  content: Buffer;
+}
+
 export interface Email {
   to: string;
   subject: string;
   text: string;
   html: string;
+  /** Where the customer's answer goes: the person who sent it, not the platform's address. */
+  replyTo?: string;
+  attachments?: Attachment[];
 }
 
 export type MailMode = 'smtp' | 'mailbox' | 'off';
@@ -27,9 +36,18 @@ export async function sendEmail(app: FastifyInstance, email: Email): Promise<voi
   const subject = email.subject.replace(/[\r\n]+/g, ' ');
   const mode = mailMode(app.config);
   if (mode === 'mailbox') {
-    await app.db
-      .insert(outboxEmails)
-      .values({ toAddress: email.to, subject, text: email.text, html: email.html });
+    await app.db.insert(outboxEmails).values({
+      toAddress: email.to,
+      subject,
+      text: email.text,
+      html: email.html,
+      attachments: (email.attachments ?? []).map((a) => ({
+        filename: a.filename,
+        contentType: a.contentType,
+        size: a.content.length,
+        data: a.content.toString('base64'),
+      })),
+    });
     return;
   }
   if (mode === 'off') {
@@ -47,9 +65,11 @@ export async function sendEmail(app: FastifyInstance, email: Email): Promise<voi
   await transport.sendMail({
     from: app.config.mailFrom,
     to: email.to,
+    replyTo: email.replyTo,
     subject,
     text: email.text,
     html: email.html,
+    attachments: email.attachments,
   });
 }
 
@@ -58,16 +78,30 @@ export async function sendEmail(app: FastifyInstance, email: Email): Promise<voi
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** One short email with one button, the same shape for every email Oboo sends. */
-function layout(o: { lines: string[]; button: { label: string; url: string }; footnote: string }) {
-  const text = [...o.lines, '', `${o.button.label}: ${o.button.url}`, '', o.footnote].join('\n');
+/** One short email with at most one button, the same shape for every email Oboo sends. */
+function layout(o: {
+  lines: string[];
+  button?: { label: string; url: string };
+  footnote: string;
+  heading?: string;
+}) {
+  const text = [
+    ...o.lines,
+    '',
+    ...(o.button ? [`${o.button.label}: ${o.button.url}`, ''] : []),
+    o.footnote,
+  ].join('\n');
   const html = `<!DOCTYPE html><html><body style="margin:0;background:#fff4ec;font-family:Arial,Helvetica,sans-serif;color:#2a1608">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;border:1px solid #f0e2d8">
-<tr><td style="padding:26px 28px 8px;font-size:26px;font-weight:bold;color:#f26a1b">${escape(BRAND.name.toLowerCase())}</td></tr>
+<tr><td style="padding:26px 28px 8px;font-size:26px;font-weight:bold;color:#f26a1b">${escape(o.heading ?? BRAND.name.toLowerCase())}</td></tr>
 <tr><td style="padding:4px 28px 6px;font-size:16px;line-height:1.55">${o.lines.map((l) => `<p style="margin:0 0 12px">${escape(l)}</p>`).join('')}</td></tr>
-<tr><td style="padding:4px 28px 22px"><a href="${escape(o.button.url)}" style="display:inline-block;background:#b94305;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 22px;border-radius:10px">${escape(o.button.label)}</a></td></tr>
-<tr><td style="padding:0 28px 24px;font-size:13px;line-height:1.5;color:#7a6658">${escape(o.footnote)}<br>If the button does not work, open this link: <a href="${escape(o.button.url)}" style="color:#b94305;word-break:break-all">${escape(o.button.url)}</a></td></tr>
+${
+  o.button
+    ? `<tr><td style="padding:4px 28px 22px"><a href="${escape(o.button.url)}" style="display:inline-block;background:#b94305;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 22px;border-radius:10px">${escape(o.button.label)}</a></td></tr>
+<tr><td style="padding:0 28px 24px;font-size:13px;line-height:1.5;color:#7a6658">${escape(o.footnote)}<br>If the button does not work, open this link: <a href="${escape(o.button.url)}" style="color:#b94305;word-break:break-all">${escape(o.button.url)}</a></td></tr>`
+    : `<tr><td style="padding:0 28px 24px;font-size:13px;line-height:1.5;color:#7a6658">${escape(o.footnote)}</td></tr>`
+}
 </table></td></tr></table></body></html>`;
   return { text, html };
 }
@@ -106,6 +140,32 @@ export function inviteEmail(o: {
       ],
       button: { label: `Join ${o.company}`, url: o.url },
       footnote: `This link works for ${o.days} days. Not expecting it? Ignore this email.`,
+    }),
+  };
+}
+
+/** A quotation or an invoice for a customer, with its PDF attached. Written by the seller. */
+export function documentEmail(o: {
+  to: string;
+  replyTo: string;
+  subject: string;
+  message: string;
+  company: string;
+  attachment: Attachment;
+}): Email {
+  const lines = o.message
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\n/g, ' ').trim())
+    .filter(Boolean);
+  return {
+    to: o.to,
+    replyTo: o.replyTo,
+    subject: o.subject,
+    attachments: [o.attachment],
+    ...layout({
+      heading: o.company,
+      lines,
+      footnote: `The PDF "${o.attachment.filename}" is attached. Answer this email to reply to ${o.company}.`,
     }),
   };
 }

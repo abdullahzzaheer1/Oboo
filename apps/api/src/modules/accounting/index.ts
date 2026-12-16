@@ -7,6 +7,7 @@ import { likePattern, listQuery, parseId, priceLines, tenantSettings } from '../
 import { companyToday, withNextFollowUp } from '../../core/records';
 import { inTenant } from '../../core/tenancy';
 import type { ServerModule } from '../types';
+import { invoiceDocumentRoutes } from './documents';
 import {
   createInvoice,
   getInvoice,
@@ -179,5 +180,7 @@ export const accountingModule: ServerModule = {
     app.get('/accounting/trial-balance', { preHandler: requirePermission('accounting.read') }, async (req) =>
       inTenant(req, (tx, ctx) => trialBalance(tx, ctx)),
     );
+
+    invoiceDocumentRoutes(app);
   },
 };

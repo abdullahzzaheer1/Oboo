@@ -87,6 +87,8 @@ export const contactSchema = z.object({
   taxId: optionalText(40),
   isCustomer: z.boolean().default(true),
   isVendor: z.boolean().default(false),
+  /** The prices this customer gets, unless a quotation chooses others. Empty means none. */
+  priceListId: z.preprocess((v) => (v === '' ? null : v), id.nullish()),
   notes: optionalText(2000),
 });
 
@@ -147,11 +149,15 @@ export const orderLineSchema = z
     quantity: z.number().positive('Quantity must be positive').max(1e9),
     unitPrice: z.number().min(0).max(1e10).optional(),
     taxRate: z.number().min(0).max(100).optional(),
+    /** A percentage off this line. Left out, it comes from the price list (or is 0). */
+    discount: z.number().min(0).max(100, 'A discount is at most 100%').optional(),
   })
   .refine((l) => l.productId || l.description, { message: 'Choose a product or enter a description' });
 
 export const orderSchema = z.object({
   partnerId: id,
+  /** Sales only: the price list the prices come from. */
+  priceListId: id.nullish(),
   orderDate: isoDate,
   notes: optionalText(5000),
   lines: z.array(orderLineSchema).min(1, 'Add at least one line').max(500),
@@ -179,6 +185,13 @@ export const inviteSchema = z.object({
 });
 
 export const userRoleSchema = z.object({ role: z.enum(ASSIGNABLE_ROLES) });
+
+/** Sending a quotation or an invoice by email, with its PDF attached. */
+export const sendDocumentSchema = z.object({
+  to: emailSchema,
+  subject: text(200).min(1, 'Write a subject'),
+  message: optionalText(5000),
+});
 
 // ---------- sign-in safety: reset links, invitations and 2-step sign-in ----------
 

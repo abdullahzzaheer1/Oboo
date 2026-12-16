@@ -78,6 +78,13 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - **My account:** change your password, see the devices you are signed in on, and sign out everywhere else.
   - Emails go through an email service (`SMTP_URL`). Until one is set, development keeps them in a test Mailbox at `/mailbox`.
 
+- **Quotations and invoices on paper, discounts and price lists** (Sales and Accounting):
+  - **A discount on every line**, as a percentage. It is taken off before rounding, once, so totals stay exact to the cent even on big orders. Invoices made from an order keep the discounts, and documents show what the customer saves.
+  - **Price lists** (Sales → Price lists, for the owner and admins): a percentage off everything, plus fixed prices for chosen products, also "from 10 pieces, 36 each". A customer gets a list on their contact; their quotations use it, and the quotation form can switch to another list or to normal prices. Prices typed by hand are left alone.
+  - **PDF** for quotations, sales orders and customer invoices: a deep orange band with the company's name, who it is for, the lines with discount and tax, the totals and what is left to pay. Long documents run onto more pages.
+  - **Send by email** with the PDF attached. The form fills in the customer's address, a subject and a message to change. Answers go to the person who sent it. A quotation becomes "sent"; an invoice can be sent once it is posted. Each email is written to the activity log.
+  - The test Mailbox shows attached files and opens them.
+
 ### Changed
 
 - Adding a person with a temporary password is gone: people are invited by email and choose their own password. `POST /users` is replaced by `POST /invitations`.

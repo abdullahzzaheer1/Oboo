@@ -13,7 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { createdAt, money, percent, pk, quantity, updatedAt } from './_columns';
 import { crmLeads } from './crm';
-import { partners, products } from './master';
+import { partners, priceLists, products } from './master';
 import { tenantId, users } from './platform';
 
 /**
@@ -28,6 +28,7 @@ export const saleOrders = pgTable(
     number: text('number').notNull(),
     partnerId: uuid('partner_id').notNull(),
     leadId: uuid('lead_id'),
+    priceListId: uuid('price_list_id'),
     status: text('status').notNull().default('draft'),
     orderDate: date('order_date', { mode: 'string' }).notNull().defaultNow(),
     currency: text('currency').notNull().default('USD'),
@@ -57,6 +58,11 @@ export const saleOrders = pgTable(
       columns: [t.tenantId, t.leadId],
       foreignColumns: [crmLeads.tenantId, crmLeads.id],
     }),
+    foreignKey({
+      name: 'sale_orders_price_list_fk',
+      columns: [t.tenantId, t.priceListId],
+      foreignColumns: [priceLists.tenantId, priceLists.id],
+    }),
     check('sale_orders_status_ck', sql`status in ('draft', 'sent', 'confirmed', 'cancelled')`),
     check('sale_orders_invoice_status_ck', sql`invoice_status in ('no', 'to_invoice', 'invoiced')`),
     check('sale_orders_delivery_status_ck', sql`delivery_status in ('no', 'pending', 'done')`),
@@ -74,6 +80,7 @@ export const saleOrderLines = pgTable(
     quantity: quantity('quantity'),
     unitPrice: money('unit_price'),
     taxRate: percent('tax_rate'),
+    discount: percent('discount'),
     subtotal: money('subtotal'),
     sequence: integer('sequence').notNull().default(10),
   },
@@ -90,6 +97,7 @@ export const saleOrderLines = pgTable(
       foreignColumns: [products.tenantId, products.id],
     }),
     check('sale_order_lines_qty_ck', sql`quantity > 0`),
+    check('sale_order_lines_discount_ck', sql`discount >= 0 and discount <= 100`),
   ],
 );
 
@@ -140,6 +148,7 @@ export const purchaseOrderLines = pgTable(
     quantity: quantity('quantity'),
     unitPrice: money('unit_price'),
     taxRate: percent('tax_rate'),
+    discount: percent('discount'),
     subtotal: money('subtotal'),
     sequence: integer('sequence').notNull().default(10),
   },
@@ -156,5 +165,6 @@ export const purchaseOrderLines = pgTable(
       foreignColumns: [products.tenantId, products.id],
     }),
     check('purchase_order_lines_qty_ck', sql`quantity > 0`),
+    check('purchase_order_lines_discount_ck', sql`discount >= 0 and discount <= 100`),
   ],
 );
