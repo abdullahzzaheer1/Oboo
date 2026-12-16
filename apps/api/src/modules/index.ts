@@ -4,6 +4,8 @@ import { bridges } from './bridges';
 import { contactsModule } from './contacts';
 import { crmModule } from './crm';
 import { helpdeskModule } from './helpdesk';
+import { manufacturingModule } from './manufacturing';
+import { posModule } from './pos';
 import { hrModule } from './hr';
 import { inventoryModule } from './inventory';
 import { productsModule } from './products';
@@ -30,6 +32,8 @@ export const serverModules: ServerModule[] = [
   hrModule,
   projectsModule,
   helpdeskModule,
+  manufacturingModule,
+  posModule,
   ...bridges,
 ];
 

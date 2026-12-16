@@ -50,6 +50,8 @@ export const SYSTEM_ROLES: Record<
       'website.write',
       'projects.write',
       'helpdesk.write',
+      'manufacturing.write',
+      'pos.write',
     ],
   },
   viewer: {

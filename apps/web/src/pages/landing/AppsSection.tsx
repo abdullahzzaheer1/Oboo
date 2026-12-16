@@ -153,7 +153,11 @@ export function AppsSection({
         <p className="lp-lead" aria-live="polite">
           {without
             ? 'A customer’s new phone number is in one of these. Someone has to remember which.'
-            : `Correct a phone number once, and every app has it. ${READY.length} apps are ready today and ${COMING.length} are coming.`}
+            : `Correct a phone number once, and every app has it. ${
+                COMING.length
+                  ? `${READY.length} apps are ready today and ${COMING.length} are coming.`
+                  : `All ${READY.length} apps are ready today.`
+              }`}
         </p>
         <div className="lp-try" data-draw>
           <Ticks />
@@ -224,7 +228,7 @@ export function AppsSection({
         <div className="lp-all" id="all-apps" data-open={listOpen ? '' : undefined}>
           <div>
             <AppList title="Ready now" apps={READY} />
-            <AppList title="Coming" apps={COMING} />
+            {COMING.length > 0 && <AppList title="Coming" apps={COMING} />}
           </div>
         </div>
       </div>

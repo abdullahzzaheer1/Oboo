@@ -36,6 +36,8 @@ const Employees = page(() => import('./pages/work/Employees'), 'Employees');
 const Projects = page(() => import('./pages/work/Projects'), 'Projects');
 const ProjectBoard = page(() => import('./pages/work/Projects'), 'ProjectBoard');
 const Helpdesk = page(() => import('./pages/work/Helpdesk'), 'Helpdesk');
+const Manufacturing = page(() => import('./pages/make/Manufacturing'), 'Manufacturing');
+const Pos = page(() => import('./pages/make/Pos'), 'Pos');
 const ForgotPage = page(() => import('./pages/start/Access'), 'ForgotPage');
 const ResetPage = page(() => import('./pages/start/Access'), 'ResetPage');
 const JoinPage = page(() => import('./pages/start/Access'), 'JoinPage');
@@ -108,6 +110,8 @@ const APP_PAGES: [module: ModuleKey, path: string, element: ReactNode][] = [
   ['projects', '/projects', <Projects />],
   ['projects', '/projects/:id', <ProjectBoard />],
   ['helpdesk', '/helpdesk', <Helpdesk />],
+  ['manufacturing', '/manufacturing', <Manufacturing />],
+  ['pos', '/pos', <Pos />],
 ];
 
 export function App() {

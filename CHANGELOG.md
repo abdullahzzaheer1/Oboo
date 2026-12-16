@@ -91,6 +91,10 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - **Helpdesk:** a customer's problem becomes a numbered ticket (T00001) with a priority and a person who handles it. Urgent tickets come first, solved ones last. "Mark solved" closes it, and it can be opened again.
   - Each has its own colour, drawing and one sentence about what needs attention. Opening, solving and leaving are written to the activity log.
 
+- **Manufacturing and Point of Sale**, simple first versions, so all 13 apps can be used:
+  - **Manufacturing:** a recipe says which parts make a product, such as 5 m fabric and 1 thread for 2 suits. An order shows before you start whether the parts are in stock and what is short. "Make it" takes the parts out of stock and puts the product in, in one step, and refuses when a part is missing.
+  - **Point of Sale:** tap products into the sale, choose cash or card and take the payment. Prices and tax come from the products, the goods leave stock at once, and selling more than is on hand is refused. The day's sales and takings by cash and card are on the same screen.
+
 ### Changed
 
 - Adding a person with a temporary password is gone: people are invited by email and choose their own password. `POST /users` is replaced by `POST /invitations`.

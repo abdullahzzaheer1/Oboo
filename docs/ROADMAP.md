@@ -111,11 +111,10 @@ Shipped: an employee list with departments; projects with a To do / Doing / Done
 
 **Exit criteria:** a project → timesheet → invoice flow is tested. Every new table follows the tenancy checklist in [DATABASE.md](DATABASE.md).
 
-## Phase 6: Manufacturing
+## Phase 6: Manufacturing (first version shipped)
 
-Estimate: 6–10 weeks.
+Shipped: recipes (bills of materials), manufacturing orders, parts on hand checked before making, and parts used and finished goods made as moves in the existing stock ledger. Still to do:
 
-- Bills of materials, manufacturing orders, component availability, consumption and finished-goods moves through the existing stock ledger.
 - Work centers and operations. Scrap. Production costing feeds valuation (depends on phase 3 valuation).
 
 **Exit criteria:** a production order consumes the correct components and creates traceable finished stock.
@@ -124,8 +123,8 @@ Estimate: 6–10 weeks.
 
 Estimate: 8–12 weeks.
 
-- **POS:**
-  - an offline-capable touch UI;
+- **POS:** ~~a touch UI that sells at product prices with tax, takes cash or card and takes the goods out of stock at once~~ (first version, December 2026); still to come:
+  - working offline;
   - sessions, cash control, receipts, returns;
   - stock and accounting postings at session close.
 - **Website:** ~~a drag-and-drop page builder, pages, themes, products shown live, a contact form that fills the CRM~~ (built early, in December 2026); still to come: an online catalog with product pages and photos, and an eCommerce checkout with a payment provider.

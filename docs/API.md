@@ -231,6 +231,22 @@ A person chosen as `assigneeId` must be an active member of the company, or the 
 | POST   | `/helpdesk/tickets`        | `helpdesk.write` | `{ subject, description?, partnerId?, priority?: low\|normal\|urgent, assigneeId? }`. Numbered T00001, T00002, …        |
 | PATCH  | `/helpdesk/tickets/:id`    | `helpdesk.write` | The same fields, partial, and `status: new\|open\|solved`. Solving records when                                         |
 
+### Manufacturing and Point of Sale
+
+| Method | Path                               | Permission            | Notes                                                                                                                            |
+| ------ | ---------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/manufacturing/boms`              | `manufacturing.read`  | Recipes with their `components[]` (each with `onHand`) and `canMake`: how many pieces the parts on hand are enough for           |
+| PUT    | `/manufacturing/boms`              | `manufacturing.write` | `{ productId, quantity, components: [{ productId, quantity }] }`. One recipe per product: saving again replaces its parts        |
+| DELETE | `/manufacturing/boms/:id`          | `manufacturing.write` |                                                                                                                                  |
+| GET    | `/manufacturing/orders`            | `manufacturing.read`  | `?status=draft\|done\|cancelled`. Each order with `parts[]` (`need`, `onHand`, `missing`) and `ready`                            |
+| POST   | `/manufacturing/orders`            | `manufacturing.write` | `{ productId, quantity }`. Numbered M00001; the product needs a recipe                                                           |
+| POST   | `/manufacturing/orders/:id/done`   | `manufacturing.write` | Parts leave stock for the production location, the product comes in. A missing part is a 409 and nothing moves                   |
+| POST   | `/manufacturing/orders/:id/cancel` | `manufacturing.write` | Only while not made                                                                                                              |
+| GET    | `/pos/products`                    | `pos.read`            | `?search=`. Active products with price, tax and `onHand` (null for services)                                                     |
+| GET    | `/pos/orders`                      | `pos.read`            | Today's sales and `today: { count, total, cash, card }`                                                                          |
+| GET    | `/pos/orders/:id`                  | `pos.read`            | One sale with its lines                                                                                                          |
+| POST   | `/pos/orders`                      | `pos.write`           | `{ lines: [{ productId, quantity }], payment?: cash\|card, partnerId? }`. Numbered P00001. Selling more than is on hand is a 409 |
+
 ### Notes and follow-ups
 
 They hang on any record: `:entity` is one of `contact`, `product`, `lead`, `sale_order`, `purchase_order`, `transfer` and `invoice`. Reading needs the read permission of the app the record belongs to, writing its write permission, and that app must be installed. A record of another company is a 404.

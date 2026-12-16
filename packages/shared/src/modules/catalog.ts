@@ -135,12 +135,17 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     key: 'manufacturing',
     name: 'Manufacturing',
-    tagline: 'Bills of materials and production orders',
+    tagline: 'Recipes of parts, and orders that turn them into products',
     category: 'Operations',
     depends: ['inventory'],
-    status: 'planned',
+    status: 'available',
     phase: 6,
-    features: ['Bills of materials', 'Manufacturing orders', 'Work centers', 'Component consumption'],
+    features: [
+      'Recipes (bills of materials)',
+      'Manufacturing orders',
+      'Parts taken from stock',
+      'Shortages shown before you start',
+    ],
   },
   {
     key: 'hr',
@@ -175,12 +180,17 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     key: 'pos',
     name: 'Point of Sale',
-    tagline: 'Fast checkout for shops and restaurants',
+    tagline: 'A quick counter sale: tap products, take the money',
     category: 'Sales',
     depends: ['sales', 'inventory'],
-    status: 'planned',
+    status: 'available',
     phase: 7,
-    features: ['Touch-friendly checkout', 'Sessions and cash control', 'Offline mode'],
+    features: [
+      'Touch-friendly checkout',
+      'Cash or card',
+      'Stock taken out at once',
+      "Today's sales and takings",
+    ],
   },
   {
     key: 'website',

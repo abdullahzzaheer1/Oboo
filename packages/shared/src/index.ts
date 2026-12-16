@@ -13,3 +13,4 @@ export * from './modules/resolve';
 export * from './schemas';
 export * from './website';
 export * from './work';
+export * from './make-sell';

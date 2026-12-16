@@ -12,6 +12,8 @@ const ROUTES: Partial<Record<ModuleKey, string>> = {
   hr: '/hr',
   projects: '/projects',
   helpdesk: '/helpdesk',
+  manufacturing: '/manufacturing',
+  pos: '/pos',
 };
 
 /** A pale colour for each app, for the surface its icon stands on. */

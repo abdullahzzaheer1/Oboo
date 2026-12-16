@@ -412,3 +412,93 @@ export async function lowStock(tx: Tx, ctx: TenantCtx, limit: number) {
     .limit(limit);
   return { count: rows[0]?.total ?? 0, items: rows.map(({ total: _, ...item }) => item) };
 }
+
+/** The virtual place where parts go into production and finished goods come from. */
+async function productionLocation(tx: Tx, ctx: TenantCtx) {
+  const [found] = await tx
+    .select()
+    .from(stockLocations)
+    .where(
+      and(
+        eq(stockLocations.tenantId, ctx.tenantId),
+        eq(stockLocations.kind, 'production'),
+        eq(stockLocations.active, true),
+      ),
+    )
+    .limit(1);
+  if (found) return found;
+  const [made] = await tx
+    .insert(stockLocations)
+    .values({ tenantId: ctx.tenantId, name: 'Virtual/Production', kind: 'production' })
+    .returning();
+  return made;
+}
+
+/**
+ * Move stock of storable products in or out of the main stock at once, as done moves. Taking out
+ * more than is on hand is refused with the product's name, so nothing goes below zero.
+ */
+export async function moveStock(
+  tx: Tx,
+  ctx: TenantCtx,
+  input: {
+    direction: 'in' | 'out';
+    other: 'customer' | 'production';
+    description: string;
+    lines: { productId: string; quantity: number }[];
+  },
+) {
+  const stock = await getLocation(tx, ctx, 'internal');
+  const other =
+    input.other === 'production' ? await productionLocation(tx, ctx) : await getLocation(tx, ctx, 'customer');
+  const ids = [...new Set(input.lines.map((l) => l.productId))];
+  if (!ids.length) return;
+  const found = await tx
+    .select({ id: products.id, name: products.name, type: products.type, uom: products.uom })
+    .from(products)
+    .where(and(eq(products.tenantId, ctx.tenantId), inArray(products.id, ids)));
+  const byId = new Map(found.map((p) => [p.id, p]));
+  // Add up repeated products, so the stock check sees the whole amount.
+  const totals = new Map<string, number>();
+  for (const l of input.lines) totals.set(l.productId, (totals.get(l.productId) ?? 0) + toMilli(l.quantity));
+  for (const [productId, milli] of totals) {
+    const product = byId.get(productId);
+    if (!product) throw badRequest('Product not found');
+    if (product.type !== 'storable' || milli <= 0) continue;
+    if (input.direction === 'out') {
+      const onHand = await lockedQuantity(tx, ctx, productId, stock.id);
+      if (onHand < milli)
+        throw conflict(
+          `Not enough ${product.name}: ${milli / 1000} needed, ${onHand / 1000} ${product.uom} in stock`,
+        );
+    }
+    await tx.insert(stockMoves).values({
+      tenantId: ctx.tenantId,
+      productId,
+      description: input.description,
+      quantity: fromMilli(milli),
+      sourceLocationId: input.direction === 'out' ? stock.id : other.id,
+      destLocationId: input.direction === 'out' ? other.id : stock.id,
+      status: 'done',
+      doneAt: new Date(),
+    });
+    await addToQuant(tx, ctx, productId, stock.id, input.direction === 'out' ? -milli : milli);
+  }
+}
+
+/** What is on hand in the main stock, per product. */
+export async function onHand(tx: Tx, ctx: TenantCtx, productIds: string[]) {
+  if (!productIds.length) return new Map<string, number>();
+  const stock = await getLocation(tx, ctx, 'internal');
+  const rows = await tx
+    .select({ productId: stockQuants.productId, quantity: stockQuants.quantity })
+    .from(stockQuants)
+    .where(
+      and(
+        eq(stockQuants.tenantId, ctx.tenantId),
+        eq(stockQuants.locationId, stock.id),
+        inArray(stockQuants.productId, productIds),
+      ),
+    );
+  return new Map(rows.map((r) => [r.productId, Number(r.quantity)]));
+}

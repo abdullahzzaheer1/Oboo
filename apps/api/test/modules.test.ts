@@ -71,11 +71,14 @@ describe('module system and setup wizard', () => {
     expect((await api.get('/api/v1/sales/orders')).items).toHaveLength(1);
   });
 
-  it('records planned apps so the workspace is shaped from day one', async () => {
-    const { api } = await signup(ctx.app, { modules: ['manufacturing', 'hr'] });
+  it('installs Manufacturing and Point of Sale with the apps they need', async () => {
+    const { api } = await signup(ctx.app, { modules: ['manufacturing', 'pos'] });
     const catalog = await api.get('/api/v1/modules');
-    const manufacturing = catalog.items.find((m: { key: string }) => m.key === 'manufacturing');
-    expect(manufacturing).toMatchObject({ installed: true, status: 'planned' });
+    const app = (key: string) => catalog.items.find((m: { key: string }) => m.key === key);
+    expect(app('manufacturing')).toMatchObject({ installed: true, status: 'available' });
+    expect(app('pos')).toMatchObject({ installed: true, status: 'available' });
+    expect(app('inventory')).toMatchObject({ installed: true });
+    expect(app('sales')).toMatchObject({ installed: true });
   });
 
   it('saves personal launcher order and company default order', async () => {

@@ -307,6 +307,41 @@ const SCENES: Partial<Record<ModuleKey, ReactNode>> = {
       <path d="M0 108h300v12H0z" fill="#dceafa" />
     </>
   ),
+  manufacturing: (
+    <>
+      <path d="M110 108V56l40 22V56l40 22V56l40 22v30z" fill="#c2410c" />
+      <rect x="236" y="30" width="16" height="78" fill="#7c2d12" />
+      <g className="sc-drop">
+        <circle cx="244" cy="20" r="8" fill="#fde2cf" />
+        <circle cx="256" cy="10" r="6" fill="#fde2cf" />
+      </g>
+      <rect x="124" y="86" width="16" height="14" rx="2" fill="#ffe2d0" />
+      <rect x="164" y="86" width="16" height="14" rx="2" fill="#ffe2d0" />
+      <rect x="204" y="86" width="16" height="14" rx="2" fill="#ffe2d0" />
+      <g className="sc-tag">
+        <rect x="262" y="84" width="26" height="22" rx="3" fill="#d99a00" />
+        <path d="M262 92h26" stroke="#8a5a00" strokeWidth="3" />
+      </g>
+      <Person x={50} y={26} k={1.05} skin="#c98d5e" hair="#1c0f06" top="#c2410c" />
+      <path d="M0 108h300v12H0z" fill="#ffe2d0" />
+    </>
+  ),
+  pos: (
+    <>
+      <rect x="120" y="58" width="150" height="50" rx="8" fill="#8a5a00" />
+      <rect x="150" y="22" width="70" height="44" rx="6" fill="#1f2937" />
+      <rect x="157" y="29" width="56" height="22" rx="3" fill="#fde68a" />
+      <path d="M165 40h40" stroke="#8a5a00" strokeWidth="4" strokeLinecap="round" />
+      <g className="sc-tag">
+        <path d="M232 30h26v38l-5-4-4 4-4-4-4 4-4-4-5 4z" fill="#fff" stroke="#d99a00" strokeWidth="2" />
+        <path d="M238 40h14M238 48h10" stroke="#d99a00" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <circle cx="140" cy="80" r="9" fill="#d99a00" />
+      <circle cx="140" cy="80" r="4" fill="#fde68a" />
+      <Person x={48} y={26} k={1.05} skin="#e9b48a" hair="#3b1d0a" top="#d99a00" />
+      <path d="M0 108h300v12H0z" fill="#fff0c4" />
+    </>
+  ),
 };
 
 export const Scene = ({ app }: { app: ModuleKey }) => (
