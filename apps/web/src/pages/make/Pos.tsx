@@ -219,6 +219,11 @@ export function Pos() {
               Take payment
             </Button>
           )}
+          {has('accounting') && (
+            <p className="mt-2 text-center text-xs text-neutral-600">
+              Each sale is booked in Accounting as a paid invoice.
+            </p>
+          )}
         </Card>
       </div>
 

@@ -143,3 +143,30 @@ describe('Point of Sale', () => {
     expect(blocked.status).toBe(403);
   });
 });
+
+describe('Point of Sale with Accounting', () => {
+  it('books each counter sale as a paid invoice, in cash or by bank', async () => {
+    const shop = await signup(ctx.app, { company: 'Counter Shop', modules: ['pos', 'accounting'] });
+    const shawl = await shop.api.post(`${V1}/products`, { name: 'Shawl', salePrice: 60, taxRate: 10 });
+    await shop.api.post(`${V1}/inventory/adjustments`, { productId: shawl.id, countedQuantity: 3 });
+    const cash = await shop.api.post(`${V1}/pos/orders`, { lines: [{ productId: shawl.id, quantity: 2 }] });
+    await shop.api.post(`${V1}/pos/orders`, {
+      payment: 'card',
+      lines: [{ productId: shawl.id, quantity: 1 }],
+    });
+    expect(cash.amountTotal).toBe('132.00');
+
+    // The sale number is the invoice's reference, so it can be found by it.
+    const { items } = await shop.api.get(`${V1}/accounting/invoices?search=${cash.number}`);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      status: 'posted',
+      paymentStatus: 'paid',
+      amountTotal: '132.00',
+      partnerName: 'Walk-in customer',
+    });
+    expect((await shop.api.get(`${V1}/accounting/invoices`)).items).toHaveLength(2);
+    // 132 in cash and 66 by card, with the books in balance.
+    expect(await shop.api.get(`${V1}/accounting/trial-balance`)).toMatchObject({ balanced: true });
+  });
+});

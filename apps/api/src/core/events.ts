@@ -16,6 +16,7 @@ export interface DomainEvents {
   'purchase.order.confirmed': { orderId: string };
   'purchase.order.cancelled': { orderId: string };
   'inventory.transfer.done': { pickingId: string };
+  'pos.order.paid': { orderId: string };
 }
 
 export type EventName = keyof DomainEvents;

@@ -3,11 +3,13 @@
  * as "glue" modules in other ERPs, implemented here with domain events and guarded routes.
  * Apps stay independent: sales never imports inventory, inventory never imports sales.
  */
-import { quotationFromLeadSchema } from '@oboo/shared';
+import { quotationFromLeadSchema, taxCents, toCents } from '@oboo/shared';
 import { and, asc, eq, inArray, notInArray } from 'drizzle-orm';
 import {
   crmLeads,
   partners,
+  posOrderLines,
+  posOrders,
   products,
   purchaseOrderLines,
   purchaseOrders,
@@ -20,7 +22,7 @@ import { requirePermission } from '../core/auth/guards';
 import { badRequest, conflict, notFound } from '../core/errors';
 import { audit, parseId } from '../core/helpers';
 import { inTenant, type TenantCtx } from '../core/tenancy';
-import { createInvoice, orderLinesToPriced } from './accounting/service';
+import { createInvoice, orderLinesToPriced, postInvoice, registerPayment } from './accounting/service';
 import { winDeal } from './crm/service';
 import { cancelPicking, createPicking, getLocation } from './inventory/service';
 import { lockPurchaseOrder } from './purchase/service';
@@ -371,7 +373,70 @@ export const saleCrmBridge: ServerModule = {
   },
 };
 
+/** The contact counter sales without a named customer are booked to. */
+async function walkInCustomer(tx: Tx, ctx: TenantCtx) {
+  const name = 'Walk-in customer';
+  const [found] = await tx
+    .select({ id: partners.id })
+    .from(partners)
+    .where(and(eq(partners.tenantId, ctx.tenantId), eq(partners.name, name)))
+    .limit(1);
+  if (found) return found.id;
+  const [made] = await tx
+    .insert(partners)
+    .values({ tenantId: ctx.tenantId, name, kind: 'person' })
+    .returning({ id: partners.id });
+  return made.id;
+}
+
+/** Point of Sale + Accounting: each counter sale becomes a posted invoice, paid in cash or by card. */
+export const posAccountBridge: ServerModule = {
+  key: 'pos_account',
+  requires: ['pos', 'accounting'],
+  events(bus) {
+    bus.on('pos.order.paid', 'pos_account', ['pos', 'accounting'], async (tx, ctx, { orderId }) => {
+      const [order] = await tx
+        .select()
+        .from(posOrders)
+        .where(and(eq(posOrders.tenantId, ctx.tenantId), eq(posOrders.id, orderId)));
+      if (!order) return;
+      const lines = await tx
+        .select()
+        .from(posOrderLines)
+        .where(and(eq(posOrderLines.tenantId, ctx.tenantId), eq(posOrderLines.orderId, orderId)))
+        .orderBy(asc(posOrderLines.sequence));
+      const invoice = await createInvoice(tx, ctx, {
+        kind: 'out_invoice',
+        partnerId: order.partnerId ?? (await walkInCustomer(tx, ctx)),
+        reference: order.number,
+        lines: lines.map((l) => {
+          const subtotalCents = toCents(l.subtotal);
+          return {
+            productId: l.productId,
+            productType: null,
+            description: l.description,
+            quantity: Number(l.quantity),
+            unitPrice: Number(l.unitPrice),
+            taxRate: Number(l.taxRate),
+            discount: 0,
+            subtotalCents,
+            taxCents: taxCents(subtotalCents, l.taxRate),
+            sequence: l.sequence,
+          };
+        }),
+      });
+      await postInvoice(tx, ctx, invoice.id);
+      if (toCents(order.amountTotal) > 0)
+        await registerPayment(tx, ctx, invoice.id, {
+          amount: Number(order.amountTotal),
+          method: order.payment === 'cash' ? 'cash' : 'bank',
+        });
+    });
+  },
+};
+
 export const bridges = [
+  posAccountBridge,
   saleStockBridge,
   purchaseStockBridge,
   saleAccountBridge,

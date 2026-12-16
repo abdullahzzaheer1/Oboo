@@ -102,7 +102,7 @@ These are tracked in the roadmap. In summary:
 - Emails (password resets, invitations, quotations and invoices) go through an SMTP service set in `SMTP_URL`. Without it, development keeps them in a test Mailbox at `/mailbox`. They are sent while you wait, as there's no background job queue yet.
 - The PDFs use the built-in PDF font, which knows Western European letters only: names in other scripts, such as Urdu or Arabic, print as "?". Purchase orders have no PDF yet.
 - There's no file storage yet. Website pictures are links to pictures on the web, not uploads.
-- Employees, Projects, Helpdesk, Manufacturing and Point of Sale are first versions: no time off, timesheets, SLA timers, email-to-ticket, work centers, cash sessions or receipts yet. Counter sales are not posted to Accounting yet. The website has no online shop checkout yet.
+- Employees, Projects, Helpdesk, Manufacturing and Point of Sale are first versions: no time off, timesheets, SLA timers, email-to-ticket, work centers, cash sessions or receipts yet. The website has no online shop checkout yet.
 - A single warehouse is seeded. Multi-warehouse routes, lots and serials are planned.
 - The name "Oboo" hasn't been trademark-cleared. See [Commercialization](docs/COMMERCIALIZATION.md).
 

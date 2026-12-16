@@ -180,6 +180,7 @@ export const posModule: ServerModule = {
           description: `Counter sale ${number}`,
           lines: input.lines,
         });
+        await ctx.emit('pos.order.paid', { orderId: row.id });
         await audit(tx, ctx, {
           action: 'create',
           entity: 'pos_order',

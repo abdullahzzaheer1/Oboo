@@ -52,13 +52,14 @@ Uninstalling changes behavior, not data. Route gating (`requireModules`) answers
 
 Integration code lives in [`apps/api/src/modules/bridges.ts`](../apps/api/src/modules/bridges.ts), not inside modules:
 
-| Bridge             | Needs                   | Behavior                                                                                                                                      |
-| ------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sale_stock`       | Sales and Inventory     | `sale.confirmed` creates a delivery for storable lines. Validating it marks the order delivered. Cancelling the order cancels open deliveries |
-| `purchase_stock`   | Purchase and Inventory  | `purchase.confirmed` creates a receipt. Validating it marks the order received                                                                |
-| `sale_account`     | Sales and Accounting    | `POST /sales/orders/:id/invoice` creates a draft customer invoice from the order                                                              |
-| `purchase_account` | Purchase and Accounting | `POST /purchase/orders/:id/bill` creates a draft vendor bill                                                                                  |
-| `sale_crm`         | CRM and Sales           | `POST /crm/leads/:id/quotation` creates a quotation, and the customer too if needed. `sale.confirmed` on that quotation wins the deal         |
+| Bridge             | Needs                        | Behavior                                                                                                                                      |
+| ------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sale_stock`       | Sales and Inventory          | `sale.confirmed` creates a delivery for storable lines. Validating it marks the order delivered. Cancelling the order cancels open deliveries |
+| `purchase_stock`   | Purchase and Inventory       | `purchase.confirmed` creates a receipt. Validating it marks the order received                                                                |
+| `sale_account`     | Sales and Accounting         | `POST /sales/orders/:id/invoice` creates a draft customer invoice from the order                                                              |
+| `purchase_account` | Purchase and Accounting      | `POST /purchase/orders/:id/bill` creates a draft vendor bill                                                                                  |
+| `sale_crm`         | CRM and Sales                | `POST /crm/leads/:id/quotation` creates a quotation, and the customer too if needed. `sale.confirmed` on that quotation wins the deal         |
+| `pos_account`      | Point of Sale and Accounting | Each counter sale becomes a posted invoice, paid in cash or by bank, for the customer or a "Walk-in customer" contact                         |
 
 Event handlers run inside the publisher's transaction (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
