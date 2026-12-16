@@ -1,8 +1,8 @@
 # Oboo
 
-**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing, accounting and its own website, with HR, projects, helpdesk, manufacturing and point of sale on the roadmap. A non-technical owner picks the apps their business needs while signing up, and the workspace opens with them.
+**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing, accounting its own website, its team, projects and helpdesk, with manufacturing and point of sale on the roadmap. A non-technical owner picks the apps their business needs while signing up, and the workspace opens with them.
 
-> Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase and Accounting work end to end and are covered by automated tests. The other apps can already be chosen at sign-up and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
+> Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase, Accounting and Website work end to end and are covered by automated tests. Employees, Projects and Helpdesk work in a first, simple version. Manufacturing and Point of Sale can already be chosen at sign-up and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
 
 Oboo is an original, clean-room implementation inspired by the workflows of ERP suites such as Odoo. It contains no Odoo code and is not affiliated with or endorsed by Odoo S.A.
 
@@ -17,6 +17,7 @@ Oboo is an original, clean-room implementation inspired by the workflows of ERP 
 - **Notes and follow-ups on every record.** Calls, emails, meetings and to-dos with a day and a person. "Follow-ups" in the top bar shows what is due today and what is late.
 - **Procure to pay:** RFQ → purchase order → receipt → vendor bill → payment.
 - **Your own website, by dragging blocks.** A banner, text, "why us" points, live products, pictures, customer words and a contact form, in four colour themes, at computer or phone width. Visitors open it at `/site/<company>`, and a message from its contact form becomes a CRM deal.
+- **Team, projects and helpdesk.** An employee list by department, project boards with To do, Doing and Done, and numbered helpdesk tickets with urgent ones first.
 - **Safe sign-in.** People are invited by email and choose their own password. Forgotten passwords are reset by an emailed link. 2-step sign-in with an authenticator app and backup codes, which the owner can make a must for everyone.
 - **A sample shop to try everything.** One button fills a made-up pottery shop with a year of customers, deals, orders, stock and invoices, in the company's own currency and apps. The real company stays empty, and the sample can be removed at any time.
 - **Real double-entry accounting.** A starter chart of accounts and journals. The database itself rejects unbalanced, edited or deleted posted entries.
@@ -100,7 +101,7 @@ These are tracked in the roadmap. In summary:
 - Emails (password resets, invitations, quotations and invoices) go through an SMTP service set in `SMTP_URL`. Without it, development keeps them in a test Mailbox at `/mailbox`. They are sent while you wait, as there's no background job queue yet.
 - The PDFs use the built-in PDF font, which knows Western European letters only: names in other scripts, such as Urdu or Arabic, print as "?". Purchase orders have no PDF yet.
 - There's no file storage yet. Website pictures are links to pictures on the web, not uploads.
-- Apps still to come: HR, Projects, Helpdesk, Manufacturing and Point of Sale. The website has no online shop checkout yet.
+- Apps still to come: Manufacturing and Point of Sale. Employees, Projects and Helpdesk are first versions: no time off, timesheets, SLA timers or email-to-ticket yet. The website has no online shop checkout yet.
 - A single warehouse is seeded. Multi-warehouse routes, lots and serials are planned.
 - The name "Oboo" hasn't been trademark-cleared. See [Commercialization](docs/COMMERCIALIZATION.md).
 

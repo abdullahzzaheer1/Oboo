@@ -48,6 +48,8 @@ export const SYSTEM_ROLES: Record<
       'inventory.write',
       'purchase.write',
       'website.write',
+      'projects.write',
+      'helpdesk.write',
     ],
   },
   viewer: {

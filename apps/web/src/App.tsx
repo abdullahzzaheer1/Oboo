@@ -32,6 +32,10 @@ const Products = page(() => import('./pages/products/Products'), 'Products');
 const Settings = page(() => import('./pages/settings/Settings'), 'Settings');
 const TransferPage = page(() => import('./pages/inventory/TransferPage'), 'TransferPage');
 const Website = page(() => import('./pages/website/Website'), 'Website');
+const Employees = page(() => import('./pages/work/Employees'), 'Employees');
+const Projects = page(() => import('./pages/work/Projects'), 'Projects');
+const ProjectBoard = page(() => import('./pages/work/Projects'), 'ProjectBoard');
+const Helpdesk = page(() => import('./pages/work/Helpdesk'), 'Helpdesk');
 const ForgotPage = page(() => import('./pages/start/Access'), 'ForgotPage');
 const ResetPage = page(() => import('./pages/start/Access'), 'ResetPage');
 const JoinPage = page(() => import('./pages/start/Access'), 'JoinPage');
@@ -100,6 +104,10 @@ const APP_PAGES: [module: ModuleKey, path: string, element: ReactNode][] = [
   ['accounting', '/accounting/invoices/:id', <InvoiceDetail />],
   ['website', '/website', <Website />],
   ['website', '/website/pages/:id', <PageEditor />],
+  ['hr', '/hr', <Employees />],
+  ['projects', '/projects', <Projects />],
+  ['projects', '/projects/:id', <ProjectBoard />],
+  ['helpdesk', '/helpdesk', <Helpdesk />],
 ];
 
 export function App() {

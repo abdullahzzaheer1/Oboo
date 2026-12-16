@@ -241,6 +241,72 @@ const SCENES: Partial<Record<ModuleKey, ReactNode>> = {
       <path d="M262 60l22-10M266 78h24M262 96l22 10" stroke="#f5b301" strokeWidth="5" strokeLinecap="round" />
     </>
   ),
+  hr: (
+    <>
+      <g className="sc-come">
+        <Person x={40} y={30} skin="#e9b48a" hair="#2a1608" top="#c93a73" />
+        <Person x={92} y={24} k={1.05} skin="#b97a4f" hair="#140b05" top="#1d5fa6" />
+        <Person x={146} y={32} k={0.92} skin="#f3cba6" hair="#b94305" top="#f5b301" />
+      </g>
+      <rect x="204" y="16" width="78" height="96" rx="10" fill="#c93a73" />
+      <rect x="212" y="26" width="62" height="78" rx="6" fill="#fff" />
+      <circle cx="243" cy="48" r="12" fill="#fbe0ea" />
+      <circle cx="243" cy="45" r="6" fill="#c93a73" />
+      <path d="M232 60a11 11 0 0 1 22 0" fill="#c93a73" />
+      <path d="M224 76h38M224 88h26" stroke="#f0c2d2" strokeWidth="5" strokeLinecap="round" />
+      <rect x="234" y="8" width="18" height="12" rx="4" fill="#8f2450" />
+    </>
+  ),
+  projects: (
+    <>
+      <rect x="90" y="12" width="196" height="100" rx="10" fill="#0e3b36" />
+      {[100, 164, 228].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="22" width="52" height="80" rx="6" fill="#e0f3f0" />
+          <rect x={x + 6} y="30" width="40" height="5" rx="2.5" fill={['#1d5fa6', '#d99a00', '#2f9e66'][i]} />
+        </g>
+      ))}
+      <rect x="106" y="42" width="40" height="18" rx="4" fill="#fff" />
+      <rect x="106" y="64" width="40" height="18" rx="4" fill="#fff" />
+      <g className="sc-drop">
+        <rect x="170" y="42" width="40" height="18" rx="4" fill="#fff0c4" stroke="#d99a00" strokeWidth="2" />
+      </g>
+      <rect x="234" y="42" width="40" height="18" rx="4" fill="#fff" />
+      <path
+        d="M244 51l5 5 10-10"
+        stroke="#2f9e66"
+        strokeWidth="4"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Person x={40} y={24} k={1.05} skin="#e9b48a" hair="#2a1608" top="#0e8577" />
+    </>
+  ),
+  helpdesk: (
+    <>
+      <Person x={46} y={26} k={1.05} skin="#b97a4f" hair="#140b05" top="#1d5fa6" />
+      <path d="M30 40a24 24 0 0 1 48 0" stroke="#2a1608" strokeWidth="5" fill="none" />
+      <rect x="24" y="38" width="9" height="16" rx="4" fill="#2a1608" />
+      <g className="sc-tag">
+        <path
+          d="M120 22h92a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12h-62l-18 16V76h-12a12 12 0 0 1-12-12V34a12 12 0 0 1 12-12z"
+          fill="#1d5fa6"
+        />
+        <path d="M128 40h74M128 54h50" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <circle cx="252" cy="78" r="26" fill="#2f9e66" />
+      <path
+        d="M240 78l8 8 16-16"
+        stroke="#fff"
+        strokeWidth="6"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M0 108h300v12H0z" fill="#dceafa" />
+    </>
+  ),
 };
 
 export const Scene = ({ app }: { app: ModuleKey }) => (

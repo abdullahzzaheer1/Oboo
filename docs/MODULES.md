@@ -15,9 +15,9 @@ The single source of truth is [`packages/shared/src/modules/catalog.ts`](../pack
 | Inventory                         | Operations | Products           | available | 3     |
 | Purchase                          | Operations | Contacts, Products | available | 3     |
 | Accounting                        | Finance    | Contacts           | available | 4     |
-| HR                                | People     | none               | planned   | 5     |
-| Projects                          | Services   | Contacts           | planned   | 5     |
-| Helpdesk                          | Services   | Contacts           | planned   | 5     |
+| HR                                | People     | none               | available | 5     |
+| Projects                          | Services   | Contacts           | available | 5     |
+| Helpdesk                          | Services   | Contacts           | available | 5     |
 | Manufacturing                     | Operations | Inventory          | planned   | 6     |
 | Point of Sale                     | Sales      | Sales, Inventory   | planned   | 7     |
 | Website                           | Sales      | Contacts           | available | 7     |

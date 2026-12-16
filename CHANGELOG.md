@@ -85,6 +85,12 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - **Send by email** with the PDF attached. The form fills in the customer's address, a subject and a message to change. Answers go to the person who sent it. A quotation becomes "sent"; an invoice can be sent once it is posted. Each email is written to the activity log.
   - The test Mailbox shows attached files and opens them.
 
+- **Three more apps: Employees, Projects and Helpdesk**, simple first versions that can be installed and used:
+  - **Employees:** the team with job, department, phone, email and start day. Filter by department, search, and mark someone as left without losing their record. Managers and admins change it; others only look.
+  - **Projects:** a project for a customer or for yourself, with a deadline. Each project opens a board with To do, Doing and Done. Tasks get a person from the company and a day; buttons move them between columns, also on a phone. The project card shows how many tasks are done and turns red when the deadline has passed.
+  - **Helpdesk:** a customer's problem becomes a numbered ticket (T00001) with a priority and a person who handles it. Urgent tickets come first, solved ones last. "Mark solved" closes it, and it can be opened again.
+  - Each has its own colour, drawing and one sentence about what needs attention. Opening, solving and leaving are written to the activity log.
+
 ### Changed
 
 - Adding a person with a temporary password is gone: people are invited by email and choose their own password. `POST /users` is replaced by `POST /invitations`.

@@ -72,10 +72,10 @@ describe('module system and setup wizard', () => {
   });
 
   it('records planned apps so the workspace is shaped from day one', async () => {
-    const { api } = await signup(ctx.app, { modules: ['projects', 'helpdesk'] });
+    const { api } = await signup(ctx.app, { modules: ['manufacturing', 'hr'] });
     const catalog = await api.get('/api/v1/modules');
-    const projects = catalog.items.find((m: { key: string }) => m.key === 'projects');
-    expect(projects).toMatchObject({ installed: true, status: 'planned' });
+    const manufacturing = catalog.items.find((m: { key: string }) => m.key === 'manufacturing');
+    expect(manufacturing).toMatchObject({ installed: true, status: 'planned' });
   });
 
   it('saves personal launcher order and company default order', async () => {

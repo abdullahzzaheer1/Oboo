@@ -96,16 +96,16 @@ Phases follow business dependencies: foundation, then the commercial flow, then 
 
 These need a review by an accountant for each target country before Oboo is sold as accounting software there.
 
-## Phase 5: HR, Projects, Helpdesk (next)
+## Phase 5: HR, Projects, Helpdesk (first versions shipped)
 
-Estimate: 6–8 weeks.
+Shipped: an employee list with departments; projects with a To do / Doing / Done board, people and days on tasks; helpdesk tickets with numbers, priorities and a person who handles them. Still to do in this phase:
 
-- **HR:** employees, departments, contracts (metadata only), time off with approvals, attendance. Payroll is deliberately out of scope until local legal requirements are researched.
+- **HR:** contracts (metadata only), time off with approvals, attendance. Payroll is deliberately out of scope until local legal requirements are researched.
 - **Projects:**
-  - projects, task kanban (reusing the CRM board component), timesheets;
+  - drag and drop on the task board (reusing the CRM board component), timesheets;
   - billing a sales order by milestones or time.
 - **Helpdesk:**
-  - tickets, teams, SLA timers;
+  - teams, SLA timers;
   - email-to-ticket (needs the mail infrastructure from phase 8);
   - a customer portal.
 

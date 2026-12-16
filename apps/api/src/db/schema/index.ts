@@ -7,4 +7,5 @@ export * from './inventory';
 export * from './accounting';
 export * from './records';
 export * from './website';
+export * from './work';
 export * from './security';

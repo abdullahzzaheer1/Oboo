@@ -209,6 +209,28 @@ When a quotation made from a deal is confirmed in Sales, the deal is won.
 | GET    | `/public/sites/:address`         | none            | `?page=<slug>`, the home page without it. `{ site, currency, menu[], page, products[] }`. 404 while the site or the page is offline |
 | POST   | `/public/sites/:address/contact` | none            | `{ name, email, phone?, message, page? }`. Becomes a CRM deal (source "Website"), or a contact without the CRM. 5 per 10 minutes    |
 
+### Employees, Projects and Helpdesk
+
+A person chosen as `assigneeId` must be an active member of the company, or the answer is a 400.
+
+| Method | Path                       | Permission       | Notes                                                                                                                   |
+| ------ | -------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/hr/employees`            | `hr.read`        | `?status=active\|left&department=&search=`. `{ items[], counts: { active, left }, departments[] }`                      |
+| POST   | `/hr/employees`            | `hr.write`       | `{ name, jobTitle?, department?, email?, phone?, startDate?, notes? }`                                                  |
+| PATCH  | `/hr/employees/:id`        | `hr.write`       | The same fields, partial, and `status: active\|left`                                                                    |
+| GET    | `/projects`                | `projects.read`  | Open projects first, each with `tasks` and `done` counts                                                                |
+| GET    | `/projects/:id`            | `projects.read`  | The project with its `tasks[]` in board order and each `assigneeName`                                                   |
+| POST   | `/projects`                | `projects.write` | `{ name, partnerId?, deadline?, description? }`                                                                         |
+| PATCH  | `/projects/:id`            | `projects.write` | The same fields, partial, and `status: active\|done`                                                                    |
+| POST   | `/projects/:id/tasks`      | `projects.write` | `{ title, stage?: todo\|doing\|done, assigneeId?, dueDate? }`. A new task goes to the bottom of its column              |
+| PATCH  | `/projects/tasks/:id`      | `projects.write` | The same fields, partial. A new `stage` puts the task at the bottom of that column; `done` records when it was finished |
+| POST   | `/projects/tasks/:id/move` | `projects.write` | `{ stage, position }`: drop the task at that place in a column                                                          |
+| DELETE | `/projects/tasks/:id`      | `projects.write` | The tasks below move up                                                                                                 |
+| GET    | `/helpdesk/tickets`        | `helpdesk.read`  | `?status=waiting\|new\|open\|solved&search=`. Urgent first, solved last. `{ items[], counts }`                          |
+| GET    | `/helpdesk/tickets/:id`    | `helpdesk.read`  | One ticket                                                                                                              |
+| POST   | `/helpdesk/tickets`        | `helpdesk.write` | `{ subject, description?, partnerId?, priority?: low\|normal\|urgent, assigneeId? }`. Numbered T00001, T00002, …        |
+| PATCH  | `/helpdesk/tickets/:id`    | `helpdesk.write` | The same fields, partial, and `status: new\|open\|solved`. Solving records when                                         |
+
 ### Notes and follow-ups
 
 They hang on any record: `:entity` is one of `contact`, `product`, `lead`, `sale_order`, `purchase_order`, `transfer` and `invoice`. Reading needs the read permission of the app the record belongs to, writing its write permission, and that app must be installed. A record of another company is a 404.
