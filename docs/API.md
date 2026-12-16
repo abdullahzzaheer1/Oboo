@@ -172,6 +172,20 @@ When a quotation made from a deal is confirmed in Sales, the deal is won.
 | GET    | `/accounting/entries?limit=`                                | `accounting.read`  | Entries with their lines                                                                                                                                 |
 | GET    | `/accounting/trial-balance`                                 | `accounting.read`  | Per-account debit, credit and balance; `balanced`                                                                                                        |
 
+### Website
+
+| Method | Path                             | Permission      | Notes                                                                                                                               |
+| ------ | -------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/website`                       | `website.read`  | `{ site: { name, theme, published }, address, pages[] }`. `address` is the company's address in `/site/<address>`                   |
+| PATCH  | `/website`                       | `website.write` | `{ name?, theme?: sunset\|ocean\|garden\|berry, published? }`                                                                       |
+| POST   | `/website/pages`                 | `website.write` | `{ title, slug }` adds a hidden page. A taken `slug` is a 409                                                                       |
+| GET    | `/website/pages/:id`             | `website.read`  | The page with its `blocks[]`                                                                                                        |
+| PATCH  | `/website/pages/:id`             | `website.write` | `{ title?, slug?, published?, blocks? }`. Blocks are checked by `sitePageSchema`; the home page can't be hidden                     |
+| POST   | `/website/pages/order`           | `website.write` | `{ ids[] }`: every page once, in the order of the menu                                                                              |
+| DELETE | `/website/pages/:id`             | `website.write` | Not the home page                                                                                                                   |
+| GET    | `/public/sites/:address`         | none            | `?page=<slug>`, the home page without it. `{ site, currency, menu[], page, products[] }`. 404 while the site or the page is offline |
+| POST   | `/public/sites/:address/contact` | none            | `{ name, email, phone?, message, page? }`. Becomes a CRM deal (source "Website"), or a contact without the CRM. 5 per 10 minutes    |
+
 ### Notes and follow-ups
 
 They hang on any record: `:entity` is one of `contact`, `product`, `lead`, `sale_order`, `purchase_order`, `transfer` and `invoice`. Reading needs the read permission of the app the record belongs to, writing its write permission, and that app must be installed. A record of another company is a 404.

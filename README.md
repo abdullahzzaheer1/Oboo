@@ -1,6 +1,6 @@
 # Oboo
 
-**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing and accounting, with HR, projects, helpdesk, manufacturing, point of sale and website on the roadmap. A non-technical owner picks the apps their business needs while signing up, and the workspace opens with them.
+**Oboo** is a modular, multi-tenant business management platform: one workspace where a company runs its CRM, sales, inventory, purchasing, accounting and its own website, with HR, projects, helpdesk, manufacturing and point of sale on the roadmap. A non-technical owner picks the apps their business needs while signing up, and the workspace opens with them.
 
 > Status: **v0.1, MVP (roadmap phases 0–4).** Contacts, Products, CRM, Sales, Inventory, Purchase and Accounting work end to end and are covered by automated tests. The other apps can already be chosen at sign-up and show a roadmap page until their phase ships. Read [Known limitations](#known-limitations) before using it with real data.
 

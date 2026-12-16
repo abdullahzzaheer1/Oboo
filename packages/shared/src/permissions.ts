@@ -47,6 +47,7 @@ export const SYSTEM_ROLES: Record<
       'sales.write',
       'inventory.write',
       'purchase.write',
+      'website.write',
     ],
   },
   viewer: {

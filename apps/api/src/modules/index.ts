@@ -7,6 +7,7 @@ import { inventoryModule } from './inventory';
 import { productsModule } from './products';
 import { purchaseModule } from './purchase';
 import { salesModule } from './sales';
+import { websiteModule } from './website';
 import type { ServerModule } from './types';
 
 /**
@@ -22,6 +23,7 @@ export const serverModules: ServerModule[] = [
   inventoryModule,
   purchaseModule,
   accountingModule,
+  websiteModule,
   ...bridges,
 ];
 

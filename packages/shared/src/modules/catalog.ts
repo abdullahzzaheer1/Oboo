@@ -185,12 +185,16 @@ export const MODULES: readonly ModuleManifest[] = [
   {
     key: 'website',
     name: 'Website',
-    tagline: 'Website builder and online store',
+    tagline: 'Your own website, built by dragging blocks',
     category: 'Sales',
     depends: ['contacts'],
-    status: 'planned',
+    status: 'available',
     phase: 7,
-    features: ['Drag-and-drop page builder', 'eCommerce checkout', 'Lead capture forms'],
+    features: [
+      'Drag-and-drop page builder',
+      'Products shown live from your catalogue',
+      'Contact form that fills your CRM',
+    ],
   },
 ];
 

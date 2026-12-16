@@ -21,6 +21,7 @@ import { recordRoutes } from './core/record-routes';
 import { coreRoutes } from './core/routes';
 import { sampleRoutes } from './core/sample/routes';
 import { serverModules } from './modules';
+import { publicSiteRoutes } from './modules/website/public';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -79,6 +80,8 @@ export async function buildApp({
   await app.register(coreRoutes, { prefix: '/api/v1' });
   await app.register(recordRoutes, { prefix: '/api/v1' });
   await app.register(sampleRoutes, { prefix: '/api/v1' });
+  // Company websites, for visitors who are not signed in.
+  await app.register(publicSiteRoutes, { prefix: '/api/v1' });
 
   for (const mod of serverModules) {
     mod.events?.(app.bus);

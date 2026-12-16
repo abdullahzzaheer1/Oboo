@@ -8,6 +8,7 @@ const ROUTES: Partial<Record<ModuleKey, string>> = {
   inventory: '/inventory',
   purchase: '/purchase',
   accounting: '/accounting',
+  website: '/website',
 };
 
 /** A pale colour for each app, for the surface its icon stands on. */

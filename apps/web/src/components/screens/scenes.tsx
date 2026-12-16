@@ -213,6 +213,34 @@ const SCENES: Partial<Record<ModuleKey, ReactNode>> = {
       <path d="M0 108h300v12H0z" fill="#7a3d1b" />
     </>
   ),
+  website: (
+    <>
+      <rect x="96" y="10" width="164" height="104" rx="10" fill="#0e3b36" />
+      <rect x="102" y="26" width="152" height="82" rx="4" fill="#fff" />
+      <circle cx="108" cy="18" r="3" fill="#f26b1d" />
+      <circle cx="117" cy="18" r="3" fill="#f5b301" />
+      <circle cx="126" cy="18" r="3" fill="#2f9e66" />
+      <rect x="108" y="32" width="140" height="28" rx="4" fill="#0e8577" />
+      <path d="M116 42h60M116 51h36" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+      <rect x="108" y="66" width="42" height="36" rx="4" fill="#d2eee9" />
+      <rect x="157" y="66" width="42" height="36" rx="4" fill="#fff0c4" />
+      <g className="sc-drop">
+        <rect
+          x="206"
+          y="66"
+          width="42"
+          height="36"
+          rx="4"
+          fill="#fbe0ea"
+          stroke="#c93a73"
+          strokeWidth="2.5"
+          strokeDasharray="5 4"
+        />
+      </g>
+      <Person x={50} y={22} k={1.05} skin="#b97a4f" hair="#140b05" top="#0e8577" />
+      <path d="M262 60l22-10M266 78h24M262 96l22 10" stroke="#f5b301" strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
 };
 
 export const Scene = ({ app }: { app: ModuleKey }) => (

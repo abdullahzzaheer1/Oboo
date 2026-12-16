@@ -61,8 +61,18 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - Everything that moves in has its own short sound: a whoosh with each wipe, pops as cards appear, a click and a ding when the quote is confirmed, coins, a stamp and a ding for the payment, and a shimmer when the logo writes itself. Energetic, polished technology music runs underneath; its beat comes in with the first wipe, and it steps back while the voice speaks.
   - The voice, the effects and the music are made with ElevenLabs. On its free plan the video is for private use only, and the end card credits ElevenLabs. The end card also says the two businesses are made up.
   - The video and its sound are not kept in git. They are made again as the video's README says.
+- **Website app** (`/website`): a company builds its own small website by dragging blocks, with no code.
+  - Seven blocks: a top banner with a drawn picture, text, "why us" points, products, a picture, customer words and a contact form.
+  - Drag a block from the shelf onto the page, drag blocks into order, or tap a block to add it. Click a block on the page to change its words. The page shows at computer or phone width while you build it.
+  - Four colour themes, the site name, pages with their own address, a menu in the order you drag the pages, and pages that stay hidden until you show them.
+  - A new site starts with a Home, About us and Contact page, worded for the kind of business. The site stays offline until "Put online".
+  - Visitors see the site at `/site/<company address>`, without signing in. The products block shows the products of the Products app with their price.
+  - A message sent through the contact form becomes a new deal in the CRM with "Website" as its source, or a contact when the company has no CRM. A hidden trap field stops simple robots, and one address can send 5 messages in 10 minutes.
+  - Links can only go to a page of the site, a place on the page, a web address, an email or a phone number, so no script can hide in a button.
 
 ### Changed
+
+- Pictures from `https://` addresses may now show in the web app (the page's content security policy allows them), for the picture block of the Website app.
 
 - `GET /dashboard` returns `apps`, `sales`, `unpaid`, `lowStock` and `recent` instead of `kpis`.
 - Lists return `next` (the next follow-up) for each row, and most return `counts`. Orders and invoices can be filtered by what they wait for (`show=`). See [API](docs/API.md#lists).

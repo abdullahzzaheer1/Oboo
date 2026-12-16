@@ -30,6 +30,9 @@ const ProductPage = page(() => import('./pages/products/ProductPage'), 'ProductP
 const Products = page(() => import('./pages/products/Products'), 'Products');
 const Settings = page(() => import('./pages/settings/Settings'), 'Settings');
 const TransferPage = page(() => import('./pages/inventory/TransferPage'), 'TransferPage');
+const Website = page(() => import('./pages/website/Website'), 'Website');
+const PageEditor = page(() => import('./pages/website/PageEditor'), 'PageEditor');
+const PublicSite = page(() => import('./pages/website/PublicSite'), 'PublicSite');
 
 function RequireSession() {
   const { me, loading } = useSession();
@@ -86,6 +89,8 @@ const APP_PAGES: [module: ModuleKey, path: string, element: ReactNode][] = [
   ['inventory', '/inventory/transfers/:id', <TransferPage />],
   ['accounting', '/accounting', <Accounting />],
   ['accounting', '/accounting/invoices/:id', <InvoiceDetail />],
+  ['website', '/website', <Website />],
+  ['website', '/website/pages/:id', <PageEditor />],
 ];
 
 export function App() {
@@ -100,6 +105,9 @@ export function App() {
             </GuestOnly>
           }
         />
+        {/* Company websites are open to everyone, signed in or not. */}
+        <Route path="/site/:address" element={<PublicSite />} />
+        <Route path="/site/:address/:page" element={<PublicSite />} />
         {/* Not GuestOnly: it stays on screen while the new account signs in and its workspace opens. */}
         <Route path="/signup" element={<Start />} />
         <Route element={<RequireSession />}>

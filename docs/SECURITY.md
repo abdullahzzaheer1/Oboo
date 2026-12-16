@@ -24,7 +24,8 @@ Please don't open a public issue. Email the maintainers privately (a security co
 - **Sample companies:** a sample belongs to the person who opened it. Nobody can switch into it or be added to it, and removing it deletes only that tenant. Tests cover each of these.
 - **Input validation:** a zod schema on every body and query. There are length limits and numeric bounds.
 - **Errors:** stable codes. No stack traces or SQL in production responses.
-- **Headers:** helmet on the API; CSP, X-Frame-Options DENY, nosniff and Referrer-Policy in nginx.
+- **Headers:** helmet on the API; CSP, X-Frame-Options DENY, nosniff and Referrer-Policy in nginx. Images may come from any `https://` address (the picture block of the Website app); scripts, styles and connections stay same-origin.
+- **Company websites:** `/api/v1/public/sites/*` needs no sign-in. The company is found by its address on the privileged connection; everything after that runs in a normal tenant transaction under row-level security. Only a published site and its shown pages are served. Block links are limited to page addresses, `#places`, `http(s)`, `mailto:` and `tel:`; pictures to `https://`. The contact form is rate limited (5 in 10 minutes per address) and has a hidden trap field.
 - **Supply chain:** a lockfile with `npm ci`, `npm audit` in CI, and Dependabot for npm, Actions and Docker base images.
 - **Secrets:** `.env*` files are git- and docker-ignored. There are no secrets in images. The demo seed refuses to run in production.
 

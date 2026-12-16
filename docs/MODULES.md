@@ -20,7 +20,7 @@ The single source of truth is [`packages/shared/src/modules/catalog.ts`](../pack
 | Helpdesk                          | Services   | Contacts           | planned   | 5     |
 | Manufacturing                     | Operations | Inventory          | planned   | 6     |
 | Point of Sale                     | Sales      | Sales, Inventory   | planned   | 7     |
-| Website                           | Sales      | Contacts           | planned   | 7     |
+| Website                           | Sales      | Contacts           | available | 7     |
 
 Industry presets live in [`industries.ts`](../packages/shared/src/modules/industries.ts):
 

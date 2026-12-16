@@ -128,7 +128,7 @@ Estimate: 8–12 weeks.
   - an offline-capable touch UI;
   - sessions, cash control, receipts, returns;
   - stock and accounting postings at session close.
-- **Website:** a page builder that reuses the drag-and-drop engine; an online catalog; an eCommerce checkout with a payment provider.
+- **Website:** ~~a drag-and-drop page builder, pages, themes, products shown live, a contact form that fills the CRM~~ (built early, in December 2026); still to come: an online catalog with product pages and photos, and an eCommerce checkout with a payment provider.
 
 **Exit criteria:** a POS session → orders → payments → stock moves → balanced entries at close is reconciled.
 
