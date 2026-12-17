@@ -8,7 +8,7 @@ Projects, Helpdesk and a Website builder, in one workspace.
 Live demo
 ---------
 Not deployed yet. Run it on your own computer in two commands (below).
-Source code: see the GitHub link given with this submission.
+Source code: https://github.com/abdullahzzaheer1/Oboo
 
 How to run
 ----------
