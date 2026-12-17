@@ -17,7 +17,7 @@ ARG VITE_ELEVENLABS_SITE_AGENT_ID=""
 ARG VITE_ELEVENLABS_APP_AGENT_ID=""
 RUN npm run build -w @oboo/web && find apps/web/dist -name '*.map' -delete
 
-FROM nginx:1.29-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080
