@@ -6,6 +6,35 @@
 
 Oboo is an original, clean-room implementation inspired by the workflows of ERP suites such as Odoo. It contains no Odoo code and is not affiliated with or endorsed by Odoo S.A.
 
+## Screenshots
+
+The screenshots show a made-up clothing maker, "Noor Garments". All people and companies in them are invented.
+
+|                                                           |                                                                         |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![Homepage](docs/screenshots/landing.jpg)                 | ![Sign-up: build your business app by app](docs/screenshots/signup.jpg) |
+| **Homepage** with animated films of each app              | **Sign-up**: pick an industry and tap apps into the building            |
+| ![Home](docs/screenshots/home.jpg)                        | ![CRM board](docs/screenshots/crm.jpg)                                  |
+| **Home**: apps, sales, unpaid invoices, low stock         | **CRM**: deals on a board with the company's own fields                 |
+| ![Sales order](docs/screenshots/sales-order.jpg)          | ![Inventory](docs/screenshots/inventory.jpg)                            |
+| **Sales order**: every document shows its steps as a road | **Inventory**: on the shelf, promised and on the way                    |
+| ![Manufacturing](docs/screenshots/manufacturing.jpg)      | ![Point of Sale](docs/screenshots/pos-cart.jpg)                         |
+| **Manufacturing**: recipes turn parts into products       | **Point of Sale**: a touch counter, cash or card                        |
+| ![Accounting](docs/screenshots/accounting.jpg)            | ![Company website](docs/screenshots/public-site.jpg)                    |
+| **Accounting**: invoices, bills, journal entries          | **Website**: built from blocks, contact form fills the CRM              |
+
+## Tech stack
+
+| Layer                      | Technology                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| Front-end (`apps/web`)     | React 19, React Router 7, TanStack Query, Tailwind CSS 4, Vite 8, TypeScript |
+| Back-end (`apps/api`)      | Node.js, Fastify 5, zod 4, Drizzle ORM, PDFKit, Nodemailer                   |
+| Database                   | PostgreSQL 15+ with row-level security (embedded PGlite in development)      |
+| Shared (`packages/shared`) | zod schemas, module catalog, permissions, money helpers                      |
+| Testing                    | Vitest (unit and workflow tests on a real in-memory PostgreSQL), Playwright  |
+| Deployment                 | Docker, nginx, GitHub Actions CI                                             |
+| Optional                   | ElevenLabs voice agents ("Talk to Oboo", "Ask Oboo")                         |
+
 ## Highlights
 
 - **Sign up by building your shop.** Choose an industry preset (retail, manufacturing, distribution, services, hospitality, custom), then tap or drag apps into a drawn building. Required apps are added automatically, and an app can't be removed while another app depends on it. One short form later the workspace is open.
@@ -109,4 +138,4 @@ These are tracked in the roadmap. In summary:
 
 ## License
 
-Proprietary, all rights reserved, until a license is chosen. See [Commercialization](docs/COMMERCIALIZATION.md) for the options.
+[MIT](LICENSE). The fonts in the web app (Barlow, Kalam) are under the SIL Open Font License 1.1. See [Commercialization](docs/COMMERCIALIZATION.md) for the trademark notes on the name.

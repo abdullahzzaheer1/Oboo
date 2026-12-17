@@ -6,6 +6,7 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
 
 ### Added
 
+- **Submission files:** the README shows screenshots of every main app (a made-up clothing maker) and a tech stack table. A `README.txt` explains how to run Oboo in two commands, and the project is licensed under MIT (`LICENSE`).
 - **Public homepage:** visitors who are not signed in see a homepage at `/` instead of the sign-in page.
   - Animated drawings show one sale going from enquiry to payment, and what CRM, Inventory, Accounting and the setup do.
   - "Imagine without Oboo" swaps the app icons for the paper tools they replace. "View all apps" lists all 13 and says which are still coming.
