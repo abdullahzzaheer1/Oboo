@@ -2,7 +2,7 @@
 # Oboo web app - static build served by nginx, which also proxies /api to the API container.
 #   docker build -f apps/web/Dockerfile -t oboo-web .
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
