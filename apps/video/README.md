@@ -1,4 +1,8 @@
-# Oboo promo video
+# Oboo videos
+
+Two videos made from code with Remotion: the 30-second promo below, and [a two-minute explainer](#the-two-minute-explainer) of the whole system.
+
+## The 30-second promo
 
 A 30-second video made from code with [Remotion](https://www.remotion.dev): 1920×1080, 30 frames a second. It is not part of the app and is not published anywhere.
 
@@ -85,8 +89,36 @@ An effect that is not listed is skipped. Without `sound.json` there are no effec
 
 They were made with the ElevenLabs plugin from the prompts in `src/sound.ts`: the effects with `eleven_text_to_sound_v3`, the music with `eleven_music_v2_5` (30 seconds, instrumental). For each effect, the take that starts at once was kept. Its silent start was cut, and every effect was brought to about the same loudness, with no peak above -3 dB, using the ffmpeg that comes with Remotion, so the volumes in `src/sound.ts` mean the same for each. The music's beat comes in 3.9 seconds into its take, so `music.mp3` starts 1.3 seconds in and the beat lands on the first wipe.
 
+## The two-minute explainer
+
+A 2 min 6 s video, 1920×1080, that explains all of Oboo for a room full of people: the problem, how the 13 apps join up, setting up, what each app does for you with a small moving example, the home screen, the AI helper and how each company's data is kept apart. It ends with a made-up clothing manufacturer, Noor Garments, whose order for 200 kurtas from Gul Boutique goes from deal to quote, is made, ships, is invoiced and paid, and shows up on the home screen.
+
+When a job finishes (set up, a deal won, an order booked, the kurtas made), a voice sings a quick "tu-tu-tu... done!" while three dots hop and a deep orange badge lands. The voice sings "du-du-du-du-du" at the very end while five dots hop.
+
+| Command                                  | What it does                                                    |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `npm run explainer:audio -w @oboo/video` | Makes the sound files from the takes in `public/explainer/raw/` |
+| `npm run explainer:still -w @oboo/video` | One picture of each scene, in `out/explainer-stills/`           |
+| `npm run video:explainer`                | Renders `out/oboo-explainer.mp4` (about 15 minutes on one core) |
+
+- [`src/explainer/story.ts`](src/explainer/story.ts): every scene, the part of the voice it plays, its subtitle, and the moments ("beats") inside each line at which things appear. The voice was made in four long takes, so each scene names where its words start and end in its take.
+- [`src/explainer/scenes-a.tsx`](src/explainer/scenes-a.tsx) and [`scenes-b.tsx`](src/explainer/scenes-b.tsx): the drawings. [`kit.tsx`](src/explainer/kit.tsx) has the shared pieces: the strip of 13 app icons, the app titles, the mouse pointer, ticks and the "done!" badge. [`icons.tsx`](src/explainer/icons.tsx) is a copy of the app's own icons.
+- [`src/explainer/sound.ts`](src/explainer/sound.ts): which effect plays at which moment, the prompts each sound was made from, and how the music steps back under the voice.
+
+### Its sound
+
+Everything was made with the ElevenLabs plugin and is not kept in git. Put the downloaded takes in `public/explainer/raw/` and run `npm run explainer:audio -w @oboo/video`:
+
+- the voice: Jessica, `eleven_v4`, in four takes `A1`, `B1`, `C1`, `D1` (the lines in `story.ts`) and the end line `E1`–`E3` with `[singing] Du-du-du-du-du!`;
+- the "done" stingers `S1`–`S3`: `[singing] Tu-tu-tu... done!`. The script cuts the held third "tu" short and plays them 1.2 times faster, so each lasts 1.7 s;
+- the music `M1`–`M3`: `eleven_music_v2_5`, 132 s, instrumental, from the prompt in `sound.ts`. `M1` is used: it starts softly and its beat comes in 4 s in, on the first wipe;
+- the effects in `raw/sfx/`, from the prompts in `sound.ts` with `eleven_text_to_sound_v3`. The script trims their silent start and brings them to one loudness.
+
+The script writes `public/explainer/explainer.json`, which the video reads. Without it the video is silent, with subtitles. If the voice is made again, measure the cuts and beats in `story.ts` again: they come from the pauses in these takes.
+
 ## Licences
 
 - **Remotion** is free for one person and for companies of up to three people. A bigger company needs a company licence from remotion.pro before it renders videos.
 - **ElevenLabs free plan:** what it makes may not be used commercially, and it must credit ElevenLabs. The end card does that. To use the video to sell anything, make the voice, the effects and the music again on a paid plan. Audio made on the free plan stays non-commercial after an upgrade.
-- Rang Textiles, Gul Boutique and every amount are made up, and the end card says so.
+- The explainer's sound was made on a paid ElevenLabs plan, which allows commercial use, so it carries no credit.
+- Rang Textiles, Noor Garments, Gul Boutique and every name and amount are made up, and the end cards say so.

@@ -61,6 +61,12 @@ All notable changes to Oboo are documented here. The format follows [Keep a Chan
   - Everything that moves in has its own short sound: a whoosh with each wipe, pops as cards appear, a click and a ding when the quote is confirmed, coins, a stamp and a ding for the payment, and a shimmer when the logo writes itself. Energetic, polished technology music runs underneath; its beat comes in with the first wipe, and it steps back while the voice speaks.
   - The voice, the effects and the music are made with ElevenLabs. On its free plan the video is for private use only, and the end card credits ElevenLabs. The end card also says the two businesses are made up.
   - The video and its sound are not kept in git. They are made again as the video's README says.
+- **A two-minute explainer video** ([`apps/video`](apps/video/README.md); `npm run video:explainer`):
+  - It explains the whole system for a big audience: the problem, the 13 apps as one system, setting up, each app with a small moving example, the home screen, the AI helper and safety.
+  - It ends with a made-up clothing manufacturer: 200 kurtas go from deal to quote, are made, ship, are invoiced and paid, and show on the home screen.
+  - A woman's voice with subtitles. A quick sung "tu-tu-tu... done!" marks each finished job, and she sings "du-du-du-du-du" at the end.
+  - Every moving element has its own sound, and new bright tech-pop music runs underneath, stepping back while she speaks.
+  - The voice, effects and music are made with ElevenLabs and are not kept in git.
 - **Website app** (`/website`): a company builds its own small website by dragging blocks, with no code.
   - Seven blocks: a top banner with a drawn picture, text, "why us" points, products, a picture, customer words and a contact form.
   - Drag a block from the shelf onto the page, drag blocks into order, or tap a block to add it. Click a block on the page to change its words. The page shows at computer or phone width while you build it.

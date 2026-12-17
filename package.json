@@ -24,6 +24,7 @@
     "db:seed": "npm run db:seed -w @oboo/api",
     "video": "npm run render -w @oboo/video",
     "video:voice": "npm run voice -w @oboo/video --",
+    "video:explainer": "npm run render:explainer -w @oboo/video",
     "format": "prettier --write ."
   },
   "overrides": {
