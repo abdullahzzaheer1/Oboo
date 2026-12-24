@@ -2,7 +2,7 @@
 # Oboo API - multi-stage build. Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t oboo-api .
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -14,7 +14,7 @@ COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN npm run build -w @oboo/api
 
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
