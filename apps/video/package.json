@@ -18,15 +18,15 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/kalam": "^5.3.1",
-    "@remotion/cli": "4.0.548",
+    "@remotion/cli": "4.0.550",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.550"
   },
   "devDependencies": {
-    "@remotion/bundler": "4.0.548",
-    "@remotion/renderer": "4.0.548",
-    "@types/react": "^19.2.0",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@types/react": "^19.3.4",
     "vitest": "^5.1.2"
   }
 }
